@@ -1,4 +1,4 @@
-package com.ufcg.psoft.commerce.dto.cliente;
+package com.ufcg.psoft.commerce.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
