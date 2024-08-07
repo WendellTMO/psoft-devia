@@ -1,0 +1,224 @@
+Usuario
+composes Papel <Interface>
+---
+- codigoAcesso: String
+- papel: Papel
+---
++ Usuario(nome: String, codigoAcesso: String, rua: String, numero: String, complemento: String, bairro: String, cep: String)
++ Usuario(nome: String, codigoAcesso: String, placaVeiculo: String, tipoVeiculo: TipoVeiculoEnum, corVeiculo: String)
++ getCodigoAcesso(): String
++ setCodigoAcesso(novoCodigo: String): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Papel <Interface>
+---
+---
+---
+
+Pessoa
+---
+- nome: String
+---
++ Pessoa(nome: String)
++ getNome(): String
++ setNome(novoNome: String): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+// Endereço não existe sem cliente? No pensamento aqui, sim. Não faria muito sentido mantermos as entidades endereços sem nenhum cliente na aplicação.
+// Sendo assim, não há como existir um setEndereco, pois o Endereco jamais viria de fora da classe. Os métodos sets aqui de atributos de endereço servem como "fachada" para acessar os de Endereco na relação de composição.
+// E o get? Deveríamos ter um get da classe composta? Ou deveria também ser só delegações para os atributos?
+Cliente
+composes Endereco, Pessoa
+implements Papel <Interface>
+---
+- pessoa: Pessoa
+- endereco: Endereco
+---
++ Cliente(nome: String, rua: String, numero: String, complemento: String, bairro: String, cep: String)
++ getNome(): String
++ getEndereco(): Endereco
++ setNome(novoNome: String): void
++ setRua(novaRua: String): void
++ setNumero(novoNumero: String): void
++ setComplemento(novoComplemento: String): void
++ setBairro(novoBairro: String): void
++ setCep(novoCep: String): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Endereco
+---
+- rua: String
+- numero: String
+- complemento: String
+- bairro: String
+- cep: String
+---
++ Endereco(rua: String, numero: String, complemento: String, bairro: String, cep: String)
++ getRua(): String
++ getNumero(): String
++ getComplemento(): String
++ getBairro(): String
++ getCep(): String
++ setRua(novaRua: String): void
++ setNumero(novoNumero: String): void
++ setComplemento(novoComplemento: String): void
++ setBairro(novoBairro: String): void
++ setCep(novoCep: String): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Estabelecimento
+implements Papel <Interface>, Empregavel <Interface>
+aggregates Entregador
+composes Sabor
+---
+- entregadores: Collection<Entregador>
+- sabores: Collection<Sabor>
+---
++ Estabelecimento()
++ getEntregadores(): Collection<Entregador>
++ getSabores(): Collection<Sabor>
++ addSabor(nomeSabor: String, tipoSabor: TipoSaborEnum, valorTamGrande: double, valorTamMedio: double): void   
++ addEntregador(novoEntregador: Entregador): void
++ removeEntregador(entregadorASerRemovido: Entregador): void
++ removeSabor(idSabor: String): void
++ aprovarAssociacao(associacao: Associacao): void
++ rejeitarAssociacao(associacao: Associacao): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Sabor
+---
+- nome: String
+- tipo: TipoSaborEnum
+- valorTamanhoG: double
+- valorTamanhoM: double
+- disponivel: boolean
+---
++ Sabor(nome: String, tipo: TipoSaborEnum, valorTamanhoG: double, valorTamanhoM: double, disponivel: boolean)
++ getNome(): String
++ getTipo(): TipoSaborEnum
++ getValorTamanhoG(): double
++ getValorTamanhoM(): double
++ isDisponivel(): boolean
++ setNome(novoNome: String): void
++ setTipo(novoTipo: TipoSaborEnum): void
++ setValorTamanhoG(novoValorTamG: double): void
++ setValorTamanhoM(novoValorTamM: double): void
++ setDisponivel(novoDisponivel: boolean): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Pizza <Abstract>
+aggregates Sabor
+---
+- sabor1: Sabor
+---
++ Pizza(sabor1: Sabor)
++ getSabor1(): Sabor
++ setSabor1(novoSabor: Sabor): void
++ calcularPreco(): abstract double // método abstrato
+---
+
+PizzaMedia
+extends Pizza <Abstract>
+---
+---
++ PizzaMedia(sabor1: Sabor)
++ calcularPreco(): double // implementa o método abstrato da superclasse
+---
+
+PizzaGrande
+extends Pizza <Abstract>
+---
+- sabor2: Sabor
+---
++ PizzaGrande(sabor1: Sabor)
++ getSabor2(): Sabor
++ setSabor2(novoSabor: Sabor): void
++ calcularPreco(): double // implementa o método abstrato da superclasse
+---
+
+Pedido
+composes Pizza <Abstract>
+---
+- pizzas: Collection<Pizza>
+---
+---
+
+
+Empregavel <Interface>
+---
+---
++ aprovarAssociacao(associacao: Associacao): void
++ rejeitarAssociacao(associacao: Associacao): void
+---
+
+Associacao
+aggregates Estabelecimento, Entregador // É uma agregação mesmo? Ou apenas associação? Não tenho certeza
+---
+- estabelecimento: Estabelecimento
+- entregador: Entregador
+- situacao: SituacaoAssociacaoEnum
+---
++ Associacao(estabelecimento: Estabelecimento, entregador: Entregador, situacao: SituacaoAssociacaoEnum)
++ getEstabelecimento(): Estabelecimento
++ getEntregador(): Entregador
++ getSituacao(): SituacaoAssociacaoEnum
++ setSituacao(novaSituacao: SituacaoAssociacaoEnum): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Entregador
+composes Veiculo, Pessoa
+implements Papel <Interface>
+---
+- pessoa: Pessoa
+- veiculoParaEntrega: Veiculo
+---
++ Entregador(placaVeiculo: String, tipoVeiculo: TipoVeiculoEnum, corVeiculo: String)
++ getNome(): String
++ getVeiculo(): Veiculo
++ setNome(novoNome: String): void
++ setPlacaVeiculo(novaPlaca: String): void
++ setTipoVeiculo(novoTipo: String): void
++ setCorVeiculo(novaCor: String): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Veiculo
+---
+- placa: String
+- tipo: TipoVeiculoEnum
+- cor: String
+---
++ Veiculo(placa: String, tipo: TipoVeiculoEnum, cor: String)
++ getPlaca(): String
++ getTipo(): TipoVeiculoEnum
++ getCor(): String
++ setPlaca(novaPlaca: String): void
++ setTipo(novoTipo: TipoVeiculoEnum): void
++ setCor(novaCor: String): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
