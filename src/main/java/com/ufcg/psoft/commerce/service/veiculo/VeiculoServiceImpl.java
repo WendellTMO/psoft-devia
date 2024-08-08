@@ -1,6 +1,6 @@
 package com.ufcg.psoft.commerce.service.veiculo;
 
-import org.modelmapper.ModelMapper;;
+import org.modelmapper.ModelMapper;
 
 import com.ufcg.psoft.commerce.dto.veiculo.VeiculoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.veiculo.VeiculoResponseDTO;
