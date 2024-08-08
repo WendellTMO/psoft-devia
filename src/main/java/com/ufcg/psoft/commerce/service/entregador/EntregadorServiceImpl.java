@@ -1,8 +1,13 @@
 package com.ufcg.psoft.commerce.service.entregador;
 
+import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
+import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
+import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
+import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
+import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 import org.modelmapper.ModelMapper;
@@ -22,12 +27,41 @@ public class EntregadorServiceImpl implements EntregadorService {
 
     @Override
     public EntregadorResponseDTO alterar(Long id, String codigoAcesso, EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
-        return null;
+        Entregador entregador = entregadorRepository.findById(id).orElseThrow(EntregadorNaoExisteException::new);
+
+        if (!entregador.getCodigo().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+        modelMapper.map(entregadorPostPutRequestDTO, entregador);
+        entregadorRepository.save(entregador);
+
+        return modelMapper.map(entregador, EntregadorResponseDTO.class);
+    }
+
+    @Override
+    public EntregadorResponseDTO criar(EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
+        Entregador entregador = modelMapper.map(entregadorPostPutRequestDTO, Entregador.class);
+
+        entregadorRepository.save(entregador);
+
+        return modelMapper.map(entregador, EntregadorResponseDTO.class);
+    }
+
+    @Override
+    public void remover(Long id, String codigoAcesso) {
+        Entregador entregador = entregadorRepository.findById(id).orElseThrow(EntregadorNaoExisteException::new);
+
+        if (!entregador.getCodigo().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        entregadorRepository.delete(entregador);
     }
 
     @Override
     public List<EntregadorResponseDTO> listar() {
         List<Entregador> entregadores = entregadorRepository.findAll();
+
         return entregadores.stream()
                 .map(EntregadorResponseDTO::new)
                 .collect(Collectors.toList());
@@ -35,16 +69,8 @@ public class EntregadorServiceImpl implements EntregadorService {
 
     @Override
     public EntregadorResponseDTO recuperar(Long id) {
-        return null;
-    }
+        Entregador entregador = entregadorRepository.findById(id).orElseThrow(EntregadorNaoExisteException::new);
 
-    @Override
-    public EntregadorResponseDTO criar(EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
-        return null;
-    }
-
-    @Override
-    public void remover(Long id, String codigoAcesso) {
-
+        return modelMapper.map(entregador, EntregadorResponseDTO.class);
     }
 }
