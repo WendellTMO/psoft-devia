@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DisplayName("Testes do controlador de Clientes")
 public class ClienteControllerTests {
 
-    final String URI_CLIENTES = "/cliente   ";
+    final String URI_CLIENTES = "/cliente";
 
     @Autowired
     MockMvc driver;
