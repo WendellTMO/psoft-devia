@@ -1,49 +1,17 @@
-Usuario
-composes Papel <Interface>
----
-- codigoAcesso: String
-- papel: Papel
----
-+ Usuario(nome: String, codigoAcesso: String, rua: String, numero: String, complemento: String, bairro: String, cep: String)
-+ Usuario(nome: String, codigoAcesso: String, placaVeiculo: String, tipoVeiculo: TipoVeiculoEnum, corVeiculo: String)
-+ getCodigoAcesso(): String
-+ setCodigoAcesso(novoCodigo: String): void
-+ hashCode(): int
-+ equals(obj: Object): boolean
-+ toString(): String
----
-
-Papel <Interface>
----
----
----
-
-Pessoa
----
-- nome: String
----
-+ Pessoa(nome: String)
-+ getNome(): String
-+ setNome(novoNome: String): void
-+ hashCode(): int
-+ equals(obj: Object): boolean
-+ toString(): String
----
-
-// Endereço não existe sem cliente? No pensamento aqui, sim. Não faria muito sentido mantermos as entidades endereços sem nenhum cliente na aplicação.
-// Sendo assim, não há como existir um setEndereco, pois o Endereco jamais viria de fora da classe. Os métodos sets aqui de atributos de endereço servem como "fachada" para acessar os de Endereco na relação de composição.
 // E o get? Deveríamos ter um get da classe composta? Ou deveria também ser só delegações para os atributos?
 Cliente
-composes Endereco, Pessoa
-implements Papel <Interface>
+composes Endereco
 ---
-- pessoa: Pessoa
+- nome: String
+- codigoAcesso: String
 - endereco: Endereco
 ---
-+ Cliente(nome: String, rua: String, numero: String, complemento: String, bairro: String, cep: String)
++ Cliente(nome: String, codigoAcesso: String, rua: String, numero: String, complemento: String, bairro: String, cep: String)
 + getNome(): String
++ getCodigoAcesso(): String
 + getEndereco(): Endereco
 + setNome(novoNome: String): void
++ setCodigoAcesso(novoCodigo: String): void
 + setRua(novaRua: String): void
 + setNumero(novoNumero: String): void
 + setComplemento(novoComplemento: String): void
@@ -79,22 +47,22 @@ Endereco
 ---
 
 Estabelecimento
-implements Papel <Interface>, Empregavel <Interface>
 aggregates Entregador
 composes Sabor
 ---
+- codigoAcesso: String
 - entregadores: Collection<Entregador>
 - sabores: Collection<Sabor>
 ---
-+ Estabelecimento()
++ Estabelecimento(codigoAcesso: String)
++ getCodigoAcesso(): String
 + getEntregadores(): Collection<Entregador>
 + getSabores(): Collection<Sabor>
++ setCodigoAcesso(novoCodigo: String): void
 + addSabor(nomeSabor: String, tipoSabor: TipoSaborEnum, valorTamGrande: double, valorTamMedio: double): void   
 + addEntregador(novoEntregador: Entregador): void
 + removeEntregador(entregadorASerRemovido: Entregador): void
 + removeSabor(idSabor: String): void
-+ aprovarAssociacao(associacao: Associacao): void
-+ rejeitarAssociacao(associacao: Associacao): void
 + hashCode(): int
 + equals(obj: Object): boolean
 + toString(): String
@@ -124,53 +92,26 @@ Sabor
 + toString(): String
 ---
 
-Pizza <Abstract>
+Pizza
 aggregates Sabor
 ---
+- tamanho: TamanhoPizzaEnum
 - sabor1: Sabor
----
-+ Pizza(sabor1: Sabor)
-+ getSabor1(): Sabor
-+ setSabor1(novoSabor: Sabor): void
-+ calcularPreco(): abstract double // método abstrato
----
-
-PizzaMedia
-extends Pizza <Abstract>
----
----
-+ PizzaMedia(sabor1: Sabor)
-+ calcularPreco(): double // implementa o método abstrato da superclasse
----
-
-PizzaGrande
-extends Pizza <Abstract>
----
 - sabor2: Sabor
 ---
-+ PizzaGrande(sabor1: Sabor)
++ Pizza(tamanho: TamanhoPizzaEnum, sabor1: Sabor, sabor2: Sabor)
++ getSabor1(): Sabor
 + getSabor2(): Sabor
++ setSabor1(novoSabor: Sabor): void
 + setSabor2(novoSabor: Sabor): void
-+ calcularPreco(): double // implementa o método abstrato da superclasse
----
-
-Pedido
-composes Pizza <Abstract>
----
-- pizzas: Collection<Pizza>
----
----
-
-
-Empregavel <Interface>
----
----
-+ aprovarAssociacao(associacao: Associacao): void
-+ rejeitarAssociacao(associacao: Associacao): void
++ calcularPreco(): double
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
 ---
 
 Associacao
-aggregates Estabelecimento, Entregador // É uma agregação mesmo? Ou apenas associação? Não tenho certeza
+aggregates Estabelecimento, Entregador
 ---
 - estabelecimento: Estabelecimento
 - entregador: Entregador
@@ -187,16 +128,18 @@ aggregates Estabelecimento, Entregador // É uma agregação mesmo? Ou apenas as
 ---
 
 Entregador
-composes Veiculo, Pessoa
-implements Papel <Interface>
+composes Veiculo
 ---
-- pessoa: Pessoa
+- nome: String
+- codigoAcesso: String
 - veiculoParaEntrega: Veiculo
 ---
-+ Entregador(placaVeiculo: String, tipoVeiculo: TipoVeiculoEnum, corVeiculo: String)
++ Entregador(nome: String, codigoAcesso: String, placaVeiculo: String, tipoVeiculo: TipoVeiculoEnum, corVeiculo: String)
 + getNome(): String
++ getCodigoAcesso(): String
 + getVeiculo(): Veiculo
 + setNome(novoNome: String): void
++ setCodigoAcesso(novoCodigo: String): void
 + setPlacaVeiculo(novaPlaca: String): void
 + setTipoVeiculo(novoTipo: String): void
 + setCorVeiculo(novaCor: String): void
