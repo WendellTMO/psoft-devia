@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.dto.entregador;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.model.Veiculo;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -20,7 +21,7 @@ public class EntregadorPostPutRequestDTO {
     private String nome;
 
     @JsonProperty("veiculo")
-    @NotBlank(message = "Veiculo obrigatorio")
+    @NotNull(message = "Veiculo obrigatorio")
     private Veiculo veiculo;
 
     @JsonProperty("codigoAcesso")

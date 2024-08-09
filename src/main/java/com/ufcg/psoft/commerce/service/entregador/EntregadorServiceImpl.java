@@ -7,9 +7,12 @@ import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
+import com.ufcg.psoft.commerce.exception.VeiculoJaCadastrado;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Entregador;
+import com.ufcg.psoft.commerce.model.Veiculo;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
+import com.ufcg.psoft.commerce.repository.VeiculoRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,6 +27,8 @@ public class EntregadorServiceImpl implements EntregadorService {
     private EntregadorRepository entregadorRepository;
     @Autowired
     ModelMapper modelMapper;
+    @Autowired
+    private VeiculoRepository veiculoRepository;
 
     @Override
     public EntregadorResponseDTO alterar(Long id, String codigoAcesso, EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
@@ -40,10 +45,17 @@ public class EntregadorServiceImpl implements EntregadorService {
 
     @Override
     public EntregadorResponseDTO criar(EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
+        Veiculo veiculo = modelMapper.map(entregadorPostPutRequestDTO.getVeiculo(), Veiculo.class);
         Entregador entregador = modelMapper.map(entregadorPostPutRequestDTO, Entregador.class);
 
-        entregadorRepository.save(entregador);
+        if (veiculo.getId() != null) {
+            veiculoRepository.findById(veiculo.getId())
+                    .orElseThrow(VeiculoJaCadastrado::new);
+        } else {
+            veiculoRepository.save(veiculo);
+        }
 
+        entregadorRepository.save(entregador);
         return modelMapper.map(entregador, EntregadorResponseDTO.class);
     }
 

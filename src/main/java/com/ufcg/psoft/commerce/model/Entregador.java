@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(name = "entregador")
 public class Entregador {
 
     @JsonProperty("id")
@@ -25,8 +26,7 @@ public class Entregador {
     private String nome;
 
     @JsonProperty("veiculo")
-    @OneToOne
-    @Column(nullable = false)
+    @OneToOne(optional = false, cascade = CascadeType.ALL)
     private Veiculo veiculo;
 
     @JsonIgnore
