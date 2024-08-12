@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.model;
 
+import com.ufcg.psoft.commerce.model.Endereco;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
@@ -27,7 +28,7 @@ public class Cliente {
 
     @JsonProperty("endereco")
     @Column(nullable = false)
-    private String endereco;
+    private Endereco endereco;
 
     @JsonIgnore
     @Column(nullable = false)
