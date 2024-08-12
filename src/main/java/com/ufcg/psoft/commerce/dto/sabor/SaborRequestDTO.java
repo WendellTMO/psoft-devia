@@ -1,57 +1,38 @@
 package com.ufcg.psoft.commerce.dto.sabor;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.TipoSabor;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-import jakarta.persistence.Column;
-
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class SaborRequestDTO {
     @JsonProperty("nome")
-    @Column(nullable = false)
+    @NotNull(message = "Nome obrigatorio")
     private String nome;
 
     @JsonProperty("tipo")
-    @Column(nullable = false)
+    @NotNull(message = "Tipo obrigatorio")
     private TipoSabor tipo;
 
     @JsonProperty("valorG")
-    @Column(nullable = false)
+    @NotNull(message = "Valor da pizza grande obrigatorio")
+    @PositiveOrZero
     private double valorG;
 
     @JsonProperty("valorM")
-    @Column(nullable = false)
+    @NotNull(message = "Valor da pizza média obrigatorio")
+    @PositiveOrZero
     private double valorM;
     
     @JsonProperty("estabelecimentoId")
-    @Column(nullable = false)
+    @NotNull(message = "Estabelecimento obrigatorio")
     private Long estabelecimentoId;
-
-    public SaborRequestDTO(String nome, TipoSabor tipo, double valorG, double valorM, Long estabelecimentoId) {
-        this.nome = nome;
-        this.tipo =tipo;
-        this.valorG = valorG;
-        this.valorM = valorM;
-        this.estabelecimentoId = estabelecimentoId;
-    }
-
-    public String getNome() {
-        return nome;
-    }
-
-    public TipoSabor getTipo() {
-        return tipo;
-    }
-
-    public double getValorM() {
-        return valorM;
-    }
-
-    public double getValorG() {
-        return valorG;
-    }
-
-    public Long getEstabelecimentoId() {
-        return estabelecimentoId;
-    }
 }

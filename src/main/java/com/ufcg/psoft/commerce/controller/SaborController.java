@@ -39,29 +39,23 @@ public class SaborController {
     }
 
     @GetMapping("/estabelecimento/{estabelecimentoId}")
-    public ResponseEntity<Set<SaborResponseDTO>> getSaboresByEstabelecimento(@PathVariable Long estabelecimentoId) {
-        Set<SaborResponseDTO> sabores = saborService.getSaboresByEstabelecimento(estabelecimentoId);
+    public ResponseEntity<Set<SaborResponseDTO>> getSaboresByEstabelecimentoId(@PathVariable Long estabelecimentoId) {
+        Set<SaborResponseDTO> sabores = saborService.getSaboresByEstabelecimentoId(estabelecimentoId);
         return new ResponseEntity<>(sabores, HttpStatus.OK);
     }
 
     @GetMapping("/estabelecimento/{estabelecimentoId}/tipo/{tipoSabor}")
-    public ResponseEntity<Set<SaborResponseDTO>> getSaboresByEstabelecimentoAndTipo(
+    public ResponseEntity<Set<SaborResponseDTO>> getSaboresByEstabelecimentoIdAndTipo(
             @PathVariable Long estabelecimentoId, @PathVariable TipoSabor tipoSabor) {
-        Set<SaborResponseDTO> sabores = saborService.getSaboresByEstabelecimentoAndSabor(estabelecimentoId, tipoSabor);
+        Set<SaborResponseDTO> sabores = saborService.getSaboresByEstabelecimentoIdAndTipo(estabelecimentoId, tipoSabor);
         return new ResponseEntity<>(sabores, HttpStatus.OK);
     }
 
     @GetMapping("/{id}/estabelecimento/{estabelecimentoId}")
-    public ResponseEntity<SaborResponseDTO> getSaborByIdAndEstabelecimento(
+    public ResponseEntity<SaborResponseDTO> getSaborByIdAndEstabelecimentoId(
             @PathVariable Long id, @PathVariable Long estabelecimentoId) {
-        return saborService.getSaborByIdAndEstabelecimento(id, estabelecimentoId)
+        return saborService.getSaborByIdAndEstabelecimentoId(id, estabelecimentoId)
                 .map(sabor -> new ResponseEntity<>(sabor, HttpStatus.OK))
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
-    }
-
-    @PatchMapping("/{id}/disponibilidade")
-    public ResponseEntity<SaborResponseDTO> mudarDisponibilidade(@PathVariable Long id) {
-        SaborResponseDTO saborResponseDTO = saborService.mudarDisponibilidade(id);
-        return new ResponseEntity<>(saborResponseDTO, HttpStatus.OK);
     }
 }

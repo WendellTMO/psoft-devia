@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.model.enums.TipoSabor;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -22,28 +24,40 @@ public class Sabor {
     private Long id;
 
     @JsonProperty("nome")
-    @Column(nullable = false)
+    @NotNull(message = "Nome obrigatorio")
     private String nome;
 
     @JsonProperty("tipo")
-    @Column(nullable = false)
+    @NotNull(message = "Tipo obrigatorio")
     private TipoSabor tipo;
 
     @JsonProperty("valorG")
-    @Column(nullable = false)
+    @NotNull(message = "Valor da pizza grande obrigatorio")
+    @PositiveOrZero
     private double valorG;
 
-    @JsonProperty("estabelecimentoId")
-    @Column(nullable = false)
-    private Long estabelecimentoId;
-
     @JsonProperty("valorM")
-    @Column(nullable = false)
+    @PositiveOrZero
+    @NotNull(message = "Valor da pizza média obrigatorio")
     private double valorM;
 
+    @JsonProperty("estabelecimentoId")
+    @NotNull(message = "Estabelecimento obrigatorio")
+    @PositiveOrZero
+    private Long estabelecimentoId;
+
     @JsonProperty("disponivel")
-    @Builder.Default
-    private boolean disponivel = true;
+    private boolean disponivel;
+
+    @Builder
+    public Sabor(String nome, TipoSabor tipo, double valorG, double valorM, Long estabelecimentoId) {
+        this.nome = nome;
+        this.tipo = tipo;
+        this.valorG = valorG;
+        this.valorM = valorM;
+        this.estabelecimentoId = estabelecimentoId;
+        this.disponivel = true;
+    }
 
     public Boolean isDisponivel() {
         return this.disponivel;

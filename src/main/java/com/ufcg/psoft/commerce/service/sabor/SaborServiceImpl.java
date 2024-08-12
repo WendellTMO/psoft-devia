@@ -9,7 +9,6 @@ import com.ufcg.psoft.commerce.exception.SaborNaoExisteException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.Set;
@@ -22,7 +21,6 @@ public class SaborServiceImpl implements SaborService {
 
 
     @Override
-    @Transactional
     public SaborResponseDTO alterar(Long id, SaborRequestDTO saborRequestDTO) {
         Optional<Sabor> sabor = repository.findById(id);
         
@@ -44,14 +42,8 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    @Transactional
     public SaborResponseDTO criar(SaborRequestDTO saborRequestDTO) {
-        Sabor sabor = new Sabor();
-        sabor.setNome(saborRequestDTO.getNome());
-        sabor.setTipo(saborRequestDTO.getTipo());
-        sabor.setValorG(saborRequestDTO.getValorG());
-        sabor.setValorM(saborRequestDTO.getValorM());
-        sabor.setEstabelecimentoId(saborRequestDTO.getEstabelecimentoId());
+        Sabor sabor = new Sabor(saborRequestDTO.getNome(), saborRequestDTO.getTipo(), saborRequestDTO.getValorG(), saborRequestDTO.getValorM(), saborRequestDTO.getEstabelecimentoId());
         
         repository.save(sabor);
         
@@ -59,7 +51,6 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    @Transactional
     public void remover(Long id) {
         Optional<Sabor> saborOptional = repository.findById(id);
 
@@ -71,7 +62,7 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public Set<SaborResponseDTO> getSaboresByEstabelecimentoAndSabor(Long estabelecimentoId, TipoSabor tipoSabor) {
+    public Set<SaborResponseDTO> getSaboresByEstabelecimentoIdAndTipo(Long estabelecimentoId, TipoSabor tipoSabor) {
         return repository.findAllByEstabelecimentoIdAndTipo(estabelecimentoId, tipoSabor)
                         .stream()
                         .map(SaborResponseDTO::new)
@@ -79,7 +70,7 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public Set<SaborResponseDTO> getSaboresByEstabelecimento(Long estabelecimentoId) {
+    public Set<SaborResponseDTO> getSaboresByEstabelecimentoId(Long estabelecimentoId) {
         return repository.findAllByEstabelecimentoId(estabelecimentoId)
                         .stream()
                         .map(SaborResponseDTO::new)
@@ -87,25 +78,8 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public Optional<SaborResponseDTO> getSaborByIdAndEstabelecimento(Long idSabor, Long idEstabelecimento) {
+    public Optional<SaborResponseDTO> getSaborByIdAndEstabelecimentoId(Long idSabor, Long idEstabelecimento) {
         return repository.findByIdAndEstabelecimentoId(idSabor, idEstabelecimento)
                         .map(SaborResponseDTO::new);
-    }
-
-    @Override
-    public SaborResponseDTO mudarDisponibilidade(Long id) {
-        Optional<Sabor> sabor = repository.findById(id);
-        
-        if (!sabor.isPresent()) {
-            throw new SaborNaoExisteException();
-        }
-
-        Sabor novoSabor = sabor.get();
-        
-        novoSabor.setDisponivel(!novoSabor.isDisponivel());
-        
-        repository.save(novoSabor);
-        
-        return new SaborResponseDTO(novoSabor);
     }
 }

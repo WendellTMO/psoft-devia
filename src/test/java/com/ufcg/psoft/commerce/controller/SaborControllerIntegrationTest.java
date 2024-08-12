@@ -11,7 +11,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -19,7 +18,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -27,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@DisplayName("Testes do controlador de Sabores")
 public class SaborControllerIntegrationTest {
 
     @Autowired
@@ -44,7 +43,6 @@ public class SaborControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("Criar sabor")
     void criarSabor() throws Exception {
         SaborRequestDTO saborRequestDTO = new SaborRequestDTO("Chocolate", TipoSabor.DOCE, 10.0, 8.0, 1L);
 
@@ -71,7 +69,6 @@ public class SaborControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("Deletar sabor")
     void deleteSabor() throws Exception {
         Sabor sabor = Sabor.builder()
                 .nome("Chocolate")
@@ -95,9 +92,7 @@ public class SaborControllerIntegrationTest {
     }
 
     @Test
-    @DisplayName("Obter sabor por ID")
     void obterSaborPorId() throws Exception {
-        // Arrange
         Sabor sabor = saborRepository.save(Sabor.builder()
                 .nome("Chocolate")
                 .tipo(TipoSabor.DOCE)
