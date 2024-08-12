@@ -5,10 +5,10 @@ import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequest
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
-import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
-import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
+import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,7 +27,7 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
     ModelMapper modelMapper;
 
     @Autowired
-    private EntregadorRepository entregadorRepository;
+    private EntregadorService entregadorService;
 
     // @Autowired TODO:
     // private SaborRepository saborRepository;
@@ -42,7 +42,11 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        modelMapper.map(estabelecimentoPostPutRequestDTO, estabelecimento);
+        for (EntregadorResponseDTO entregadorResponseDTO : estabelecimentoPostPutRequestDTO.getEntregadores()) {
+            entregadorService.recuperar(entregadorResponseDTO.getId()); // TODO: Maybe we should create another method
+                                                                        // for these situations?
+        }
+
         estabelecimentoRepository.save(estabelecimento);
 
         EstabelecimentoResponseDTO estabelecimentoResponseDTO = modelMapper.map(estabelecimento,
@@ -61,10 +65,8 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
         // This will check if the entregadores associated with the Estabelecimento
         // object do exist.
         for (EntregadorResponseDTO entregador : entregadores) {
-            if (entregador.getId() != null) {
-                entregadorRepository.findById(entregador.getId())
-                        .orElseThrow(EntregadorNaoExisteException::new); // TODO: is the message ok?
-            }
+            entregadorService.recuperar(entregador.getId()); // TODO: Maybe we should create another method for these
+                                                             // situations?
         }
 
         estabelecimentoRepository.save(estabelecimento);
