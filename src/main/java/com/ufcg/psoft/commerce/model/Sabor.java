@@ -42,19 +42,19 @@ public class Sabor {
     private double valorM;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "estabelecimentoId", nullable = false)
     private Estabelecimento estabelecimento;
 
     @JsonProperty("disponivel")
     private boolean disponivel;
 
     @Builder
-    public Sabor(String nome, TipoSabor tipo, double valorG, double valorM) {
+    public Sabor(String nome, TipoSabor tipo, double valorG, double valorM, Estabelecimento estabelecimento) {
         this.nome = nome;
         this.tipo = tipo;
         this.valorG = valorG;
         this.valorM = valorM;
         this.disponivel = true;
+        this.estabelecimento = estabelecimento;
     }
 
     public Boolean isDisponivel() {
