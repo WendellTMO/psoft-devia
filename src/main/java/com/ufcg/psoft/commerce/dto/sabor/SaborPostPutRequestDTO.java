@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class SaborRequestDTO {
+public class SaborPostPutRequestDTO {
     @JsonProperty("nome")
     @NotNull(message = "Nome obrigatorio")
     private String nome;
@@ -28,7 +28,7 @@ public class SaborRequestDTO {
     private double valorG;
 
     @JsonProperty("valorM")
-    @NotNull(message = "Valor da pizza média obrigatorio")
+    @NotNull(message = "Valor da pizza m?dia obrigatorio")
     @PositiveOrZero
     private double valorM;
     

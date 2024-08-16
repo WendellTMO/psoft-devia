@@ -24,27 +24,26 @@ public class Sabor {
     private Long id;
 
     @JsonProperty("nome")
-    @NotNull(message = "Nome obrigatorio")
+    @Column(nullable = false)
     private String nome;
 
     @JsonProperty("tipo")
-    @NotNull(message = "Tipo obrigatorio")
+    @Column(nullable = false)
     private TipoSabor tipo;
 
     @JsonProperty("valorG")
-    @NotNull(message = "Valor da pizza grande obrigatorio")
+    @Column(nullable = false)
     @PositiveOrZero
     private double valorG;
 
     @JsonProperty("valorM")
     @PositiveOrZero
-    @NotNull(message = "Valor da pizza média obrigatorio")
+    @Column(nullable = false)
     private double valorM;
 
-    @JsonProperty("estabelecimentoId")
-    @NotNull(message = "Estabelecimento obrigatorio")
-    @PositiveOrZero
-    private Long estabelecimentoId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "estabelecimentoId", nullable = false)
+    private Estabelecimento estabelecimento;
 
     @JsonProperty("disponivel")
     private boolean disponivel;
@@ -55,7 +54,6 @@ public class Sabor {
         this.tipo = tipo;
         this.valorG = valorG;
         this.valorM = valorM;
-        this.estabelecimentoId = estabelecimentoId;
         this.disponivel = true;
     }
 

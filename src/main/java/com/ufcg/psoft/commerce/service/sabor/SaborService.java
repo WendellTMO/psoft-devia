@@ -6,21 +6,21 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
-import com.ufcg.psoft.commerce.dto.sabor.SaborRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.model.enums.TipoSabor;
 
 @Service
 public interface SaborService {
-    SaborResponseDTO alterar(Long id, SaborRequestDTO saborRequestDTO);
+    SaborResponseDTO alterar(Long id, SaborPostPutRequestDTO saborRequestDTO);
 
-    SaborResponseDTO criar(SaborRequestDTO entregadorPostPutRequestDTO);
+    SaborResponseDTO criar(SaborPostPutRequestDTO entregadorPostPutRequestDTO);
 
     void remover(Long id);
 
-    Set<SaborResponseDTO> getSaboresByEstabelecimentoId(Long estabelecimentoId);
+    Set<SaborResponseDTO> getSabores(Long estabelecimentoId);
 
-    Set<SaborResponseDTO> getSaboresByEstabelecimentoIdAndTipo(Long estabelecimentoId, TipoSabor tipoSabor);
+    Set<SaborResponseDTO> getSabores(Long estabelecimentoId, TipoSabor tipoSabor);
 
-    Optional<SaborResponseDTO> getSaborByIdAndEstabelecimentoId(Long id, Long EstabelecimentoId);
+    Optional<SaborResponseDTO> getSabor(Long id, Long EstabelecimentoId);
 }
