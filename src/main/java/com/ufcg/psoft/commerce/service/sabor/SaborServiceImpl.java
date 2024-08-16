@@ -70,4 +70,12 @@ public class SaborServiceImpl implements SaborService {
         return repository.findByIdAndEstabelecimentoId(idSabor, idEstabelecimento)
                         .map(SaborResponseDTO::new);
     }
+
+    @Override
+    public Set<SaborResponseDTO> getSabores(Long estabelecimentoId, Boolean disponivel) {
+        return repository.findAllByEstabelecimentoIdAndDisponivel(estabelecimentoId, disponivel)
+                        .stream()
+                        .map(SaborResponseDTO::new)
+                        .collect(Collectors.toSet());
+    }
 }

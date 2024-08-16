@@ -28,11 +28,15 @@ public class SaborPostPutRequestDTO {
     private double valorG;
 
     @JsonProperty("valorM")
-    @NotNull(message = "Valor da pizza m?dia obrigatorio")
+    @NotNull(message = "Valor da pizza média obrigatorio")
     @PositiveOrZero
     private double valorM;
     
     @JsonProperty("estabelecimentoId")
     @NotNull(message = "Estabelecimento obrigatorio")
     private Long estabelecimentoId;
+
+    @JsonProperty("disponivel")
+    @NotNull(message = "Disponibilidade obrigatoria")
+    private Boolean disponivel;
 }

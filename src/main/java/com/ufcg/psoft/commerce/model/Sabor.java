@@ -49,7 +49,7 @@ public class Sabor {
     private boolean disponivel;
 
     @Builder
-    public Sabor(String nome, TipoSabor tipo, double valorG, double valorM, Long estabelecimentoId) {
+    public Sabor(String nome, TipoSabor tipo, double valorG, double valorM) {
         this.nome = nome;
         this.tipo = tipo;
         this.valorG = valorG;

@@ -14,4 +14,6 @@ public interface SaborRepository extends JpaRepository<Sabor, Long> {
     Set<Sabor> findAllByEstabelecimentoIdAndTipo(Long estabelecimentoId, TipoSabor tipoSabor);
 
     Optional<Sabor> findByIdAndEstabelecimentoId(Long idSabor, Long EstabelecimentoId);
+
+    Set<Sabor> findAllByEstabelecimentoIdAndDisponivel(Long estabelecimentoId, Boolean disponivel);
 }
