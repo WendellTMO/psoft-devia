@@ -46,7 +46,7 @@ public class EntregadorController {
     public ResponseEntity<?> atualizarEntregador(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
-            @RequestBody EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
+            @RequestBody @Valid EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(entregadorService.alterar(id, codigoAcesso, entregadorPostPutRequestDTO));
