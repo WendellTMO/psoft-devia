@@ -17,8 +17,8 @@ public class AssociacaoResponseDTO {
     @JsonProperty("id")
     private Long id;
 
-    @JsonProperty("estabelecimento")
-    private Estabelecimento estabelecimento;
+//    @JsonProperty("estabelecimento")
+//    private Estabelecimento estabelecimento;
 
     @JsonProperty("entregador")
     private Entregador entregador;
