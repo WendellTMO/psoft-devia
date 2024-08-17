@@ -2,7 +2,9 @@ package com.ufcg.psoft.commerce.dto.associacao;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.model.Entregador;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,11 +16,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AssociacaoPostRequestDTO {
 
-    @JsonProperty("entregador")
-    @NotBlank(message = "Entregador obrigatorio")
-    private Entregador entregador;
+    @JsonProperty("entregadorId")
+    @Valid
+    @NotNull(message = "Id do entregador obrigatorio")
+    private Long entregadorId;
 
-    @JsonProperty("estabelecimento")
-    @NotBlank(message = "Estabelecimento obrigatorio")
-    private Estabelecimento estabelecimento;
+    @JsonProperty("estabelecimentoId")
+    @Valid
+    @NotNull(message = "Id do estabelecimento obrigatorio")
+    private Long estabelecimentoId;
 }
