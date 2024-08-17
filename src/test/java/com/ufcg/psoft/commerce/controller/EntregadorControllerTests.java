@@ -12,8 +12,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
+import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -54,11 +61,16 @@ public class EntregadorControllerTests {
     Entregador entregador;
 
     EntregadorPostPutRequestDTO entregadorPostPutRequestDTO;
+    AssociacaoPostRequestDTO associacaoPostRequestDTO;
 
     @Autowired
     VeiculoRepository veiculoRepository;
 
     Veiculo veiculo;
+    @Autowired
+    private EstabelecimentoRepository estabelecimentoRepository;
+    @Autowired
+    private AssociacaoRepository associacaoRepository;
 
     @BeforeEach
     void setup() {
@@ -92,12 +104,19 @@ public class EntregadorControllerTests {
             )
             .codigoAcesso(entregador.getCodigo())
             .build();
+        associacaoPostRequestDTO = AssociacaoPostRequestDTO.builder()
+                .entregadorId((long)1)
+                .estabelecimentoId((long)1)
+                .codigoAcesso("000000")
+                .build();
     }
 
     @AfterEach
     void tearDown() {
+        associacaoRepository.deleteAll();
         entregadorRepository.deleteAll();
         veiculoRepository.deleteAll();
+        estabelecimentoRepository.deleteAll();
     }
 
     @Nested
@@ -575,6 +594,34 @@ public class EntregadorControllerTests {
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
             assertEquals("O entregador consultado nao existe!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Associando entregador a estabelecimento")
+        void associandoEntregadorEstabelecimento() throws Exception{
+            Estabelecimento estabelecimento = Estabelecimento.builder()
+                    .entregadores(new HashSet<>())
+                    .sabores(new HashSet<>())
+                    .codigoAcesso("000000")
+                    .build();
+            estabelecimento.setId(1L);
+
+            estabelecimentoRepository.save(estabelecimento);
+
+            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
+                    .andExpect(status().isOk())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            AssociacaoResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
+
+            assertAll(
+                    () -> assertEquals(1L, resultado.getEntregador().getId()),
+                    () -> assertEquals(1L, resultado.getEstabelecimento().getId()),
+                    () -> assertEquals(AssociacaoStatusEnum.EM_ANALISE, resultado.getStatus())
+            );
         }
     }
 }
