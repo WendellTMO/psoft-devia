@@ -1,7 +1,7 @@
 package com.ufcg.psoft.commerce.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufcg.psoft.commerce.model.enums.TipoSabor;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -29,7 +29,7 @@ public class Sabor {
 
     @JsonProperty("tipo")
     @Column(nullable = false)
-    private TipoSabor tipo;
+    private TipoSaborEnum tipo;
 
     @JsonProperty("valorG")
     @Column(nullable = false)
@@ -46,16 +46,6 @@ public class Sabor {
 
     @JsonProperty("disponivel")
     private boolean disponivel;
-
-    @Builder
-    public Sabor(String nome, TipoSabor tipo, double valorG, double valorM, Estabelecimento estabelecimento) {
-        this.nome = nome;
-        this.tipo = tipo;
-        this.valorG = valorG;
-        this.valorM = valorM;
-        this.disponivel = true;
-        this.estabelecimento = estabelecimento;
-    }
 
     public Boolean isDisponivel() {
         return this.disponivel;

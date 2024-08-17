@@ -1,6 +1,6 @@
 package com.ufcg.psoft.commerce.model.enums;
 
-public enum TipoSabor {
+public enum TipoSaborEnum {
     SALGADA,
     DOCE
 }

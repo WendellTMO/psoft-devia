@@ -8,7 +8,7 @@ import java.util.Optional;
 
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
-import com.ufcg.psoft.commerce.model.enums.TipoSabor;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 @Service
 public interface SaborService {
@@ -20,7 +20,7 @@ public interface SaborService {
 
     Set<SaborResponseDTO> getSabores(Long estabelecimentoId);
 
-    Set<SaborResponseDTO> getSabores(Long estabelecimentoId, TipoSabor tipoSabor);
+    Set<SaborResponseDTO> getSabores(Long estabelecimentoId, TipoSaborEnum tipoSabor);
 
     Set<SaborResponseDTO> getSabores(Long estabelecimentoId, Boolean disponivel);
 

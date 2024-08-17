@@ -70,7 +70,7 @@ public class EstabelecimentoControllerTests {
         estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
                 .codigoAcesso("123456")
                 .entregadores(new HashSet<>())
-                // .sabores(new HashSet<>())
+                .sabores(new HashSet<>())
                 .build());
 
         estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class);

@@ -2,7 +2,7 @@ package com.ufcg.psoft.commerce.service.sabor;
 
 import com.ufcg.psoft.commerce.repository.SaborRepository;
 import com.ufcg.psoft.commerce.model.Sabor;
-import com.ufcg.psoft.commerce.model.enums.TipoSabor;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.SaborNaoExisteException;
@@ -50,7 +50,7 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public Set<SaborResponseDTO> getSabores(Long estabelecimentoId, TipoSabor tipoSabor) {
+    public Set<SaborResponseDTO> getSabores(Long estabelecimentoId, TipoSaborEnum tipoSabor) {
         return repository.findAllByEstabelecimentoIdAndTipo(estabelecimentoId, tipoSabor)
                         .stream()
                         .map(SaborResponseDTO::new)
