@@ -22,22 +22,22 @@ public class Endereco {
     private Long id;
 
     @JsonProperty("rua")
-    @NotNull
+    @Column(nullable = false)   
     private String rua;
 
     @JsonProperty("numero")
-    @NotNull
+    @Column(nullable = false)
     private String numero;
 
     @JsonProperty("complemento")
-    @NotNull
+    @Column(nullable = false)
     private String complemento;
 
     @JsonProperty("bairro")
-    @NotNull
+    @Column(nullable = false)
     private String bairro;
 
     @JsonProperty("cep")
-    @NotNull
+    @Column(nullable = false)
     private String cep;
 }
