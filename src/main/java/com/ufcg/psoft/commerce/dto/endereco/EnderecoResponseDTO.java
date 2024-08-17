@@ -23,22 +23,18 @@ public class EnderecoResponseDTO {
     private Long id;
 
     @JsonProperty("rua")
-    @NotBlank(message = "Rua obrigatoria")
     private String rua;
 
     @JsonProperty("numero")
-    @NotBlank(message = "Número obrigatorio")
     private String numero;
 
     @JsonProperty("complemento")
     private String complemento;
 
     @JsonProperty("bairro")
-    @NotBlank(message = "Bairro obrigatorio")
     private String bairro;
 
     @JsonProperty("cep")
-    @NotBlank(message = "CEP obrigatorio")
     private String cep;
 
     public EnderecoResponseDTO(Endereco endereco) {
