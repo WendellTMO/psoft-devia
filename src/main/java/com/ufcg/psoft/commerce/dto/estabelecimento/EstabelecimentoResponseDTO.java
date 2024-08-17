@@ -5,9 +5,7 @@ import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
-import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,7 +21,6 @@ public class EstabelecimentoResponseDTO {
     private Long id;
 
     @JsonProperty("entregadores")
-    @NotNull(message = "O estabelecimento deve ter entregadores.")
     private Set<EntregadorResponseDTO> entregadores;
 
     // @JsonProperty("sabores")
