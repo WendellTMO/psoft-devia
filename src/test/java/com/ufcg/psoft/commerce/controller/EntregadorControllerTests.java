@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Arrays;
 import java.util.List;
 
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -54,6 +55,7 @@ public class EntregadorControllerTests {
     Entregador entregador;
 
     EntregadorPostPutRequestDTO entregadorPostPutRequestDTO;
+    AssociacaoPostRequestDTO associacaoPostRequestDTO;
 
     @Autowired
     VeiculoRepository veiculoRepository;
@@ -91,7 +93,11 @@ public class EntregadorControllerTests {
                 .build()
             )
             .codigoAcesso(entregador.getCodigo())
-            .build();        
+            .build();
+        associacaoPostRequestDTO = AssociacaoPostRequestDTO.builder()
+                .entregadorId((long) 1)
+                .estabelecimentoId((long) 1)
+                .build();
     }
 
     @AfterEach
@@ -438,10 +444,10 @@ public class EntregadorControllerTests {
         @Test
         @DisplayName("Alterando entregador com codigo de acesso inválido")
         void alterandoEntregadorCodigoAcessoInvalido() throws Exception {
+            entregadorPostPutRequestDTO.setCodigoAcesso("111111");
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", "111111")
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest()) 
                 .andDo(print())
@@ -590,5 +596,12 @@ public class EntregadorControllerTests {
             assertEquals("O entregador consultado nao existe!", resultado.getMessage());
         }
 
+//        @Test
+//        @DisplayName("Se associando com um estabelecimento")
+//        void seAssociandoComEstabelecimento() throws Exception {
+//            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
+//                    .contentType(MediaType.APPLICATION_JSON)
+//                    .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)));
+//        }
     }
 }
