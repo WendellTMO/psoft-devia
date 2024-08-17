@@ -111,7 +111,6 @@ public class EntregadorControllerTests {
             
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", entregador.getCodigo())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isOk())
                 .andDo(print())
@@ -129,7 +128,6 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", entregador.getCodigo())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
@@ -150,7 +148,6 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", entregador.getCodigo())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
@@ -176,7 +173,6 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", entregador.getCodigo())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
@@ -197,7 +193,6 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", entregador.getCodigo())
                             .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -218,7 +213,6 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", entregador.getCodigo())
                             .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -239,7 +233,6 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", entregador.getCodigo())
                             .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -260,7 +253,6 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", entregador.getCodigo())
                             .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -291,7 +283,6 @@ public class EntregadorControllerTests {
             
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", entregador.getCodigo())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isOk())
                 .andDo(print())
@@ -313,7 +304,6 @@ public class EntregadorControllerTests {
             
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", entregador.getCodigo())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
@@ -340,7 +330,6 @@ public class EntregadorControllerTests {
             
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", entregador.getCodigo())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
@@ -560,7 +549,6 @@ public class EntregadorControllerTests {
         void alterandoEntregadorValido() throws Exception {
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", entregador.getCodigo())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isOk()) 
                 .andDo(print())
@@ -579,7 +567,6 @@ public class EntregadorControllerTests {
         void alterandoEntregadorInexistente() throws Exception {
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + 100)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", entregador.getCodigo())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest()) 
                 .andDo(print())
