@@ -3,6 +3,7 @@ package com.ufcg.psoft.commerce.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,10 +24,12 @@ public class Endereco {
 
     @JsonProperty("rua")
     @Column(nullable = false)   
+    @NotBlank(message = "Rua cannot be blank")
     private String rua;
 
     @JsonProperty("numero")
     @Column(nullable = false)
+    @NotBlank(message = "Numero cannot be blank")
     private String numero;
 
     @JsonProperty("complemento")
@@ -35,9 +38,11 @@ public class Endereco {
 
     @JsonProperty("bairro")
     @Column(nullable = false)
+    @NotBlank(message = "Bairro cannot be blank")
     private String bairro;
 
     @JsonProperty("cep")
     @Column(nullable = false)
+    @NotBlank(message = "Cep cannot be blank")
     private String cep;
 }

@@ -21,7 +21,7 @@ public class ClientePostPutRequestDTO {
     private String nome;
 
     @JsonProperty("endereco")
-    @NotBlank(message = "Endereco obrigatorio")
+    @NotNull(message = "Endereco obrigatorio")
     private Endereco endereco;
 
     @JsonProperty("codigoAcesso")
