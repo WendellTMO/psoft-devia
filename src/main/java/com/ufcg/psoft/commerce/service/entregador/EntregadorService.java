@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface EntregadorService {
 
-    EntregadorResponseDTO alterar(Long id, String codigoAcesso, EntregadorPostPutRequestDTO entregadorPostPutRequestDTO);
+    EntregadorResponseDTO alterar(Long id, EntregadorPostPutRequestDTO entregadorPostPutRequestDTO);
 
     List<EntregadorResponseDTO> listar();
 

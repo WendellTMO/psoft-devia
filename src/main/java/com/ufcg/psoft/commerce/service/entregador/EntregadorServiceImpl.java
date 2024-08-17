@@ -31,8 +31,9 @@ public class EntregadorServiceImpl implements EntregadorService {
     private VeiculoRepository veiculoRepository;
 
     @Override
-    public EntregadorResponseDTO alterar(Long id, String codigoAcesso, EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
+    public EntregadorResponseDTO alterar(Long id, EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
         Entregador entregador = entregadorRepository.findById(id).orElseThrow(EntregadorNaoExisteException::new);
+        String codigoAcesso = entregadorPostPutRequestDTO.getCodigoAcesso();
 
         if (!entregador.getCodigo().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
