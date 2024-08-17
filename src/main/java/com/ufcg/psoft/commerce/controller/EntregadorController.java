@@ -67,10 +67,9 @@ public class EntregadorController {
 
     @PostMapping("/associar")
     public ResponseEntity<?> associarEntregador(
-            @RequestParam String codigoAcesso,
             @RequestBody @Valid AssociacaoPostRequestDTO associacaoPostRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(associacaoService.createAssociacao(associacaoPostRequestDTO, codigoAcesso));
+                .body(associacaoService.createAssociacao(associacaoPostRequestDTO));
     }
 }
