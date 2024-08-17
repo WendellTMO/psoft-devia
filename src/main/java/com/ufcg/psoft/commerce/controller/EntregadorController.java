@@ -45,11 +45,10 @@ public class EntregadorController {
     @PutMapping("/{id}")
     public ResponseEntity<?> atualizarEntregador(
             @PathVariable Long id,
-            @RequestParam String codigoAcesso,
             @RequestBody @Valid EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(entregadorService.alterar(id, codigoAcesso, entregadorPostPutRequestDTO));
+                .body(entregadorService.alterar(id, entregadorPostPutRequestDTO));
     }
 
     @DeleteMapping("/{id}")
@@ -61,5 +60,4 @@ public class EntregadorController {
                 .status(HttpStatus.NO_CONTENT)
                 .body("");
     }
-
 }
