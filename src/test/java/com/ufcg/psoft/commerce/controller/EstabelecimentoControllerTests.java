@@ -31,13 +31,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
-import com.ufcg.psoft.commerce.model.Veiculo;
-import com.ufcg.psoft.commerce.model.enums.TipoVeiculoEnum;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 
 @SpringBootTest
@@ -60,7 +57,7 @@ public class EstabelecimentoControllerTests {
 
     Estabelecimento estabelecimento;
 
-    EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO;
+    EstabelecimentoPostRequestDTO estabelecimentoPostPutRequestDTO;
 
     @BeforeEach
     void setup() {
@@ -73,249 +70,13 @@ public class EstabelecimentoControllerTests {
                 .sabores(new HashSet<>())
                 .build());
 
-        estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class);
+        estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostRequestDTO.class);
     }
 
     @AfterEach
     void tearDown() {
         estabelecimentoRepository.deleteAll();
     }
-
-    @Nested
-    @DisplayName("Conjunto de casos de verificação de entregadores")
-    class EstabelecimentoVerificacaoEntregadores {
-
-        /*
-         * @Test TODO:
-         * 
-         * @DisplayName("Quando alteramos os entregadores do estabelecimento com dados válidos"
-         * )
-         * void quandoAlteramosEntregadoresComDadosValidos() throws Exception {
-         * // Arrange
-         * 
-         * EntregadorResponseDTO entregadorResponseDTO1 =
-         * EntregadorResponseDTO.builder()
-         * .nome("Rodolfo")
-         * .id(1L)
-         * .veiculo(
-         * Veiculo.builder()
-         * .placa("VEBR2014")
-         * .tipo(TipoVeiculoEnum.CARRO)
-         * .cor("Prata")
-         * .build())
-         * .build();
-         * 
-         * Set<EntregadorResponseDTO> entregadores = new HashSet<>();
-         * entregadores.add(entregadorResponseDTO1);
-         * 
-         * estabelecimentoPostPutRequestDTO.setEntregadores(entregadores);
-         * 
-         * // Act
-         * String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" +
-         * estabelecimento.getId())
-         * .contentType(MediaType.APPLICATION_JSON)
-         * .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-         * .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
-         * .andExpect(status().isOk())
-         * .andDo(print())
-         * .andReturn().getResponse().getContentAsString();
-         * 
-         * Estabelecimento resultado = objectMapper.readValue(responseJsonString,
-         * Estabelecimento.EstabelecimentoBuilder.class).build();
-         * 
-         * // Assert
-         * assertEquals("Estabelecimento Um Alterado", resultado.getEntregadores());
-         * }
-         */
-
-        @Test
-        @DisplayName("Quando alteramos os entregadores do estabelecimento para entregadores inexistentes.")
-        void quandoAlteramosEntregadoresDoEstabelecimentoInexistentes() throws Exception {
-            // Arrange
-            EntregadorResponseDTO entregadorResponseDTO1 = EntregadorResponseDTO.builder()
-                    .nome("Rodolfo")
-                    .id(1L)
-                    .veiculo(
-                            Veiculo.builder()
-                                    .placa("VEBR2014")
-                                    .tipo(TipoVeiculoEnum.CARRO)
-                                    .cor("Prata")
-                                    .build())
-                    .build();
-
-            Set<EntregadorResponseDTO> entregadores = new HashSet<>();
-            entregadores.add(entregadorResponseDTO1);
-            
-            estabelecimentoPostPutRequestDTO.setEntregadores(entregadores);
-
-            // Act
-            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-            
-            // Assert
-            assertAll(
-                    //TODO: Should this commented line happen?
-                    //() -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                    () -> assertEquals("O entregador consultado nao existe!", resultado.getMessage()));
-        }
-
-        @Test
-        @DisplayName("Quando alteramos os entregadores do estabelecimento para um nulo")
-        void quandoAlteramosEntregadoresDoEstabelecimentoNulo() throws Exception {
-            // Arrange
-            estabelecimentoPostPutRequestDTO.setEntregadores(null);
-
-            // Act
-            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            // Assert
-            assertAll(
-                    () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                    () -> assertEquals("O estabelecimento deve ter entregadores.", resultado.getErrors().get(0)));
-        }
-
-        @Test
-        @DisplayName("Quando alteramos os entregadores do estabelecimento para um conjunto vazio")
-        void quandoAlteramosEntregadoresDoEstabelecimentoVazio() throws Exception {
-            // Arrange
-            estabelecimentoPostPutRequestDTO.setEntregadores(new HashSet<>());
-
-            // Act
-            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
-                    .andExpect(status().isOk())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            EstabelecimentoResponseDTO resultado = objectMapper
-                    .readValue(responseJsonString, EstabelecimentoResponseDTO.EstabelecimentoResponseDTOBuilder.class)
-                    .build();
-
-            // Assert
-            assertAll(
-                    () -> assertEquals(estabelecimentoPostPutRequestDTO.getEntregadores().size(),
-                            resultado.getEntregadores().size()),
-                    () -> assertEquals(0, resultado.getEntregadores().size()));
-        }
-    }
-
-    @Nested
-    @DisplayName("Conjunto de casos de verificação do código de acesso")
-    class EstabelecimentoVerificacaoCodigoAcesso {
-
-        @Test
-        @DisplayName("Quando alteramos o código de acesso do estabelecimento para um valor nulo")
-        void quandoAlteramosCodigoAcessoDoEstabelecimentoNulo() throws Exception {
-            // Arrange
-            estabelecimentoPostPutRequestDTO.setCodigoAcesso(null);
-
-            // Act
-            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            // Assert
-            assertAll(
-                    () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                    () -> assertEquals("Codigo de acesso obrigatorio", resultado.getErrors().get(0)));
-        }
-
-        @Test
-        @DisplayName("Quando alteramos o código de acesso do estabelecimento para ter mais de 6 digitos")
-        void quandoAlteramosCodigoAcessoDoEstabelecimentoMaisDe6Digitos() throws Exception {
-            // Arrange
-            estabelecimentoPostPutRequestDTO.setCodigoAcesso("1234567");
-
-            // Act
-            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            // Assert
-            assertAll(
-                    () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                    () -> assertEquals("Codigo de acesso deve ter exatamente 6 digitos numericos",
-                            resultado.getErrors().get(0)));
-        }
-
-        @Test
-        @DisplayName("Quando alteramos o código de acesso do estabelecimento para ter menos de 6 digitos")
-        void quandoAlteramosCodigoAcessoDoEstabelecimentoMenosDe6Digitos() throws Exception {
-            // Arrange
-            estabelecimentoPostPutRequestDTO.setCodigoAcesso("12345");
-
-            // Act
-            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            // Assert
-            assertAll(
-                    () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                    () -> assertEquals("Codigo de acesso deve ter exatamente 6 digitos numericos",
-                            resultado.getErrors().get(0)));
-        }
-
-        @Test
-        @DisplayName("Quando alteramos o código de acesso do estabelecimento para possuir caracteres não numéricos")
-        void quandoAlteramosCodigoAcessoDoEstabelecimentoCaracteresNaoNumericos() throws Exception {
-            // Arrange
-            estabelecimentoPostPutRequestDTO.setCodigoAcesso("a*c4e@");
-
-            // Act
-            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            // Assert
-            assertAll(
-                    () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                    () -> assertEquals("Codigo de acesso deve ter exatamente 6 digitos numericos",
-                            resultado.getErrors().get(0)));
-        }
-    }
-
     @Nested
     @DisplayName("Conjunto de casos de verificação dos fluxos básicos API Rest")
     class EstabelecimentoVerificacaoFluxosBasicosApiRest {
@@ -328,12 +89,12 @@ public class EstabelecimentoControllerTests {
             Estabelecimento estabelecimento2 = Estabelecimento.builder()
                     .codigoAcesso("542136")
                     .entregadores(new HashSet<>())
-                    // .sabores(new HashSet<>())
+                    .sabores(new HashSet<>())
                     .build();
             Estabelecimento estabelecimento3 = Estabelecimento.builder()
                     .codigoAcesso("264892")
                     .entregadores(new HashSet<>())
-                    // .sabores(new HashSet<>())
+                    .sabores(new HashSet<>())
                     .build();
             estabelecimentoRepository.saveAll(Arrays.asList(estabelecimento2, estabelecimento3));
 
@@ -373,18 +134,16 @@ public class EstabelecimentoControllerTests {
 
             // Assert
             assertAll(
-                    () -> assertEquals(estabelecimento.getId().longValue(), resultado.getId().longValue(),
+                () -> assertEquals(estabelecimento.getId().longValue(), resultado.getId().longValue(),
                             "Os IDs deveriam ser iguais!"),
-                    () -> assertEquals(estabelecimentoPostPutRequestDTO.getEntregadores().size(),
+                () -> assertEquals(estabelecimentoPostPutRequestDTO.getEntregadores().size(),
                             resultado.getEntregadores().size(),
                             "Os conjuntos de entregadores deveriam possuir tamanhos iguais!"),
-                    () -> assertTrue(
+                () -> assertTrue(
                             estabelecimentoPostPutRequestDTO.getEntregadores().containsAll(resultado.getEntregadores()),
-                            "Os conjuntos de entregadores deveriam possuir o mesmo conteúdo!")
-            // () -> assertEquals(estabelecimento.getSabores().size(),
-            // resultado.getSabores().size()),
-            // () ->
-            // assertTrue(estabelecimento.getSabores().containsAll(resultado.getSabores()))
+                            "Os conjuntos de entregadores deveriam possuir o mesmo conteúdo!"),
+                () -> assertEquals(estabelecimento.getSabores().size(),
+                            resultado.getSabores().size(), "Os conjuntos de sabores deveriam possuir tamanhos iguais!")
             );
         }
 
@@ -435,83 +194,11 @@ public class EstabelecimentoControllerTests {
                             "O tamanho dos conjuntos de entregadores devem ser iguais!"),
                     () -> assertTrue(
                             estabelecimentoPostPutRequestDTO.getEntregadores().containsAll(resultado.getEntregadores()),
-                            "Os conjuntos devem possuir os mesmos entregadores.")
-            // () -> assertEquals(estabelecimentoPostPutRequestDTO.getSabores().size(),
-            // resultado.getSabores().size()),
-            // () ->
-            // assertTrue(estabelecimentoPostPutRequestDTO.getSabores().containsAll(resultado.getSabores()))
+                            "Os conjuntos devem possuir os mesmos entregadores."),
+                    () -> assertEquals(estabelecimentoPostPutRequestDTO.getSabores().size(), resultado.getSabores().size(),
+                            "O tamanho dos conjuntos de entregadores devem ser iguais!")
             );
 
-        }
-
-        @Test
-        @DisplayName("Quando alteramos o estabelecimento com dados válidos")
-        void quandoAlteramosEstabelecimentoValido() throws Exception {
-            // Arrange
-            Long estabelecimentoId = estabelecimento.getId();
-
-            // Act
-            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
-                    .andExpect(status().isOk()) // Codigo 200
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            EstabelecimentoResponseDTO resultado = objectMapper
-                    .readValue(responseJsonString, EstabelecimentoResponseDTO.EstabelecimentoResponseDTOBuilder.class)
-                    .build();
-
-            // Assert TODO: assertEntregadores and Sabores
-            assertAll(
-                    () -> assertEquals(resultado.getId().longValue(), estabelecimentoId,
-                            "Os ids deveriam ser iguais!"));
-        }
-
-        @Test
-        @DisplayName("Quando alteramos o estabelecimento inexistente")
-        void quandoAlteramosEstabelecimentoInexistente() throws Exception {
-            // Arrange
-            // nenhuma necessidade além do setup()
-
-            // Act
-            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + 99999L)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest()) // Codigo 400
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            // Assert
-            assertAll(
-                    () -> assertEquals("O estabelecimento consultado nao existe!", resultado.getMessage(),
-                            "As mensagens de exceção deveriam ser iguais!"));
-        }
-
-        @Test
-        @DisplayName("Quando alteramos o estabelecimento passando código de acesso inválido")
-        void quandoAlteramosEstabelecimentoCodigoAcessoInvalido() throws Exception {
-            // Arrange
-            Long estabelecimentoId = estabelecimento.getId();
-
-            // Act
-            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimentoId)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", "invalido")
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest()) // Codigo 400
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            // Assert
-            assertEquals("Codigo de acesso invalido!", resultado.getMessage(),
-                    "Os códigos de acesso deveriam ser iguais!");
         }
 
         @Test

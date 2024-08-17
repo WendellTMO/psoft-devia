@@ -1,6 +1,6 @@
 package com.ufcg.psoft.commerce.controller;
 
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostRequestDTO;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,20 +36,10 @@ public class EstabelecimentoController {
 
     @PostMapping()
     public ResponseEntity<?> criarEstabelecimento(
-            @RequestBody @Valid EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
+            @RequestBody @Valid EstabelecimentoPostRequestDTO estabelecimentoPostPutRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(estabelecimentoService.criar(estabelecimentoPostPutRequestDTO));
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<?> atualizarEstabelecimento(
-            @PathVariable Long id,
-            @RequestParam String codigoAcesso,
-            @RequestBody @Valid EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(estabelecimentoService.alterar(id, codigoAcesso, estabelecimentoPostPutRequestDTO));
     }
 
     @DeleteMapping("/{id}")

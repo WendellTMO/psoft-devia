@@ -42,13 +42,7 @@ public class Estabelecimento {
     @Column(nullable = false)
     private String codigoAcesso;
 
-    public void addSabor(String nomeSabor, TipoSaborEnum tipoSabor, double valorTamGrande, double valorTamMedio) {
-        Sabor novoSabor = Sabor.builder()
-                .nome(nomeSabor)
-                .tipo(tipoSabor)
-                .valorG(valorTamGrande)
-                .valorM(valorTamMedio)
-                .build();
+    public void addSabor(Sabor novoSabor) {
         sabores.add(novoSabor);
         novoSabor.setEstabelecimento(this);
     }
