@@ -18,7 +18,6 @@ public class EntregadorController {
 
     @Autowired
     EntregadorService entregadorService;
-    @Autowired
 
     @GetMapping("/{id}")
     public ResponseEntity<?> recuperarEntregador(
