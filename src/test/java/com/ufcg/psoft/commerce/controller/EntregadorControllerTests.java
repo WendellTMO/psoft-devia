@@ -55,7 +55,6 @@ public class EntregadorControllerTests {
     Entregador entregador;
 
     EntregadorPostPutRequestDTO entregadorPostPutRequestDTO;
-    AssociacaoPostRequestDTO associacaoPostRequestDTO;
 
     @Autowired
     VeiculoRepository veiculoRepository;
