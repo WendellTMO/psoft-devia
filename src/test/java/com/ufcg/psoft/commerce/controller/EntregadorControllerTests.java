@@ -94,10 +94,6 @@ public class EntregadorControllerTests {
             )
             .codigoAcesso(entregador.getCodigo())
             .build();
-        associacaoPostRequestDTO = AssociacaoPostRequestDTO.builder()
-                .entregadorId((long) 1)
-                .estabelecimentoId((long) 1)
-                .build();
     }
 
     @AfterEach
@@ -595,13 +591,5 @@ public class EntregadorControllerTests {
 
             assertEquals("O entregador consultado nao existe!", resultado.getMessage());
         }
-
-//        @Test
-//        @DisplayName("Se associando com um estabelecimento")
-//        void seAssociandoComEstabelecimento() throws Exception {
-//            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
-//                    .contentType(MediaType.APPLICATION_JSON)
-//                    .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)));
-//        }
     }
 }
