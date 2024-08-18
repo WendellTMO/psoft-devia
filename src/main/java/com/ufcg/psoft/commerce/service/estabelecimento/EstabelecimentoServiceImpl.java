@@ -8,7 +8,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostRequestDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
@@ -38,6 +38,71 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
     private SaborService saborService;
 
     @Override
+    public EstabelecimentoResponseDTO alterar(Long id, String codigoAcesso,
+            EstabelecimentoPostPatchRequestDTO estabelecimentoPostPatchRequestDTO) {
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+                .orElseThrow(EstabelecimentoNaoExisteException::new);
+
+        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso))
+            throw new CodigoDeAcessoInvalidoException();
+
+        modelMapper.map(estabelecimentoPostPatchRequestDTO, estabelecimento);
+        estabelecimentoRepository.save(estabelecimento);
+
+        return modelMapper.map(estabelecimento, EstabelecimentoResponseDTO.class);
+    }
+
+    @Override
+    public EstabelecimentoResponseDTO criar(EstabelecimentoPostPatchRequestDTO estabelecimentoPostPatchRequestDTO) {
+        Estabelecimento estabelecimento = modelMapper.map(estabelecimentoPostPatchRequestDTO, Estabelecimento.class);
+
+        estabelecimentoRepository.save(estabelecimento);
+
+        return modelMapper.map(estabelecimento, EstabelecimentoResponseDTO.class);
+    }
+
+    @Override
+    public void remover(Long id, String codigoAcesso) {
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+                .orElseThrow(EstabelecimentoNaoExisteException::new);
+
+        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        estabelecimentoRepository.delete(estabelecimento);
+    }
+
+    @Override
+    public List<EstabelecimentoResponseDTO> listar() {
+        List<Estabelecimento> estabelecimentos = estabelecimentoRepository.findAll();
+
+        List<EstabelecimentoResponseDTO> estabelecimentosDTO = estabelecimentos.stream()
+                .map(EstabelecimentoResponseDTO::new)
+                .collect(Collectors.toList());
+
+        return estabelecimentosDTO;
+    }
+
+    @Override
+    public EstabelecimentoResponseDTO recuperar(Long id) {
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+                .orElseThrow(EstabelecimentoNaoExisteException::new);
+
+        Set<SaborResponseDTO> saborResponseDTOs = saborService.getSabores(id);
+        Set<Sabor> sabores = saborResponseDTOs.stream()
+                .map(saborResponseDTO -> modelMapper.map(saborResponseDTO, Sabor.class))
+                .collect(Collectors.toSet());
+        
+        estabelecimento.setSabores(sabores);
+
+        EstabelecimentoResponseDTO estabelecimentoResponseDTO = modelMapper.map(estabelecimento,
+                EstabelecimentoResponseDTO.class);
+
+        return estabelecimentoResponseDTO;
+    }
+
+    @Override
     public EstabelecimentoResponseDTO adicionarSabor(Long id, String codigoAcesso,
             SaborPostPutRequestDTO saborPostPutRequestDTO) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
@@ -47,15 +112,11 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        SaborResponseDTO saborResponseDTO = saborService.criar(saborPostPutRequestDTO);
-        Sabor novoSabor = modelMapper.map(saborResponseDTO, Sabor.class);
+        Sabor novoSabor = modelMapper.map(saborPostPutRequestDTO, Sabor.class);
         estabelecimento.addSabor(novoSabor);
         estabelecimentoRepository.save(estabelecimento);
 
-        EstabelecimentoResponseDTO estabelecimentoResponseDTO = modelMapper.map(estabelecimento,
-                EstabelecimentoResponseDTO.class);
-
-        return estabelecimentoResponseDTO;
+        return modelMapper.map(estabelecimento, EstabelecimentoResponseDTO.class);
     }
 
     @Override
@@ -90,18 +151,7 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
     }
 
     @Override
-    public EstabelecimentoResponseDTO criar(EstabelecimentoPostRequestDTO estabelecimentoPostRequestDTO) {
-        Estabelecimento estabelecimento = modelMapper.map(estabelecimentoPostRequestDTO, Estabelecimento.class);
-
-        estabelecimentoRepository.save(estabelecimento);
-        EstabelecimentoResponseDTO estabelecimentoResponseDTO = modelMapper.map(estabelecimento,
-                EstabelecimentoResponseDTO.class);
-
-        return estabelecimentoResponseDTO;
-    }
-
-    @Override
-    public void remover(Long id, String codigoAcesso) {
+    public List<SaborResponseDTO> listarSabores(Long id, String codigoAcesso) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
@@ -109,29 +159,8 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        estabelecimentoRepository.delete(estabelecimento);
-    }
-
-    @Override
-    public List<EstabelecimentoResponseDTO> listar() {
-        List<Estabelecimento> estabelecimentos = estabelecimentoRepository.findAll();
-
-        List<EstabelecimentoResponseDTO> estabelecimentosDTO = estabelecimentos.stream()
-                .map(EstabelecimentoResponseDTO::new)
+        return saborService.getSabores(id).stream()
                 .collect(Collectors.toList());
-
-        return estabelecimentosDTO;
-    }
-
-    @Override
-    public EstabelecimentoResponseDTO recuperar(Long id) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        EstabelecimentoResponseDTO estabelecimentoResponseDTO = modelMapper.map(estabelecimento,
-                EstabelecimentoResponseDTO.class);
-
-        return estabelecimentoResponseDTO;
     }
 
 }
