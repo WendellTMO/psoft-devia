@@ -8,12 +8,17 @@ import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class AssociacaoServiceImpl implements AssociacaoService {
@@ -47,5 +52,61 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         associacaoRepository.save(associacao);
         return modelMapper.map(associacao, AssociacaoResponseDTO.class);
+    }
+
+    public List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, String codigoAcesso) {
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId).orElseThrow(EstabelecimentoNaoExisteException::new);
+
+        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        List<Associacao> associacoes = associacaoRepository.findByEstabelecimentoId(estabelecimentoId);
+
+        return associacoes.stream()
+                .map(AssociacaoResponseDTO::new)
+                .collect(Collectors.toList());
+    }
+
+    public List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, AssociacaoStatusEnum status, String codigoAcesso) {
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId).orElseThrow(EstabelecimentoNaoExisteException::new);
+
+        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        List<Associacao> associacoes = associacaoRepository.findByEstabelecimentoIdAndStatus(estabelecimentoId, status);
+
+        return associacoes.stream()
+                .map(AssociacaoResponseDTO::new)
+                .collect(Collectors.toList());
+    }
+
+    public List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, String codigoAcesso) {
+        Entregador entregador = entregadorRepository.findById(entregadorId).orElseThrow(EntregadorNaoExisteException::new);
+
+        if (!entregador.getCodigo().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        List<Associacao> associacoes = associacaoRepository.findByEntregadorId(entregadorId);
+
+        return associacoes.stream()
+                .map(AssociacaoResponseDTO::new)
+                .collect(Collectors.toList());
+    }
+
+    public List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, AssociacaoStatusEnum status, String codigoAcesso) {
+        Entregador entregador = entregadorRepository.findById(entregadorId).orElseThrow(EntregadorNaoExisteException::new);
+
+        if (!entregador.getCodigo().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        List<Associacao> associacoes = associacaoRepository.findByEntregadorIdAndStatus(entregadorId, status);
+
+        return associacoes.stream()
+                .map(AssociacaoResponseDTO::new)
+                .collect(Collectors.toList());
     }
 }

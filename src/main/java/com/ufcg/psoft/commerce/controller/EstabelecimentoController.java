@@ -1,8 +1,9 @@
 package com.ufcg.psoft.commerce.controller;
 
-import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +21,8 @@ public class EstabelecimentoController {
 
     @Autowired
     EstabelecimentoService estabelecimentoService;
+    @Autowired
+    AssociacaoService associacaoService;
 
     @GetMapping("/{id}")
     public ResponseEntity<?> recuperarEstabelecimento(
@@ -95,4 +98,22 @@ public class EstabelecimentoController {
                 .body(estabelecimentoService.alterarSabor(id, codigoAcesso, idSabor, saborPostPutRequestDTO));
     }
 
+    @GetMapping("/{id}/associacoes")
+    public ResponseEntity<?> listarAssociacoesEstabelecimento(
+            @PathVariable Long id,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(associacaoService.listarAssociacoesEstabelecimento(id, codigoAcesso));
+    }
+
+    @GetMapping("/{id}/associacoes/{status}")
+    public ResponseEntity<?> listarAssociacoesEstabelecimento(
+            @PathVariable Long id,
+            @PathVariable AssociacaoStatusEnum status,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(associacaoService.listarAssociacoesEstabelecimento(id, status, codigoAcesso));
+    }
 }
