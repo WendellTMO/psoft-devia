@@ -102,6 +102,7 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
         return estabelecimentoResponseDTO;
     }
 
+    @Transactional
     @Override
     public EstabelecimentoResponseDTO adicionarSabor(Long id, String codigoAcesso,
             SaborPostPutRequestDTO saborPostPutRequestDTO) {

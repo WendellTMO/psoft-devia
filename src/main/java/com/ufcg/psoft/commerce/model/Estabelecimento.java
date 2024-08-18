@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.*;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -43,6 +44,7 @@ public class Estabelecimento {
     @Column(nullable = false)
     private String codigoAcesso;
 
+    @Transactional
     public void addSabor(Sabor novoSabor) {
         sabores.add(novoSabor);
     }

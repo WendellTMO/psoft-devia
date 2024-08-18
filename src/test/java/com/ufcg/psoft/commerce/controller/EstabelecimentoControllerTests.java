@@ -42,6 +42,8 @@ import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.repository.SaborRepository;
 
+import jakarta.transaction.Transactional;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @DisplayName("Testes do controlador de Estabelecimentos")
@@ -265,6 +267,7 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
+        @Transactional
         @DisplayName("Quando adicionamos um novo sabor com dados válidos")
         void quandoAdicionamosSaborValido() throws Exception {
             // Arrange
@@ -289,7 +292,7 @@ public class EstabelecimentoControllerTests {
                     () -> assertNotNull(resultado.getId(), "O id não deve ser nulo!"),
                     () -> assertEquals(estabelecimento.getCodigoAcesso(), 
                     estabelecimentoRepository.findById(resultado.getId()).get().getCodigoAcesso(), "Os códigos de acesso deveriam ser iguais!"),
-                    () -> assertEquals(1, resultado.getSabores())
+                    () -> assertEquals(1, resultado.getSabores().size())
             );
 
         }
