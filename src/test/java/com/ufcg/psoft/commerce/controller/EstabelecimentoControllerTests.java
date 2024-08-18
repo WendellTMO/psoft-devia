@@ -31,11 +31,16 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostRequestDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.Sabor;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
+import com.ufcg.psoft.commerce.repository.SaborRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -49,6 +54,9 @@ public class EstabelecimentoControllerTests {
 
     @Autowired
     EstabelecimentoRepository estabelecimentoRepository;
+    
+    @Autowired
+    SaborRepository saborRepository;
 
     @Autowired
     private ModelMapper modelMapper;
@@ -57,7 +65,11 @@ public class EstabelecimentoControllerTests {
 
     Estabelecimento estabelecimento;
 
-    EstabelecimentoPostRequestDTO estabelecimentoPostPutRequestDTO;
+    EstabelecimentoPostPatchRequestDTO estabelecimentoPostPutRequestDTO;
+
+    Sabor sabor;
+
+    SaborPostPutRequestDTO saborPostPutRequestDTO;
 
     @BeforeEach
     void setup() {
@@ -66,11 +78,16 @@ public class EstabelecimentoControllerTests {
 
         estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
                 .codigoAcesso("123456")
-                .entregadores(new HashSet<>())
-                .sabores(new HashSet<>())
                 .build());
 
-        estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostRequestDTO.class);
+        saborPostPutRequestDTO = SaborPostPutRequestDTO.builder()
+                .nome("Calabresa")
+                .tipo(TipoSaborEnum.SALGADA)
+                .valorM(25.50)
+                .valorG(32.5)
+                .disponivel(true)
+                .build();
+        estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPatchRequestDTO.class);
     }
 
     @AfterEach
@@ -135,15 +152,7 @@ public class EstabelecimentoControllerTests {
             // Assert
             assertAll(
                 () -> assertEquals(estabelecimento.getId().longValue(), resultado.getId().longValue(),
-                            "Os IDs deveriam ser iguais!"),
-                () -> assertEquals(estabelecimentoPostPutRequestDTO.getEntregadores().size(),
-                            resultado.getEntregadores().size(),
-                            "Os conjuntos de entregadores deveriam possuir tamanhos iguais!"),
-                () -> assertTrue(
-                            estabelecimentoPostPutRequestDTO.getEntregadores().containsAll(resultado.getEntregadores()),
-                            "Os conjuntos de entregadores deveriam possuir o mesmo conteúdo!"),
-                () -> assertEquals(estabelecimento.getSabores().size(),
-                            resultado.getSabores().size(), "Os conjuntos de sabores deveriam possuir tamanhos iguais!")
+                            "Os IDs deveriam ser iguais!")
             );
         }
 
@@ -188,15 +197,9 @@ public class EstabelecimentoControllerTests {
 
             // Assert
             assertAll(
-                    () -> assertNotNull(resultado.getId(), "O id gerado não deve ser nulo!"),
-                    () -> assertEquals(estabelecimentoPostPutRequestDTO.getEntregadores().size(),
-                            resultado.getEntregadores().size(),
-                            "O tamanho dos conjuntos de entregadores devem ser iguais!"),
-                    () -> assertTrue(
-                            estabelecimentoPostPutRequestDTO.getEntregadores().containsAll(resultado.getEntregadores()),
-                            "Os conjuntos devem possuir os mesmos entregadores."),
-                    () -> assertEquals(estabelecimentoPostPutRequestDTO.getSabores().size(), resultado.getSabores().size(),
-                            "O tamanho dos conjuntos de entregadores devem ser iguais!")
+                    () -> assertNotNull(resultado.getId(), "O id não deve ser nulo!"),
+                    () -> assertEquals(estabelecimento.getCodigoAcesso(), 
+                    estabelecimentoRepository.findById(resultado.getId()).get().getCodigoAcesso(), "Os códigos de acesso deveriam ser iguais!")
             );
 
         }
@@ -259,6 +262,36 @@ public class EstabelecimentoControllerTests {
             // Assert
             assertEquals("Codigo de acesso invalido!", resultado.getMessage(),
                     "Não deveria existir esse código de acesso para estabelecimentos!");
+        }
+
+        @Test
+        @DisplayName("Quando adicionamos um novo sabor com dados válidos")
+        void quandoAdicionamosSaborValido() throws Exception {
+            // Arrange
+            // nenhuma necessidade além do setup()
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/sabor")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                    .content(objectMapper.writeValueAsString(saborPostPutRequestDTO)))
+                    .andExpect(status().isCreated()) // Codigo 201
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            EstabelecimentoResponseDTO resultado = objectMapper
+                    .readValue(responseJsonString, EstabelecimentoResponseDTO.EstabelecimentoResponseDTOBuilder.class)
+                    .build();
+        
+        
+            // Assert
+            assertAll(
+                    () -> assertNotNull(resultado.getId(), "O id não deve ser nulo!"),
+                    () -> assertEquals(estabelecimento.getCodigoAcesso(), 
+                    estabelecimentoRepository.findById(resultado.getId()).get().getCodigoAcesso(), "Os códigos de acesso deveriam ser iguais!"),
+                    () -> assertEquals(1, resultado.getSabores())
+            );
+
         }
     }
 }
