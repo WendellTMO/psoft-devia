@@ -59,6 +59,7 @@ public class EntregadorControllerTests {
     ObjectMapper objectMapper = new ObjectMapper();
 
     Entregador entregador;
+    Estabelecimento estabelecimento;
 
     EntregadorPostPutRequestDTO entregadorPostPutRequestDTO;
     AssociacaoPostRequestDTO associacaoPostRequestDTO;
@@ -104,9 +105,14 @@ public class EntregadorControllerTests {
             )
             .codigoAcesso(entregador.getCodigo())
             .build();
+        estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
+                .entregadores(new HashSet<>())
+                .sabores(new HashSet<>())
+                .codigoAcesso("000000")
+                .build());
         associacaoPostRequestDTO = AssociacaoPostRequestDTO.builder()
-                .entregadorId((long)1)
-                .estabelecimentoId((long)1)
+                .entregadorId(entregador.getId())
+                .estabelecimentoId(estabelecimento.getId())
                 .codigoAcesso("000000")
                 .build();
     }
@@ -599,15 +605,6 @@ public class EntregadorControllerTests {
         @Test
         @DisplayName("Associando entregador a estabelecimento")
         void associandoEntregadorEstabelecimento() throws Exception{
-            Estabelecimento estabelecimento = Estabelecimento.builder()
-                    .entregadores(new HashSet<>())
-                    .sabores(new HashSet<>())
-                    .codigoAcesso("000000")
-                    .build();
-            estabelecimento.setId(1L);
-
-            estabelecimentoRepository.save(estabelecimento);
-
             String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
@@ -618,10 +615,88 @@ public class EntregadorControllerTests {
             AssociacaoResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
 
             assertAll(
-                    () -> assertEquals(1L, resultado.getEntregador().getId()),
-                    () -> assertEquals(1L, resultado.getEstabelecimento().getId()),
+                    () -> assertEquals(entregador.getId(), resultado.getEntregador().getId()),
+                    () -> assertEquals(estabelecimento.getId(), resultado.getEstabelecimento().getId()),
                     () -> assertEquals(AssociacaoStatusEnum.EM_ANALISE, resultado.getStatus())
             );
+        }
+
+        @Test
+        @DisplayName("Associando entregador a estabelecimento, id estabelecimento invalido")
+        void associandoEntregadorEstabelecimentoIdEstabelecimentoInvalido() throws Exception{
+            associacaoPostRequestDTO.setEstabelecimentoId(0L);
+            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
+                    .andExpect(status().isBadRequest())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O estabelecimento consultado nao existe!", resultado.getMessage(),
+                    "As mensagens de exceção deveriam ser iguais!");
+        }
+
+        @Test
+        @DisplayName("Associando entregador a estabelecimento, mais de uma vez")
+        void associandoEntregadorEstabelecimentoMaisDeUmaVez() throws Exception{
+            driver.perform(post(URL_ENTREGADOR + "/associar")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
+                    .andExpect(status().isOk())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
+                    .andExpect(status().isBadRequest())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("A associacao ja existe!", resultado.getMessage(),
+                    "As mensagens de exceção deveriam ser iguais!");
+        }
+
+        @Test
+        @DisplayName("Associando entregador a estabelecimento, id entregador invalido")
+        void associandoEntregadorEstabelecimentoIdEntregadorInvalido() throws Exception{
+            associacaoPostRequestDTO.setEntregadorId(0L);
+            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
+                    .andExpect(status().isBadRequest())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O entregador consultado nao existe!", resultado.getMessage(),
+                    "As mensagens de exceção deveriam ser iguais!");
+        }
+
+        @Test
+        @DisplayName("Associando entregador a estabelecimento, codigo invalido")
+        void associandoEntregadorEstabelecimentoCodigoInvalido() throws Exception{
+            associacaoPostRequestDTO.setCodigoAcesso("123456");
+            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
+                    .andExpect(status().isBadRequest())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("Codigo de acesso invalido!", resultado.getMessage(),
+                    "As mensagens de exceção deveriam ser iguais!");
         }
     }
 }
