@@ -28,7 +28,6 @@ public class ClienteResponseDTO {
     private String nome;
 
     @JsonProperty("endereco")
-    @NotBlank(message = "Endereco obrigatorio")
     private Endereco endereco;
 
     public ClienteResponseDTO(Cliente cliente) {
