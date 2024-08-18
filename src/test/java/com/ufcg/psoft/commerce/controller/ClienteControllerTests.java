@@ -238,7 +238,7 @@ public class ClienteControllerTests {
             // Assert
             assertAll(
                     () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                    () -> assertTrue(resultado.getErrors().get(0).contains("cannot be blank"))
+                    () -> assertTrue(resultado.getErrors().get(0).contains("nao pode ser vazio"))
             );
         }
     }

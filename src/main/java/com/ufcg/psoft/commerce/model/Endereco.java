@@ -24,12 +24,12 @@ public class Endereco {
 
     @JsonProperty("rua")
     @Column(nullable = false)   
-    @NotBlank(message = "Rua cannot be blank")
+    @NotBlank(message = "Rua nao pode ser vazio")
     private String rua;
 
     @JsonProperty("numero")
     @Column(nullable = false)
-    @NotBlank(message = "Numero cannot be blank")
+    @NotBlank(message = "Numero nao pode ser vazio")
     private String numero;
 
     @JsonProperty("complemento")
@@ -38,11 +38,11 @@ public class Endereco {
 
     @JsonProperty("bairro")
     @Column(nullable = false)
-    @NotBlank(message = "Bairro cannot be blank")
+    @NotBlank(message = "Bairro nao pode ser vazio")
     private String bairro;
 
     @JsonProperty("cep")
     @Column(nullable = false)
-    @NotBlank(message = "Cep cannot be blank")
+    @NotBlank(message = "Cep nao pode ser vazio")
     private String cep;
 }
