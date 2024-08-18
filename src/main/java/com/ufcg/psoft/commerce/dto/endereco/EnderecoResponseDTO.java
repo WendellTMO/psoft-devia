@@ -36,13 +36,4 @@ public class EnderecoResponseDTO {
 
     @JsonProperty("cep")
     private String cep;
-
-    public EnderecoResponseDTO(Endereco endereco) {
-        this.id = endereco.getId();
-        this.rua = endereco.getRua();
-        this.numero = endereco.getNumero();
-        this.complemento = endereco.getComplemento();
-        this.bairro = endereco.getBairro();
-        this.cep = endereco.getCep();
-    }
 }

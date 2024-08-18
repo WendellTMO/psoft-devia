@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.dto.cliente;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.dto.endereco.EnderecoResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Endereco;
 import jakarta.persistence.*;
@@ -23,11 +24,5 @@ public class ClienteResponseDTO {
     private String nome;
 
     @JsonProperty("endereco")
-    private Endereco endereco;
-
-    public ClienteResponseDTO(Cliente cliente) {
-        this.id = cliente.getId();
-        this.nome = cliente.getNome();
-        this.endereco = cliente.getEndereco();
-    }
+    private EnderecoResponseDTO endereco;
 }
