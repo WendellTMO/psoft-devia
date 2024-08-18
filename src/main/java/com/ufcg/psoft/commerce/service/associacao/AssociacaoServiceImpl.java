@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.service.associacao;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
+import com.ufcg.psoft.commerce.exception.AssociacaoJaExisteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.CommerceException;
@@ -47,6 +48,11 @@ public class AssociacaoServiceImpl implements AssociacaoService {
         }
 
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId).orElseThrow(EstabelecimentoNaoExisteException::new);
+
+        if (associacaoRepository.findByEntregadorIdAndEstabelecimentoId(entregadorId, estabelecimentoId) != null) {
+            throw new AssociacaoJaExisteException();
+        }
+
         Associacao associacao = Associacao.builder()
                 .entregador(entregador)
                 .estabelecimento(estabelecimento)
@@ -118,7 +124,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
             .orElseThrow(EstabelecimentoNaoExisteException::new);
 
         Entregador entregador = entregadorRepository.findById(entregadorId).orElseThrow(EntregadorNaoExisteException::new);
-        
+
         if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
@@ -127,18 +133,18 @@ public class AssociacaoServiceImpl implements AssociacaoService {
             .stream()
             .findFirst()
             .orElseThrow(AssociacaoNaoExisteException::new);
-        
+
         if (AssociacaoDecisaoEnum.APROVAR.equals(decisao)) {
             estabelecimento.addEntregador(entregador);
             associacao.setStatus(AssociacaoStatusEnum.APROVADO);
-        } 
+        }
         else if (AssociacaoDecisaoEnum.REPROVAR.equals(decisao)) {
             associacao.setStatus(AssociacaoStatusEnum.REPROVADO);
-        } 
+        }
         else {
             throw new IllegalArgumentException("Decisão invalida");
         }
 
-        return modelMapper.map(associacao, AssociacaoResponseDTO.class); 
+        return modelMapper.map(associacao, AssociacaoResponseDTO.class);
     }
 }
