@@ -1,10 +1,10 @@
 package com.ufcg.psoft.commerce.model;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -28,15 +28,16 @@ public class Estabelecimento {
     @JsonProperty("entregadores")
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "estabelecimento_id")
-    private Set<Entregador> entregadores;
+    private Set<Entregador> entregadores = new HashSet<>();
 
     @JsonProperty("sabores")
     @OneToMany(
-        mappedBy = "estabelecimento",
         cascade = CascadeType.ALL,
         orphanRemoval = true
     )
-    private Set<Sabor> sabores;
+    @JoinColumn(name = "estabelecimento_id")
+    @Builder.Default
+    private Set<Sabor> sabores = new HashSet<>();
 
     @JsonIgnore
     @Column(nullable = false)
@@ -44,7 +45,6 @@ public class Estabelecimento {
 
     public void addSabor(Sabor novoSabor) {
         sabores.add(novoSabor);
-        novoSabor.setEstabelecimento(this);
     }
 
     // Shortcut for .getEntregadores().add(), by doing this we have a better control

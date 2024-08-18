@@ -17,16 +17,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class EstabelecimentoPostRequestDTO {
-
-    @JsonProperty("entregadores")
-    @NotNull(message = "O estabelecimento deve ter entregadores.")
-    private Set<EntregadorResponseDTO> entregadores;
-
-    @JsonProperty("sabores")
-    @NotNull(message = "O estabelecimento deve ser capaz de oferecer sabores.")
-    private Set<SaborPostPutRequestDTO> sabores;
-
+public class EstabelecimentoPostPatchRequestDTO {
     @JsonProperty("codigoAcesso")
     @NotNull(message = "Codigo de acesso obrigatorio")
     @Pattern(regexp = "^\\d{6}$", message = "Codigo de acesso deve ter exatamente 6 digitos numericos")
