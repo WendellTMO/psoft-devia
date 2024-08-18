@@ -31,15 +31,7 @@ public class SaborServiceImpl implements SaborService {
         
         repository.save(sabor);
         
-        return new SaborResponseDTO(sabor);
-    }
-
-    @Override
-    public SaborResponseDTO criar(SaborPostPutRequestDTO saborRequestDTO) {
-        Sabor sabor = new Sabor();
-        modelMapper.map(saborRequestDTO, sabor);
-        repository.save(sabor);
-        return new SaborResponseDTO(sabor);
+        return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
     }
 
     @Override

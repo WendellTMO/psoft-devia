@@ -48,6 +48,7 @@ public class SaborResponseDTO {
     private boolean disponivel;
 
     public SaborResponseDTO(Sabor sabor) {
+        this.id = sabor.getId();
         this.nome = sabor.getNome();
         this.tipo = sabor.getTipo();
         this.valorG = sabor.getValorG();

@@ -14,8 +14,6 @@ import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 public interface SaborService {
     SaborResponseDTO alterar(Long id, SaborPostPutRequestDTO saborRequestDTO);
 
-    SaborResponseDTO criar(SaborPostPutRequestDTO entregadorPostPutRequestDTO);
-
     void remover(Long id);
 
     Set<SaborResponseDTO> getSabores(Long estabelecimentoId);
