@@ -3,6 +3,7 @@ package com.ufcg.psoft.commerce.repository;
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -14,4 +15,6 @@ public interface AssociacaoRepository extends JpaRepository<Associacao, Long> {
     List<Associacao> findByEntregadorId(Long entregadorId);
 
     List<Associacao> findByEntregadorIdAndStatus(Long entregadorId, AssociacaoStatusEnum Status);
+
+    Associacao findByEstabelecimentoIdAndEntregadorId(Long estabelecimentoId, Long entregadorId);
 }

@@ -2,12 +2,15 @@ package com.ufcg.psoft.commerce.service.associacao;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
+import com.ufcg.psoft.commerce.exception.AssociacaoNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
+import com.ufcg.psoft.commerce.exception.CommerceException;
 import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoDecisaoEnum;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
@@ -107,5 +110,34 @@ public class AssociacaoServiceImpl implements AssociacaoService {
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public AssociacaoResponseDTO decidirStatusAssociacao(Long estabelecimentoId, String codigoAcesso, Long entregadorId, AssociacaoDecisaoEnum decisao){
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId)
+            .orElseThrow(EstabelecimentoNaoExisteException::new);
+
+        Entregador entregador = entregadorRepository.findById(entregadorId).
+            orElseThrow(EntregadorNaoExisteException::new);
+        
+        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        Associacao associacao = associacaoRepository.findByEstabelecimentoIdAndEntregadorId(estabelecimentoId, entregadorId)
+            .orElseThrow(AssociacaoNaoExisteException::new);
+            
+        if (AssociacaoDecisaoEnum.APROVAR.equals(decisao)) {
+            estabelecimento.addEntregador(entregador);
+            associacao.setStatus(AssociacaoStatusEnum.APROVADO);
+        } 
+        else if (AssociacaoDecisaoEnum.REPROVAR.equals(decisao)) {
+            associacao.setStatus(AssociacaoStatusEnum.REPROVADO);
+        } 
+        else {
+            throw new IllegalArgumentException("Decisão invalida");
+        }
+
+        return modelMapper.map(associacao, AssociacaoResponseDTO.class); 
     }
 }

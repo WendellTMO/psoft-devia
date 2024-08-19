@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.controller;
 
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoDecisaoEnum;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoService;
@@ -116,4 +117,15 @@ public class EstabelecimentoController {
                 .status(HttpStatus.OK)
                 .body(associacaoService.listarAssociacoesEstabelecimento(id, status, codigoAcesso));
     }
+
+    @PostMapping("/{id}/associacoes/{idEntregador}")
+    public ResponseEntity<?> decidirAssociacaoEntregador(
+            @PathVariable Long id,
+            @PathVariable Long idEntregador,
+            @RequestParam String codigoAcesso,
+            @RequestParam AssociacaoDecisaoEnum decisao) {
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(associacaoService.decidirStatusAssociacao(id, codigoAcesso, idEntregador, decisao));
+    }       
 }
