@@ -27,18 +27,30 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
+import com.ufcg.psoft.commerce.model.Associacao;
+import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Sabor;
+import com.ufcg.psoft.commerce.model.Veiculo;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoDecisaoEnum;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
+import com.ufcg.psoft.commerce.model.enums.TipoVeiculoEnum;
+import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
+import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.repository.SaborRepository;
 
@@ -87,7 +99,7 @@ public class EstabelecimentoControllerTests {
                 .valorG(32.5)
                 .disponivel(true)
                 .build();
-        estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPatchRequestDTO.class);
+        estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPatchRequestDTO.class);  
     }
 
     @AfterEach
@@ -293,5 +305,70 @@ public class EstabelecimentoControllerTests {
             );
 
         }
+    }
+
+    @Nested
+    @DisplayName("Verificações de associações")
+    class AssociacaoVerificacao{        // change name
+
+        @Test
+        @DisplayName("Aceitar Associação de Entregador")
+        void aceitarEntregador() throws Exception {
+            // Arrange
+            // Act
+            String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + entregador.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                .param("decisao", AssociacaoDecisaoEnum.APROVAR.name()))
+                .andExpect(status().isOk())
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+            AssociacaoResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
+            // Assert
+            assertAll(
+                () -> assertEquals(AssociacaoStatusEnum.APROVADO, resultado.getStatus())
+            );
+        }
+
+        @Test
+        @DisplayName("Recusar Associação de Entregador")
+        void recusarEntregador() throws Exception {
+            // Arrange
+            // Act
+            String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + entregador.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                .param("decisao", AssociacaoDecisaoEnum.APROVAR.name()))
+                .andExpect(status().isOk())
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+            AssociacaoResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
+            // Assert
+            assertAll(
+                () -> assertEquals(AssociacaoStatusEnum.REPROVADO, resultado.getStatus())
+            );
+        }
+
+        @Test
+        @DisplayName("Quando passamos um valor inexistente como decisão de Associação de Entregador")
+        void decisaoInvalidaDecidirEntregador() throws Exception {
+                // Arrange
+                // Act
+                String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + entregador.getId())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                    .param("decisao", AssociacaoDecisaoEnum.APROVAR.name()))
+                    .andExpect(status().isOk())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+    
+                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+                // Assert
+                assertAll(
+                    () -> assertEquals("Decisão invalida", resultado.getMessage())
+                );
+            }
     }
 }
