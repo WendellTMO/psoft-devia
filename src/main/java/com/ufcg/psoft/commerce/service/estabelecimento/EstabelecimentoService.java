@@ -23,9 +23,9 @@ public interface EstabelecimentoService {
 
     List<SaborResponseDTO> listarSabores(Long id, String codigoAcesso);
 
-    EstabelecimentoResponseDTO adicionarSabor(Long id, String codigoAcesso, SaborPostPutRequestDTO saborPostPutRequestDTO);
+    SaborResponseDTO adicionarSabor(Long id, String codigoAcesso, SaborPostPutRequestDTO saborPostPutRequestDTO);
 
     void removerSabor(Long id, String codigoAcesso, Long idSabor);
 
-    EstabelecimentoResponseDTO alterarSabor(Long id, String codigoAcesso, Long idSabor, SaborPostPutRequestDTO saborPostPutRequestDTO);
+    SaborResponseDTO alterarSabor(Long id, String codigoAcesso, Long idSabor, SaborPostPutRequestDTO saborPostPutRequestDTO);
 }

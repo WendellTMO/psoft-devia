@@ -86,20 +86,16 @@ public class EstabelecimentoControllerTests {
                 .codigoAcesso("123456")
                 .build());
 
-        saborPostPutRequestDTO = SaborPostPutRequestDTO.builder()
+        sabor = saborRepository.save(Sabor.builder()
                 .nome("Calabresa")
                 .tipo(TipoSaborEnum.SALGADA)
                 .valorM(25.50)
                 .valorG(32.5)
                 .disponivel(true)
-                .build();
+                .estabelecimento(estabelecimento)
+                .build());
         
-        sabor = modelMapper.map(saborPostPutRequestDTO, Sabor.class);
-        //TODO: Check this bidirectional thing
-        sabor.setEstabelecimento(estabelecimento);
-        sabor = saborRepository.save(sabor);
-        sabor.setEstabelecimento(null);
-        estabelecimento.addSabor(sabor);
+        saborPostPutRequestDTO = modelMapper.map(sabor, SaborPostPutRequestDTO.class);
         estabelecimentoPostPatchRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPatchRequestDTO.class);
         URI_SABORES_ESTABELECIMENTO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/sabor";
     }
@@ -115,7 +111,6 @@ public class EstabelecimentoControllerTests {
     class EstabelecimentoVerificacaoCodigoAcesso {
 
         @Test
-        @Transactional
         @DisplayName("Quando alteramos o código de acesso do estabelecimento para um valor nulo")
         void quandoAlteramosCodigoAcessoDoEstabelecimentoNulo() throws Exception {
             // Arrange
@@ -139,7 +134,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando alteramos o código de acesso do estabelecimento para ter mais de 6 digitos")
         void quandoAlteramosCodigoAcessoDoEstabelecimentoMaisDe6Digitos() throws Exception {
             // Arrange
@@ -164,7 +158,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando alteramos o código de acesso do estabelecimento para ter menos de 6 digitos")
         void quandoAlteramosCodigoAcessoDoEstabelecimentoMenosDe6Digitos() throws Exception {
             // Arrange
@@ -189,7 +182,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando alteramos o código de acesso do estabelecimento para possuir caracteres não numéricos")
         void quandoAlteramosCodigoAcessoDoEstabelecimentoCaracteresNaoNumericos() throws Exception {
             // Arrange
@@ -222,23 +214,19 @@ public class EstabelecimentoControllerTests {
         @DisplayName("Quando buscamos por todos os estabelecimentos salvos")
         void quandoBuscamosPorTodosEstabelecimentoSalvos() throws Exception {
             // Arrange
-            // Vamos ter 3 estabelecimentos no banco
+            // Vamos ter 3 estabelecimentos no bancos
             Estabelecimento estabelecimento2 = Estabelecimento.builder()
                     .codigoAcesso("542136")
-                    .entregadores(new HashSet<>())
-                    .sabores(new HashSet<>())
                     .build();
             Estabelecimento estabelecimento3 = Estabelecimento.builder()
                     .codigoAcesso("264892")
-                    .entregadores(new HashSet<>())
-                    .sabores(new HashSet<>())
                     .build();
-            estabelecimentoRepository.saveAll(Arrays.asList(estabelecimento2, estabelecimento3));
+
+            estabelecimentoRepository.saveAll(List.of(estabelecimento2, estabelecimento3));
 
             // Act
             String responseJsonString = driver.perform(get(URI_ESTABELECIMENTOS)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPatchRequestDTO)))
+                    .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk()) // Codigo 200
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -288,7 +276,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando buscamos um estabelecimento inexistente")
         void quandoBuscamosPorUmEstabelecimentoInexistente() throws Exception {
             // Arrange
@@ -310,7 +297,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando criamos um novo estabelecimento com dados válidos")
         void quandoCriamosEstabelecimentoValido() throws Exception {
             // Arrange
@@ -338,7 +324,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando excluímos um estabelecimento salvo")
         void quandoExcluimosEstabelecimentoValido() throws Exception {
             // Arrange
@@ -357,7 +342,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando excluímos um estabelecimento inexistente")
         void quandoExcluimosEstabelecimentoInexistente() throws Exception {
             // Arrange
@@ -379,7 +363,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando excluímos um estabelecimento salvo passando código de acesso inválido")
         void quandoExcluimosEstabelecimentoCodigoAcessoInvalido() throws Exception {
             // Arrange
@@ -401,7 +384,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando buscamos por todos sabores salvos do estabelecimento")
         void quandoBuscamosPorTodosSaboresSalvosEstabelecimento() throws Exception {
             // Arrange
@@ -412,6 +394,7 @@ public class EstabelecimentoControllerTests {
                     .valorM(25.0)
                     .valorG(30.0)
                     .disponivel(true)
+                    .estabelecimento(estabelecimento)
                     .build();
             Sabor sabor3 = Sabor.builder()
                     .nome("Banoffe")
@@ -419,11 +402,11 @@ public class EstabelecimentoControllerTests {
                     .valorM(15.0)
                     .valorG(20.0)
                     .disponivel(true)
+                    .estabelecimento(estabelecimento)
                     .build();
-            
-            estabelecimento.addSabor(sabor2);
-            estabelecimento.addSabor(sabor3);
-            estabelecimentoRepository.save(estabelecimento);
+
+            saborRepository.saveAll(Arrays.asList(sabor2, sabor3));
+            estabelecimento.setSabores(Set.of(sabor, sabor2, sabor3));
             
             // Act
             String responseJsonString = driver.perform(get(URI_SABORES_ESTABELECIMENTO)
@@ -443,7 +426,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando buscamos um sabor salvo em um estabelecimento pelo id")
         void quandoBuscamosPorUmSaborSalvoEstabelecimento() throws Exception {
             // Arrange
@@ -471,13 +453,11 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando buscamos um sabor inexistente")
         void quandoBuscamosPorUmSaborInexistente() throws Exception {
             // Arrange
             // nenhuma necessidade além do setup()
-            System.out.println("ENTREI AQUI OIOIOIOIOI");
-            System.out.println(sabor.getId());
+
             // Act
             String responseJsonString = driver.perform(get(URI_SABORES_ESTABELECIMENTO + "/999999")
                     .contentType(MediaType.APPLICATION_JSON)
@@ -493,7 +473,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando buscamos um sabor com código de acesso inválido")
         void quandoBuscamosPorUmSaborComCodigoInvalido() throws Exception {
             // Arrange
@@ -514,7 +493,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando adicionamos um novo sabor com dados válidos")
         void quandoAdicionamosSaborValido() throws Exception {
             // Arrange
@@ -529,17 +507,17 @@ public class EstabelecimentoControllerTests {
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
-            EstabelecimentoResponseDTO resultado = objectMapper
-                    .readValue(responseJsonString, EstabelecimentoResponseDTO.EstabelecimentoResponseDTOBuilder.class)
+            SaborResponseDTO resultado = objectMapper
+                    .readValue(responseJsonString, SaborResponseDTO.SaborResponseDTOBuilder.class)
                     .build();
-        
         
             // Assert
             assertAll(
-                    () -> assertNotNull(resultado.getId(), "O id não deve ser nulo!"),
-                    () -> assertEquals(estabelecimento.getCodigoAcesso(), 
-                    estabelecimentoRepository.findById(resultado.getId()).get().getCodigoAcesso(), "Os códigos de acesso deveriam ser iguais!"),
-                    () -> assertEquals(2, resultado.getSabores().size())
+                    () -> assertEquals(saborPostPutRequestDTO.getNome(), resultado.getNome()),
+                    () -> assertEquals(saborPostPutRequestDTO.getTipo(), resultado.getTipo()),
+                    () -> assertEquals(saborPostPutRequestDTO.getValorM(), resultado.getValorM()),
+                    () -> assertEquals(saborPostPutRequestDTO.getValorG(), resultado.getValorG()),
+                    () -> assertEquals(saborPostPutRequestDTO.getDisponivel(), resultado.isDisponivel())
             );
 
         }

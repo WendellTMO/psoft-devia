@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.service.sabor;
 
 import com.ufcg.psoft.commerce.repository.SaborRepository;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
@@ -71,5 +72,12 @@ public class SaborServiceImpl implements SaborService {
                         .stream()
                         .map(SaborResponseDTO::new)
                         .collect(Collectors.toSet());
+    }
+
+    @Override
+    public SaborResponseDTO criar(Estabelecimento estabelecimento, SaborPostPutRequestDTO saborPostPutRequestDTO) {
+        Sabor sabor = modelMapper.map(saborPostPutRequestDTO, Sabor.class);
+        sabor.setEstabelecimento(estabelecimento);
+        return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
     }
 }

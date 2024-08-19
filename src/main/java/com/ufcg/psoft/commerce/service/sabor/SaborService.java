@@ -6,10 +6,14 @@ import org.springframework.stereotype.Service;
 
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 @Service
 public interface SaborService {
+
+    SaborResponseDTO criar(Estabelecimento estabelecimento, SaborPostPutRequestDTO saborPostPutRequestDTO);
+
     SaborResponseDTO alterar(Long id, SaborPostPutRequestDTO saborRequestDTO);
 
     void remover(Long id);

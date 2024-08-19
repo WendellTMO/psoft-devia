@@ -14,7 +14,6 @@ import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
-import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
 import com.ufcg.psoft.commerce.service.sabor.SaborService;
@@ -94,9 +93,8 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
         return estabelecimentoResponseDTO;
     }
 
-    @Transactional
     @Override
-    public EstabelecimentoResponseDTO adicionarSabor(Long id, String codigoAcesso,
+    public SaborResponseDTO adicionarSabor(Long id, String codigoAcesso,
             SaborPostPutRequestDTO saborPostPutRequestDTO) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
@@ -105,11 +103,7 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        Sabor novoSabor = modelMapper.map(saborPostPutRequestDTO, Sabor.class);
-        estabelecimento.addSabor(novoSabor);
-        estabelecimentoRepository.save(estabelecimento);
-
-        return modelMapper.map(estabelecimento, EstabelecimentoResponseDTO.class);
+        return saborService.criar(estabelecimento, saborPostPutRequestDTO);
     }
 
     @Override
@@ -125,7 +119,7 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
     }
 
     @Override
-    public EstabelecimentoResponseDTO alterarSabor(Long id, String codigoAcesso, Long idSabor,
+    public SaborResponseDTO alterarSabor(Long id, String codigoAcesso, Long idSabor,
             SaborPostPutRequestDTO saborPostPutRequestDTO) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
@@ -134,13 +128,7 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        saborService.alterar(idSabor, saborPostPutRequestDTO);
-        estabelecimento = estabelecimentoRepository.findById(id).get();
-
-        EstabelecimentoResponseDTO estabelecimentoResponseDTO = modelMapper.map(estabelecimento,
-                EstabelecimentoResponseDTO.class);
-
-        return estabelecimentoResponseDTO;
+        return saborService.alterar(idSabor, saborPostPutRequestDTO);
     }
 
     @Override
@@ -158,15 +146,12 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
 
     @Override
     public SaborResponseDTO recuperarSabor(Long id, String codigoAcesso, Long idSabor) {
-        System.out.println("Meu id: " + id);
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
         if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
-
-        System.out.println("got up here");
 
         return saborService.getSabor(idSabor, id);
     }
