@@ -14,21 +14,21 @@ import lombok.NoArgsConstructor;
 public class EnderecoPostPutRequestDTO {
 
     @JsonProperty("rua")
-    @NotBlank(message = "Rua obrigatoria")
+    @NotBlank(message = "Rua nao pode ser vazio")
     private String rua;
 
     @JsonProperty("numero")
-    @NotBlank(message = "Número obrigatorio")
+    @NotBlank(message = "Numero nao pode ser vazio")
     private String numero;
 
     @JsonProperty("complemento")
     private String complemento;
 
     @JsonProperty("bairro")
-    @NotBlank(message = "Bairro obrigatorio")
+    @NotBlank(message = "Bairro nao pode ser vazio")
     private String bairro;
 
     @JsonProperty("cep")
-    @NotBlank(message = "CEP obrigatorio")
+    @NotBlank(message = "CEP nao pode ser vazio")
     private String cep;
 }

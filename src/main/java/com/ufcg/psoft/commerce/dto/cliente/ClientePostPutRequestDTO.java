@@ -1,7 +1,8 @@
 package com.ufcg.psoft.commerce.dto.cliente;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufcg.psoft.commerce.model.Endereco;
+import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -22,7 +23,8 @@ public class ClientePostPutRequestDTO {
 
     @JsonProperty("endereco")
     @NotNull(message = "Endereco obrigatorio")
-    private Endereco endereco;
+    @Valid
+    private EnderecoPostPutRequestDTO endereco;
 
     @JsonProperty("codigoAcesso")
     @NotNull(message = "Codigo de acesso obrigatorio")
