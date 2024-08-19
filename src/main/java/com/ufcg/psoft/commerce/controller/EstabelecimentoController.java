@@ -3,6 +3,7 @@ package com.ufcg.psoft.commerce.controller;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,13 +55,23 @@ public class EstabelecimentoController {
                 .body("");
     }
 
-    @GetMapping("/{id}/sabor")
+    @GetMapping("/{id}/cardapio")
     public ResponseEntity<?> listarSabores(
             @PathVariable Long id,
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(estabelecimentoService.listarSabores(id, codigoAcesso));
+    }
+
+    @GetMapping("/{id}/cardapio/{tipo}")
+    public ResponseEntity<?> listarSaboresPorTipo(
+            @PathVariable Long id,
+            @PathVariable TipoSaborEnum tipo,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(estabelecimentoService.listarSaboresPorTipo(id, tipo, codigoAcesso));
     }
 
     @PostMapping("/{id}/sabor")
