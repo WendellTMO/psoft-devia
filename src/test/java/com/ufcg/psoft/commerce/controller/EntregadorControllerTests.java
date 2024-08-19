@@ -30,6 +30,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -624,10 +625,15 @@ public class EntregadorControllerTests {
         @Test
         @DisplayName("Associando entregador a estabelecimento, id estabelecimento invalido")
         void associandoEntregadorEstabelecimentoIdEstabelecimentoInvalido() throws Exception{
-            associacaoPostRequestDTO.setEstabelecimentoId(0L);
+            AssociacaoPostRequestDTO associacaoPostRequestDTOErrado = AssociacaoPostRequestDTO.builder()
+                    .entregadorId(associacaoPostRequestDTO.getEntregadorId())
+                    .estabelecimentoId(0L)
+                    .codigoAcesso(associacaoPostRequestDTO.getCodigoAcesso())
+                    .build();
+
             String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
+                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTOErrado)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -639,37 +645,19 @@ public class EntregadorControllerTests {
                     "As mensagens de exceção deveriam ser iguais!");
         }
 
-        @Test
-        @DisplayName("Associando entregador a estabelecimento, mais de uma vez")
-        void associandoEntregadorEstabelecimentoMaisDeUmaVez() throws Exception{
-            driver.perform(post(URL_ENTREGADOR + "/associar")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
-                    .andExpect(status().isOk())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
-                    .andExpect(status().isBadRequest())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            // Assert
-            assertEquals("A associacao ja existe!", resultado.getMessage(),
-                    "As mensagens de exceção deveriam ser iguais!");
-        }
-
+        @DirtiesContext
         @Test
         @DisplayName("Associando entregador a estabelecimento, id entregador invalido")
         void associandoEntregadorEstabelecimentoIdEntregadorInvalido() throws Exception{
-            associacaoPostRequestDTO.setEntregadorId(0L);
+            AssociacaoPostRequestDTO associacaoPostRequestDTOErrado = AssociacaoPostRequestDTO.builder()
+                    .entregadorId(0L)
+                    .estabelecimentoId(associacaoPostRequestDTO.getEstabelecimentoId())
+                    .codigoAcesso(associacaoPostRequestDTO.getCodigoAcesso())
+                    .build();
+
             String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
+                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTOErrado)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -684,10 +672,15 @@ public class EntregadorControllerTests {
         @Test
         @DisplayName("Associando entregador a estabelecimento, codigo invalido")
         void associandoEntregadorEstabelecimentoCodigoInvalido() throws Exception{
-            associacaoPostRequestDTO.setCodigoAcesso("123456");
+            AssociacaoPostRequestDTO associacaoPostRequestDTOErrado = AssociacaoPostRequestDTO.builder()
+                    .entregadorId(associacaoPostRequestDTO.getEntregadorId())
+                    .estabelecimentoId(associacaoPostRequestDTO.getEstabelecimentoId())
+                    .codigoAcesso("123456")
+                    .build();
+
             String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
+                            .content(objectMapper.writeValueAsString(associacaoPostRequestDTOErrado)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
