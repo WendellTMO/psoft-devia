@@ -117,16 +117,17 @@ public class AssociacaoServiceImpl implements AssociacaoService {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId)
             .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        Entregador entregador = entregadorRepository.findById(entregadorId).
-            orElseThrow(EntregadorNaoExisteException::new);
+        Entregador entregador = entregadorRepository.findById(entregadorId).orElseThrow(EntregadorNaoExisteException::new);
         
         if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
 
         Associacao associacao = associacaoRepository.findByEstabelecimentoIdAndEntregadorId(estabelecimentoId, entregadorId)
+            .stream()
+            .findFirst()
             .orElseThrow(AssociacaoNaoExisteException::new);
-            
+        
         if (AssociacaoDecisaoEnum.APROVAR.equals(decisao)) {
             estabelecimento.addEntregador(entregador);
             associacao.setStatus(AssociacaoStatusEnum.APROVADO);
