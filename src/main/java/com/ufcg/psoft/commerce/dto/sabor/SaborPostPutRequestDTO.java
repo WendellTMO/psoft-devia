@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.dto.sabor;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
@@ -15,7 +16,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class SaborPostPutRequestDTO {
     @JsonProperty("nome")
-    @NotNull(message = "Nome obrigatorio")
+    @NotBlank(message = "Nome obrigatorio")
     private String nome;
 
     @JsonProperty("tipo")
