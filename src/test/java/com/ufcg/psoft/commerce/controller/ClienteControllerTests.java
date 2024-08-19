@@ -51,23 +51,31 @@ public class ClienteControllerTests {
         // Object Mapper suporte para LocalDateTime
         objectMapper.registerModule(new JavaTimeModule());
 
-        Endereco endereco = Endereco.builder()
-                .rua("Rua dos Testes")
-                .numero("123")
-                .complemento("Apt 1")
-                .bairro("Centro")
-                .cep("12345-678")
-                .build();
-
         cliente = clienteRepository.save(Cliente.builder()
                 .nome("Cliente Um da Silva")
-                .endereco(endereco)
+                .endereco(
+                        Endereco.builder()
+                        .rua("Rua dos Testes")
+                        .numero("123")
+                        .complemento("Apt 1")
+                        .bairro("Centro")
+                        .cep("12345-678")
+                        .build()
+                )
                 .codigo("123456")
                 .build()
         );
         clientePostPutRequestDTO = ClientePostPutRequestDTO.builder()
                 .nome(cliente.getNome())
-                .endereco(cliente.getEndereco())
+                .endereco(
+                        EnderecoPostPutRequestDTO.builder()
+                        .rua(cliente.getEndereco().getRua())
+                        .numero(cliente.getEndereco().getNumero())
+                        .complemento(cliente.getEndereco().getComplemento())
+                        .bairro(cliente.getEndereco().getBairro())
+                        .cep(cliente.getEndereco().getCep())
+                        .build()
+                )
                 .codigoAcesso(cliente.getCodigo())
                 .build();
     }
@@ -159,14 +167,15 @@ public class ClienteControllerTests {
         @DisplayName("Quando alteramos o endereço do cliente com dados válidos")
         void quandoAlteramosEnderecoDoClienteValido() throws Exception {
             // Arrange
-            Endereco novoEndereco = Endereco.builder()
+            clientePostPutRequestDTO.setEndereco(
+                EnderecoPostPutRequestDTO.builder()
                 .rua("Rua Nova")
                 .numero("456")
                 .complemento("Apt 2")
                 .bairro("Novo Bairro")
                 .cep("87654-321")
-                .build();
-            clientePostPutRequestDTO.setEndereco(novoEndereco);
+                .build()
+            );
 
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
@@ -215,14 +224,15 @@ public class ClienteControllerTests {
         @DisplayName("Quando alteramos o endereço do cliente vazio")
         void quandoAlteramosEnderecoDoClienteVazio() throws Exception {
             // Arrange
-            Endereco endereco = Endereco.builder()
+            clientePostPutRequestDTO.setEndereco(
+                EnderecoPostPutRequestDTO.builder()
                 .rua("")
                 .numero("")
                 .complemento("")
                 .bairro("")
                 .cep("")
-                .build();
-            clientePostPutRequestDTO.setEndereco(endereco);
+                .build()
+            );
 
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
