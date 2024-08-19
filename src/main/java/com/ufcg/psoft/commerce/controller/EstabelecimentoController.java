@@ -118,7 +118,7 @@ public class EstabelecimentoController {
                 .body(associacaoService.listarAssociacoesEstabelecimento(id, status, codigoAcesso));
     }
 
-    @PostMapping("/{id}/associacoes/{idEntregador}")
+    @PostMapping("/{id}/associacoes/{idA}")
     public ResponseEntity<?> decidirAssociacaoEntregador(
             @PathVariable Long id,
             @PathVariable Long idEntregador,

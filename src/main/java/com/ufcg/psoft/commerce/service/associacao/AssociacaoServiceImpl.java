@@ -16,6 +16,9 @@ import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
+
+import jakarta.transaction.Transactional;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -119,6 +122,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     }
 
     @Override
+    @Transactional
     public AssociacaoResponseDTO decidirStatusAssociacao(Long estabelecimentoId, String codigoAcesso, Long entregadorId, AssociacaoDecisaoEnum decisao){
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId)
             .orElseThrow(EstabelecimentoNaoExisteException::new);
@@ -129,7 +133,8 @@ public class AssociacaoServiceImpl implements AssociacaoService {
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        Associacao associacao = associacaoRepository.findByEstabelecimentoIdAndEntregadorId(estabelecimentoId, entregadorId).orElseThrow(AssociacaoNaoExisteException::new);
+        Associacao associacao = associacaoRepository.findByEstabelecimentoIdAndEntregadorId(estabelecimentoId, entregadorId)
+            .orElseThrow(AssociacaoNaoExisteException::new);
 
         if (AssociacaoDecisaoEnum.APROVAR.equals(decisao)) {
             estabelecimento.addEntregador(entregador);

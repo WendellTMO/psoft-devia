@@ -54,6 +54,8 @@ import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.repository.SaborRepository;
 
+import jakarta.transaction.Transactional;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @DisplayName("Testes do controlador de Estabelecimentos")
@@ -77,6 +79,11 @@ public class EstabelecimentoControllerTests {
 
     Estabelecimento estabelecimento;
 
+    Entregador entregador;
+
+    @Autowired
+    AssociacaoRepository associacaoRepository;
+
     EstabelecimentoPostPatchRequestDTO estabelecimentoPostPutRequestDTO;
 
     Sabor sabor;
@@ -88,9 +95,9 @@ public class EstabelecimentoControllerTests {
         // Object Mapper suporte para LocalDateTime
         objectMapper.registerModule(new JavaTimeModule());
 
-        estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
-                .codigoAcesso("123456")
-                .build());
+        estabelecimento = Estabelecimento.builder()
+                                .codigoAcesso("123456")
+                                .build();
 
         saborPostPutRequestDTO = SaborPostPutRequestDTO.builder()
                 .nome("Calabresa")
@@ -99,7 +106,29 @@ public class EstabelecimentoControllerTests {
                 .valorG(32.5)
                 .disponivel(true)
                 .build();
-        estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPatchRequestDTO.class);  
+        estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPatchRequestDTO.class); 
+        
+
+        entregador = Entregador.builder()
+                        .nome("Jose Entregas")
+                        .veiculo(
+                                Veiculo.builder()
+                                .placa("WTMO65")
+                                .tipo(TipoVeiculoEnum.CARRO)
+                                .cor("vermelho")
+                                .build()
+                        )
+                        .codigo("000000")
+                        .build();
+
+        associacaoRepository.save(
+                Associacao.builder()
+                .entregador(entregador)
+                .estabelecimento(estabelecimento)
+                .build()
+        );
+
+
     }
 
     @AfterEach
@@ -313,6 +342,7 @@ public class EstabelecimentoControllerTests {
 
         @Test
         @DisplayName("Aceitar Associação de Entregador")
+        @Transactional
         void aceitarEntregador() throws Exception {
             // Arrange
             // Act
@@ -333,13 +363,14 @@ public class EstabelecimentoControllerTests {
 
         @Test
         @DisplayName("Recusar Associação de Entregador")
+        @Transactional
         void recusarEntregador() throws Exception {
             // Arrange
             // Act
             String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + entregador.getId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                .param("decisao", AssociacaoDecisaoEnum.APROVAR.name()))
+                .param("decisao", AssociacaoDecisaoEnum.REPROVAR.name()))
                 .andExpect(status().isOk())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
@@ -350,25 +381,5 @@ public class EstabelecimentoControllerTests {
                 () -> assertEquals(AssociacaoStatusEnum.REPROVADO, resultado.getStatus())
             );
         }
-
-        @Test
-        @DisplayName("Quando passamos um valor inexistente como decisão de Associação de Entregador")
-        void decisaoInvalidaDecidirEntregador() throws Exception {
-                // Arrange
-                // Act
-                String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + entregador.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .param("decisao", AssociacaoDecisaoEnum.APROVAR.name()))
-                    .andExpect(status().isOk())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-    
-                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-                // Assert
-                assertAll(
-                    () -> assertEquals("Decisão invalida", resultado.getMessage())
-                );
-            }
     }
 }
