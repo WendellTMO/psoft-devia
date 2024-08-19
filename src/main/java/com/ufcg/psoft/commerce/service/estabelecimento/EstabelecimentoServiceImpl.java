@@ -1,7 +1,6 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
@@ -89,13 +88,6 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        Set<SaborResponseDTO> saborResponseDTOs = saborService.getSabores(id);
-        Set<Sabor> sabores = saborResponseDTOs.stream()
-                .map(saborResponseDTO -> modelMapper.map(saborResponseDTO, Sabor.class))
-                .collect(Collectors.toSet());
-        
-        estabelecimento.setSabores(sabores);
-
         EstabelecimentoResponseDTO estabelecimentoResponseDTO = modelMapper.map(estabelecimento,
                 EstabelecimentoResponseDTO.class);
 
@@ -162,6 +154,21 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
 
         return saborService.getSabores(id).stream()
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public SaborResponseDTO recuperarSabor(Long id, String codigoAcesso, Long idSabor) {
+        System.out.println("Meu id: " + id);
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+                .orElseThrow(EstabelecimentoNaoExisteException::new);
+
+        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        System.out.println("got up here");
+
+        return saborService.getSabor(idSabor, id);
     }
 
 }

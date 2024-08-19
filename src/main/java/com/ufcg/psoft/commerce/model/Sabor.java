@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
@@ -40,6 +41,7 @@ public class Sabor {
     @Column(nullable = false)
     private double valorM;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     private Estabelecimento estabelecimento;
 

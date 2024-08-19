@@ -29,6 +29,7 @@ public class Estabelecimento {
     @JsonProperty("entregadores")
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "estabelecimento_id")
+    @Builder.Default
     private Set<Entregador> entregadores = new HashSet<>();
 
     @JsonProperty("sabores")

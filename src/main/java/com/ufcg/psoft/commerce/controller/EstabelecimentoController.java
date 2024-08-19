@@ -30,7 +30,7 @@ public class EstabelecimentoController {
     }
 
     @GetMapping("")
-    public ResponseEntity<?> listarEstabelecimentoes() {
+    public ResponseEntity<?> listarEstabelecimentos() {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(estabelecimentoService.listar());
@@ -44,6 +44,16 @@ public class EstabelecimentoController {
                 .body(estabelecimentoService.criar(estabelecimentoPostPutRequestDTO));
     }
 
+    @PatchMapping("/{id}")
+    public ResponseEntity<?> atualizarEstabelecimento(
+            @PathVariable Long id,
+            @RequestParam String codigoAcesso,
+            @RequestBody @Valid EstabelecimentoPostPatchRequestDTO estabelecimentoPostPatchRequestDTO) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(estabelecimentoService.alterar(id, codigoAcesso, estabelecimentoPostPatchRequestDTO));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<?> excluirEstabelecimento(
             @PathVariable Long id,
@@ -52,6 +62,16 @@ public class EstabelecimentoController {
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body("");
+    }
+
+    @GetMapping("/{id}/sabor/{idSabor}")
+    public ResponseEntity<?> recuperarSabor(
+            @PathVariable Long id,
+            @RequestParam String codigoAcesso,
+            @PathVariable Long idSabor) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(estabelecimentoService.recuperarSabor(id, codigoAcesso, idSabor));
     }
 
     @GetMapping("/{id}/sabor")

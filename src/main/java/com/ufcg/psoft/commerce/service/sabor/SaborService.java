@@ -4,8 +4,6 @@ import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
@@ -22,5 +20,5 @@ public interface SaborService {
 
     Set<SaborResponseDTO> getSabores(Long estabelecimentoId, Boolean disponivel);
 
-    Optional<SaborResponseDTO> getSabor(Long id, Long EstabelecimentoId);
+    SaborResponseDTO getSabor(Long id, Long EstabelecimentoId);
 }
