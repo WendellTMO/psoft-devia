@@ -49,7 +49,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId).orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        if (associacaoRepository.findByEntregadorIdAndEstabelecimentoId(entregadorId, estabelecimentoId) != null) {
+        if (associacaoRepository.findByEstabelecimentoIdAndEntregadorId(entregadorId, estabelecimentoId).isPresent()) {
             throw new AssociacaoJaExisteException();
         }
 
@@ -129,10 +129,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        Associacao associacao = associacaoRepository.findByEstabelecimentoIdAndEntregadorId(estabelecimentoId, entregadorId)
-            .stream()
-            .findFirst()
-            .orElseThrow(AssociacaoNaoExisteException::new);
+        Associacao associacao = associacaoRepository.findByEstabelecimentoIdAndEntregadorId(estabelecimentoId, entregadorId).orElseThrow(AssociacaoNaoExisteException::new);
 
         if (AssociacaoDecisaoEnum.APROVAR.equals(decisao)) {
             estabelecimento.addEntregador(entregador);
