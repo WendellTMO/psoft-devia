@@ -82,4 +82,18 @@ public class EntregadorServiceImpl implements EntregadorService {
 
         return modelMapper.map(entregador, EntregadorResponseDTO.class);
     }
+
+    @Override
+    public List<EntregadorResponseDTO> recuperarPorEstabelecimentoId(Long estabelecimentoId) {
+        return entregadorRepository.findAllByEstabelecimentos_Id(estabelecimentoId).stream()
+                .map(EntregadorResponseDTO::new).toList();
+    }
+
+    @Override
+    public EntregadorResponseDTO recuperar(Long id, Long estabelecimentoId) {
+        Entregador entregador = entregadorRepository.findByIdAndEstabelecimentos_Id(id, estabelecimentoId)
+                .orElseThrow(EntregadorNaoExisteException::new);
+
+        return modelMapper.map(entregador, EntregadorResponseDTO.class);
+    }
 }

@@ -26,8 +26,7 @@ public class Estabelecimento {
     private Long id;
 
     @JsonProperty("entregadores")
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "estabelecimento_id")
+    @ManyToMany(mappedBy = "estabelecimentos", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @Builder.Default
     private Set<Entregador> entregadores = new HashSet<>();
 
