@@ -124,9 +124,9 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
     @Override
     @Transactional
-    public AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPatchRequestDTO associacaoPatchRequestDTO){
+    public AssociacaoResponseDTO decidirStatusAssociacao(Long idAssociacao, AssociacaoPatchRequestDTO associacaoPatchRequestDTO){
         
-        Associacao associacao = associacaoRepository.findById(associacaoPatchRequestDTO.getId())
+        Associacao associacao = associacaoRepository.findById(idAssociacao)
             .orElseThrow(AssociacaoNaoExisteException::new);
 
         Estabelecimento estabelecimento = associacao.getEstabelecimento();

@@ -745,7 +745,6 @@ public class EstabelecimentoControllerTests {
         void aceitarEntregador() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id(associacao.getId())
                 .decisao(AssociacaoDecisaoEnum.APROVAR)
                 .codigoAcesso(estabelecimento.getCodigoAcesso())
                 .build();
@@ -772,7 +771,6 @@ public class EstabelecimentoControllerTests {
         void recusarEntregador() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id(associacao.getId())
                 .decisao(AssociacaoDecisaoEnum.REPROVAR)
                 .codigoAcesso(estabelecimento.getCodigoAcesso())
                 .build();
@@ -794,49 +792,18 @@ public class EstabelecimentoControllerTests {
             );
         }
 
-
-        @Test
-        @DisplayName("Recusar Associação de Id Nulo")
-        @Transactional
-        void recusarAssociacaoNulo() throws Exception {
-            // Arrange
-            AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id(null)
-                .codigoAcesso(estabelecimento.getCodigoAcesso())
-                .decisao(AssociacaoDecisaoEnum.APROVAR)
-                .build();
-
-            // Act
-            String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO)))
-                .andExpect(status().isBadRequest())
-                .andDo(print())
-                .andReturn().getResponse().getContentAsString();
-
-                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-                // Assert
-                assertAll(
-                    () -> assertEquals(resultado.getMessage(), "Erros de validacao encontrados"),
-                    () -> assertEquals("Id da associacao obrigatorio", resultado.getErrors().get(0))
-                );
-        }
-
-
         @Test
         @DisplayName("Recusar Associação com Id Inexistente")
         @Transactional
         void recusarAssociacaoInexistente() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id((long)100001)
                 .decisao(AssociacaoDecisaoEnum.REPROVAR)
                 .codigoAcesso(estabelecimento.getCodigoAcesso())
                 .build();
 
             // Act
-            String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+            String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + 1001)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO)))
                 .andExpect(status().isBadRequest())
@@ -857,7 +824,6 @@ public class EstabelecimentoControllerTests {
         void recusarAssociacaoCodigoInvalido() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id(associacao.getId())
                 .decisao(AssociacaoDecisaoEnum.REPROVAR)
                 .codigoAcesso("100001")
                 .build();
@@ -884,7 +850,6 @@ public class EstabelecimentoControllerTests {
         void recusarAssociacaoCodigoNulo() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id(associacao.getId())
                 .decisao(AssociacaoDecisaoEnum.REPROVAR)
                 .codigoAcesso(null)
                 .build();
@@ -912,7 +877,6 @@ public class EstabelecimentoControllerTests {
         void recusarAssociacaoDecisaoNulo() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id(associacao.getId())
                 .decisao(null)
                 .codigoAcesso(estabelecimento.getCodigoAcesso())
                 .build();
@@ -944,7 +908,6 @@ public class EstabelecimentoControllerTests {
             associacaoRepository.save(associacao);
 
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id(associacao.getId())
                 .decisao(AssociacaoDecisaoEnum.REPROVAR)
                 .codigoAcesso(estabelecimento.getCodigoAcesso())
                 .build();

@@ -16,10 +16,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AssociacaoPatchRequestDTO {
-    @JsonProperty("id")
-    @NotNull(message = "Id da associacao obrigatorio")
-    private Long id;
-
     @JsonProperty("decisao")
     @NotNull(message = "Decisao obrigatoria")
     private AssociacaoDecisaoEnum decisao;
