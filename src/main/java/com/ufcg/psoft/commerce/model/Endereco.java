@@ -17,19 +17,17 @@ import lombok.NoArgsConstructor;
 @Table(name = "endereco")
 public class Endereco {
 
-    @JsonIgnore
+    @JsonProperty("id")
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
     @JsonProperty("rua")
     @Column(nullable = false)   
-    @NotBlank(message = "Rua nao pode ser vazio")
     private String rua;
 
     @JsonProperty("numero")
     @Column(nullable = false)
-    @NotBlank(message = "Numero nao pode ser vazio")
     private String numero;
 
     @JsonProperty("complemento")
@@ -38,11 +36,9 @@ public class Endereco {
 
     @JsonProperty("bairro")
     @Column(nullable = false)
-    @NotBlank(message = "Bairro nao pode ser vazio")
     private String bairro;
 
     @JsonProperty("cep")
     @Column(nullable = false)
-    @NotBlank(message = "Cep nao pode ser vazio")
     private String cep;
 }
