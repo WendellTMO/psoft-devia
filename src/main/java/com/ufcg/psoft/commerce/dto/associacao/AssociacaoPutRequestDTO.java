@@ -21,16 +21,6 @@ public class AssociacaoPutRequestDTO {
     @NotNull(message = "Id da associacao obrigatorio")
     private Long id;
 
-    @JsonProperty("entregadorId")
-    @Valid
-    @NotNull(message = "Id do entregador obrigatorio")
-    private Long entregadorId;
-
-    @JsonProperty("estabelecimentoId")
-    @Valid
-    @NotNull(message = "Id do estabelecimento obrigatorio")
-    private Long estabelecimentoId;
-
     @JsonProperty("codigoAcesso")
     @NotNull(message = "Codigo de acesso obrigatorio")
     @Pattern(regexp = "^\\d{6}$", message = "Codigo de acesso deve ter exatamente 6 digitos numericos")

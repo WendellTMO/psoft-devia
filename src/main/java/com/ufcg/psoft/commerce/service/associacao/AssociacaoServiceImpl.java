@@ -127,10 +127,16 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     @Override
     @Transactional
     public AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPutRequestDTO associacaoPutRequestDTO, AssociacaoDecisaoEnum decisao){
+        
         Associacao associacao = associacaoRepository.findById(associacaoPutRequestDTO.getId())
             .orElseThrow(AssociacaoNaoExisteException::new);
 
         Estabelecimento estabelecimento = associacao.getEstabelecimento();
+
+        if((associacaoPutRequestDTO == null) || !(estabelecimento.getCodigoAcesso().equals(associacaoPutRequestDTO.getCodigoAcesso()))){
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
         Entregador entregador = associacao.getEntregador();
 
         if (AssociacaoDecisaoEnum.APROVAR.equals(decisao)) {

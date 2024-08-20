@@ -345,7 +345,7 @@ public class EstabelecimentoControllerTests {
 
     @Nested
     @DisplayName("Verificações de associações")
-    class AssociacaoVerificacao{        // change name
+    class AssociacaoVerificacao{
 
         @Test
         @DisplayName("Aceitar Associação de Entregador")
@@ -354,8 +354,6 @@ public class EstabelecimentoControllerTests {
             // Arrange
             AssociacaoPutRequestDTO associacaoPutRequestDTO = AssociacaoPutRequestDTO.builder()
                 .id(associacao.getId())
-                .entregadorId(entregador.getId())
-                .estabelecimentoId(estabelecimento.getId())
                 .codigoAcesso(estabelecimento.getCodigoAcesso())
                 .build();
 
@@ -383,8 +381,6 @@ public class EstabelecimentoControllerTests {
             // Arrange
             AssociacaoPutRequestDTO associacaoPutRequestDTO = AssociacaoPutRequestDTO.builder()
                 .id(associacao.getId())
-                .entregadorId(entregador.getId())
-                .estabelecimentoId(estabelecimento.getId())
                 .codigoAcesso(estabelecimento.getCodigoAcesso())
                 .build();
 
@@ -404,6 +400,118 @@ public class EstabelecimentoControllerTests {
                 () -> assertEquals(AssociacaoStatusEnum.REPROVADO, resultado.getStatus()),
                 () -> assertEquals(resultado.getStatus(), associacaoRepository.findById(associacao.getId()).get().getStatus())
             );
+        }
+
+
+        @Test
+        @DisplayName("Recusar Associação de Id Nulo")
+        @Transactional
+        void recusarAssociacaoNulo() throws Exception {
+            // Arrange
+            AssociacaoPutRequestDTO associacaoPutRequestDTO = AssociacaoPutRequestDTO.builder()
+                .id(null)
+                .codigoAcesso(estabelecimento.getCodigoAcesso())
+                .build();
+
+            // Act
+            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(associacaoPutRequestDTO))
+                .param("decisao", AssociacaoDecisaoEnum.REPROVAR.name()))
+                .andExpect(status().isBadRequest())
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                // Assert
+                assertAll(
+                    () -> assertEquals(resultado.getMessage(), "Erros de validacao encontrados"),
+                    () -> assertEquals("Id da associacao obrigatorio", resultado.getErrors().get(0))
+                );
+        }
+
+
+        @Test
+        @DisplayName("Recusar Associação com Id Inexistente")
+        @Transactional
+        void recusarAssociacaoInexistente() throws Exception {
+            // Arrange
+            AssociacaoPutRequestDTO associacaoPutRequestDTO = AssociacaoPutRequestDTO.builder()
+                .id((long)100001)
+                .codigoAcesso(estabelecimento.getCodigoAcesso())
+                .build();
+
+            // Act
+            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(associacaoPutRequestDTO))
+                .param("decisao", AssociacaoDecisaoEnum.REPROVAR.name()))
+                .andExpect(status().isBadRequest())
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                // Assert
+                assertAll(
+                    () -> assertEquals(resultado.getMessage(), "A associacao com o ID fornecido nao existe.")
+                );
+        }
+
+        @Test
+        @DisplayName("Recusar Associação com Código de Acesso Inválido")
+        @Transactional
+        void recusarAssociacaoCodigoInvalido() throws Exception {
+            // Arrange
+            AssociacaoPutRequestDTO associacaoPutRequestDTO = AssociacaoPutRequestDTO.builder()
+            .id(associacao.getId())
+                .codigoAcesso("100001")
+                .build();
+
+            // Act
+            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(associacaoPutRequestDTO))
+                .param("decisao", AssociacaoDecisaoEnum.REPROVAR.name()))
+                .andExpect(status().isBadRequest())
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                // Assert
+                assertAll(
+                    () -> assertEquals(resultado.getMessage(), "Codigo de acesso invalido!")
+                );
+        }
+
+        @Test
+        @DisplayName("Recusar Associação com Código de Acesso Nulo")
+        @Transactional
+        void recusarAssociacaoCodigoNulo() throws Exception {
+            // Arrange
+            AssociacaoPutRequestDTO associacaoPutRequestDTO = AssociacaoPutRequestDTO.builder()
+                .id(associacao.getId())
+                .codigoAcesso(null)
+                .build();
+
+            // Act
+            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(associacaoPutRequestDTO))
+                .param("decisao", AssociacaoDecisaoEnum.REPROVAR.name()))
+                .andExpect(status().isBadRequest())
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                // Assert
+                assertAll(
+                    () -> assertEquals(resultado.getMessage(), "Erros de validacao encontrados"),
+                    () -> assertEquals("Codigo de acesso obrigatorio", resultado.getErrors().get(0))
+                );
         }
     }
 }
