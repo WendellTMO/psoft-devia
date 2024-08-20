@@ -21,7 +21,7 @@ public class AssociacaoPatchRequestDTO {
     private Long id;
 
     @JsonProperty("codigoAcesso")
-    @NotNull(message = "Codigo de acesso obrigatorio")
+    @NotBlank(message = "Codigo de acesso obrigatorio")
     @Pattern(regexp = "^\\d{6}$", message = "Codigo de acesso deve ter exatamente 6 digitos numericos")
     private String codigoAcesso;
 }
