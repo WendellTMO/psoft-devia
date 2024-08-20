@@ -147,7 +147,7 @@ public class EstabelecimentoController {
 
     @PatchMapping("/{id}/associacoes/{idAssociacao}")
     public ResponseEntity<?> decidirAssociacaoEntregador(
-            @PathVariable @Valid Long id,
+            @PathVariable Long id,
             @PathVariable Long idAssociacao,
             @RequestBody @Valid AssociacaoPatchRequestDTO associacaoPatchRequestDTO) {
         return ResponseEntity
