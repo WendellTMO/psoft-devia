@@ -33,6 +33,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
@@ -73,6 +74,9 @@ public class EstabelecimentoControllerTests {
     SaborRepository saborRepository;
 
     @Autowired
+    EntregadorRepository entregadorRepository;
+
+    @Autowired
     private ModelMapper modelMapper;
 
     ObjectMapper objectMapper = new ObjectMapper();
@@ -80,6 +84,7 @@ public class EstabelecimentoControllerTests {
     Estabelecimento estabelecimento;
 
     Entregador entregador;
+    Associacao associacao;
 
     @Autowired
     AssociacaoRepository associacaoRepository;
@@ -95,9 +100,10 @@ public class EstabelecimentoControllerTests {
         // Object Mapper suporte para LocalDateTime
         objectMapper.registerModule(new JavaTimeModule());
 
-        estabelecimento = Estabelecimento.builder()
+        estabelecimento = estabelecimentoRepository.save(
+                Estabelecimento.builder()
                                 .codigoAcesso("123456")
-                                .build();
+                                .build());
 
         saborPostPutRequestDTO = SaborPostPutRequestDTO.builder()
                 .nome("Calabresa")
@@ -109,7 +115,7 @@ public class EstabelecimentoControllerTests {
         estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPatchRequestDTO.class); 
         
 
-        entregador = Entregador.builder()
+        entregador = entregadorRepository.save(Entregador.builder()
                         .nome("Jose Entregas")
                         .veiculo(
                                 Veiculo.builder()
@@ -119,12 +125,13 @@ public class EstabelecimentoControllerTests {
                                 .build()
                         )
                         .codigo("000000")
-                        .build();
+                        .build());
 
-        associacaoRepository.save(
+        associacao = associacaoRepository.save(
                 Associacao.builder()
                 .entregador(entregador)
                 .estabelecimento(estabelecimento)
+                .status(AssociacaoStatusEnum.EM_ANALISE)
                 .build()
         );
 
@@ -345,19 +352,27 @@ public class EstabelecimentoControllerTests {
         @Transactional
         void aceitarEntregador() throws Exception {
             // Arrange
+            AssociacaoPutRequestDTO associacaoPutRequestDTO = AssociacaoPutRequestDTO.builder()
+                .id(associacao.getId())
+                .entregadorId(entregador.getId())
+                .estabelecimentoId(estabelecimento.getId())
+                .codigoAcesso(estabelecimento.getCodigoAcesso())
+                .build();
+
             // Act
-            String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + entregador.getId())
+            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
                 .contentType(MediaType.APPLICATION_JSON)
-                .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                .content(objectMapper.writeValueAsString(associacaoPutRequestDTO))
                 .param("decisao", AssociacaoDecisaoEnum.APROVAR.name()))
                 .andExpect(status().isOk())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
-
             AssociacaoResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
+            
             // Assert
             assertAll(
-                () -> assertEquals(AssociacaoStatusEnum.APROVADO, resultado.getStatus())
+                () -> assertEquals(AssociacaoStatusEnum.APROVADO, resultado.getStatus()),
+                () -> assertEquals(resultado.getStatus(), associacaoRepository.findById(associacao.getId()).get().getStatus())
             );
         }
 
@@ -366,19 +381,28 @@ public class EstabelecimentoControllerTests {
         @Transactional
         void recusarEntregador() throws Exception {
             // Arrange
+            AssociacaoPutRequestDTO associacaoPutRequestDTO = AssociacaoPutRequestDTO.builder()
+                .id(associacao.getId())
+                .entregadorId(entregador.getId())
+                .estabelecimentoId(estabelecimento.getId())
+                .codigoAcesso(estabelecimento.getCodigoAcesso())
+                .build();
+
             // Act
-            String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + entregador.getId())
+            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
                 .contentType(MediaType.APPLICATION_JSON)
-                .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                .content(objectMapper.writeValueAsString(associacaoPutRequestDTO))
                 .param("decisao", AssociacaoDecisaoEnum.REPROVAR.name()))
                 .andExpect(status().isOk())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
             AssociacaoResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
+
             // Assert
             assertAll(
-                () -> assertEquals(AssociacaoStatusEnum.REPROVADO, resultado.getStatus())
+                () -> assertEquals(AssociacaoStatusEnum.REPROVADO, resultado.getStatus()),
+                () -> assertEquals(resultado.getStatus(), associacaoRepository.findById(associacao.getId()).get().getStatus())
             );
         }
     }
