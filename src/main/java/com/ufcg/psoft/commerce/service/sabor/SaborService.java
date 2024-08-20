@@ -18,6 +18,8 @@ public interface SaborService {
 
     void remover(Long id);
 
+    void removerPorEstabelecimento(Long id);
+
     Set<SaborResponseDTO> getSabores(Long estabelecimentoId);
 
     Set<SaborResponseDTO> getSabores(Long estabelecimentoId, TipoSaborEnum tipoSabor);

@@ -42,6 +42,7 @@ public class Sabor {
     private double valorM;
 
     @JsonIgnore
+    @JoinColumn(name = "estabelecimento_id") 
     @ManyToOne(fetch = FetchType.LAZY)
     private Estabelecimento estabelecimento;
 

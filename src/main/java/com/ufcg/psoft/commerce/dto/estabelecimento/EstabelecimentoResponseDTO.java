@@ -29,11 +29,10 @@ public class EstabelecimentoResponseDTO {
     @JsonProperty("sabores")
     private Set<SaborResponseDTO> sabores;
 
-    public EstabelecimentoResponseDTO(Estabelecimento estabelecimento) {
+    public EstabelecimentoResponseDTO(Estabelecimento estabelecimento, Set<SaborResponseDTO> sabores) {
         this.id = estabelecimento.getId();
         this.entregadores = estabelecimento.getEntregadores().stream()
                 .map(EntregadorResponseDTO::new).collect(Collectors.toSet());
-        this.sabores = estabelecimento.getSabores().stream()
-                .map(SaborResponseDTO::new).collect(Collectors.toSet());
+        this.sabores = sabores;
     }
 }

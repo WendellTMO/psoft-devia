@@ -80,7 +80,7 @@ public class EstabelecimentoControllerTests {
     @BeforeEach
     void setup() {
         // Object Mapper suporte para LocalDateTime
-        objectMapper.registerModule(new JavaTimeModule());
+       objectMapper.registerModule(new JavaTimeModule());
 
         estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
                 .codigoAcesso("123456")
@@ -95,9 +95,9 @@ public class EstabelecimentoControllerTests {
                 .estabelecimento(estabelecimento)
                 .build());
         
-        saborPostPutRequestDTO = modelMapper.map(sabor, SaborPostPutRequestDTO.class);
-        estabelecimentoPostPatchRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPatchRequestDTO.class);
-        URI_SABORES_ESTABELECIMENTO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/sabor";
+       saborPostPutRequestDTO = modelMapper.map(sabor, SaborPostPutRequestDTO.class);
+       estabelecimentoPostPatchRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPatchRequestDTO.class);
+       URI_SABORES_ESTABELECIMENTO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/sabor";
     }
 
     @AfterEach
@@ -245,7 +245,7 @@ public class EstabelecimentoControllerTests {
         @DisplayName("Quando buscamos um estabelecimento salvo pelo id")
         void quandoBuscamosPorUmEstabelecimentoSalvo() throws Exception {
             // Arrange
-            // nenhuma necessidade além do setup()
+            SaborResponseDTO saborResponseDTO = modelMapper.map(sabor, SaborResponseDTO.class);
 
             // Act
             String responseJsonString = driver.perform(get(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
@@ -258,8 +258,8 @@ public class EstabelecimentoControllerTests {
             EstabelecimentoResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {
             });
 
-            Set<SaborResponseDTO> sabores = objectMapper.readValue(objectMapper.writeValueAsString(estabelecimento.getSabores()),
-            new TypeReference<>() {});
+            Set<SaborResponseDTO> sabores = new HashSet<>();
+            sabores.add(saborResponseDTO);
 
             Set<EntregadorResponseDTO> entregadores = objectMapper.readValue(objectMapper.writeValueAsString(estabelecimento.getEntregadores()),
             new TypeReference<>() {});
@@ -325,6 +325,7 @@ public class EstabelecimentoControllerTests {
 
         @Test
         @DisplayName("Quando excluímos um estabelecimento salvo")
+        @Transactional
         void quandoExcluimosEstabelecimentoValido() throws Exception {
             // Arrange
             // nenhuma necessidade além do setup()
@@ -388,25 +389,38 @@ public class EstabelecimentoControllerTests {
         void quandoBuscamosPorTodosSaboresSalvosEstabelecimento() throws Exception {
             // Arrange
             // Vamos ter 3 sabores nesse estabelecimento
-            Sabor sabor2 = Sabor.builder()
+            SaborPostPutRequestDTO saborPostPutRequestDTO2 = SaborPostPutRequestDTO.builder()
                     .nome("Nutella")
                     .tipo(TipoSaborEnum.DOCE)
                     .valorM(25.0)
                     .valorG(30.0)
                     .disponivel(true)
-                    .estabelecimento(estabelecimento)
                     .build();
-            Sabor sabor3 = Sabor.builder()
+            SaborPostPutRequestDTO saborPostPutRequestDTO3 = SaborPostPutRequestDTO.builder()
                     .nome("Banoffe")
                     .tipo(TipoSaborEnum.DOCE)
                     .valorM(15.0)
                     .valorG(20.0)
                     .disponivel(true)
-                    .estabelecimento(estabelecimento)
                     .build();
 
-            saborRepository.saveAll(Arrays.asList(sabor2, sabor3));
-            estabelecimento.setSabores(Set.of(sabor, sabor2, sabor3));
+                driver.perform(post(URI_SABORES_ESTABELECIMENTO)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                    .content(objectMapper.writeValueAsString(saborPostPutRequestDTO2)))
+                    .andExpect(status().isCreated()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+                
+                driver.perform(post(URI_SABORES_ESTABELECIMENTO)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                    .content(objectMapper.writeValueAsString(saborPostPutRequestDTO3)))
+                    .andExpect(status().isCreated()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+
             
             // Act
             String responseJsonString = driver.perform(get(URI_SABORES_ESTABELECIMENTO)

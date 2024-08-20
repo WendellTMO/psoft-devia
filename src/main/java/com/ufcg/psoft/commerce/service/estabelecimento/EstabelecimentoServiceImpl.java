@@ -47,7 +47,11 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
         modelMapper.map(estabelecimentoPostPatchRequestDTO, estabelecimento);
         estabelecimentoRepository.save(estabelecimento);
 
-        return modelMapper.map(estabelecimento, EstabelecimentoResponseDTO.class);
+        return new EstabelecimentoResponseDTO(estabelecimento, 
+                listarSabores(estabelecimento.getId(), estabelecimento.getCodigoAcesso())
+                    .stream()
+                    .collect(Collectors.toSet())
+            );
     }
 
     @Override
@@ -56,7 +60,11 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
 
         estabelecimentoRepository.save(estabelecimento);
 
-        return modelMapper.map(estabelecimento, EstabelecimentoResponseDTO.class);
+        return new EstabelecimentoResponseDTO(estabelecimento, 
+                listarSabores(estabelecimento.getId(), estabelecimento.getCodigoAcesso())
+                    .stream()
+                    .collect(Collectors.toSet())
+        );
     }
 
     @Override
@@ -68,6 +76,8 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
             throw new CodigoDeAcessoInvalidoException();
         }
 
+        saborService.removerPorEstabelecimento(estabelecimento.getId());
+
         estabelecimentoRepository.delete(estabelecimento);
     }
 
@@ -76,8 +86,12 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
         List<Estabelecimento> estabelecimentos = estabelecimentoRepository.findAll();
 
         List<EstabelecimentoResponseDTO> estabelecimentosDTO = estabelecimentos.stream()
-                .map(EstabelecimentoResponseDTO::new)
-                .collect(Collectors.toList());
+            .map(estabelecimento -> new EstabelecimentoResponseDTO(estabelecimento, 
+                listarSabores(estabelecimento.getId(), estabelecimento.getCodigoAcesso())
+                    .stream()
+                    .collect(Collectors.toSet())
+            ))
+            .collect(Collectors.toList());
 
         return estabelecimentosDTO;
     }
@@ -87,8 +101,11 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        EstabelecimentoResponseDTO estabelecimentoResponseDTO = modelMapper.map(estabelecimento,
-                EstabelecimentoResponseDTO.class);
+        EstabelecimentoResponseDTO estabelecimentoResponseDTO = new EstabelecimentoResponseDTO(estabelecimento, 
+                                        listarSabores(estabelecimento.getId(), estabelecimento.getCodigoAcesso())
+                                            .stream()
+                                            .collect(Collectors.toSet())
+);
 
         return estabelecimentoResponseDTO;
     }

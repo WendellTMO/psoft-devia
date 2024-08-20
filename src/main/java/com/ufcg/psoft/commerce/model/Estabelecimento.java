@@ -32,23 +32,9 @@ public class Estabelecimento {
     @Builder.Default
     private Set<Entregador> entregadores = new HashSet<>();
 
-    @JsonProperty("sabores")
-    @OneToMany(
-        cascade = CascadeType.ALL,
-        orphanRemoval = true
-    )
-    @JoinColumn(name = "estabelecimento_id")
-    @Builder.Default
-    private Set<Sabor> sabores = new HashSet<>();
-
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;
-
-    @Transactional
-    public void addSabor(Sabor novoSabor) {
-        sabores.add(novoSabor);
-    }
 
     // Shortcut for .getEntregadores().add(), by doing this we have a better control
     // to what is added to the Set and, also, we may

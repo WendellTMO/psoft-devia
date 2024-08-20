@@ -12,7 +12,6 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -76,8 +75,16 @@ public class SaborServiceImpl implements SaborService {
 
     @Override
     public SaborResponseDTO criar(Estabelecimento estabelecimento, SaborPostPutRequestDTO saborPostPutRequestDTO) {
-        Sabor sabor = modelMapper.map(saborPostPutRequestDTO, Sabor.class);
+        Sabor sabor = new Sabor();
+        modelMapper.map(saborPostPutRequestDTO, sabor);
         sabor.setEstabelecimento(estabelecimento);
-        return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
+        repository.save(sabor);
+        return new SaborResponseDTO(sabor);
+        
+    }
+
+    @Override
+    public void removerPorEstabelecimento(Long id) {
+        repository.deleteByEstabelecimentoId(id);
     }
 }
