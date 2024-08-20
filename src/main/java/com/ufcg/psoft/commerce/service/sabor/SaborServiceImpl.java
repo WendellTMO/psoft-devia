@@ -60,7 +60,7 @@ public class SaborServiceImpl implements SaborService {
 
     @Override
     public SaborResponseDTO getSabor(Long idSabor, Long idEstabelecimento) {
-        Sabor sabor = repository.findByIdAndEstabelecimentoId(idSabor, idEstabelecimento)
+        Sabor sabor = repository.findByIdAndEstabelecimentoId(saborId, idEstabelecimento)
                 .orElseThrow(SaborNaoExisteException::new);
 
         return modelMapper.map(sabor, SaborResponseDTO.class);
