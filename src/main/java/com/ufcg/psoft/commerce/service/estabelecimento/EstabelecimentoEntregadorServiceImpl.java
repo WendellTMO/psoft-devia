@@ -28,7 +28,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
     private EntregadorService entregadorService;
 
     @Override
-    public EntregadorResponseDTO recuperarEntregador(Long id, String codigoAcesso, Long idEntregador) {
+    public EntregadorResponseDTO recuperarEntregador(Long id, String codigoAcesso, Long entregadorId) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
@@ -36,7 +36,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return entregadorService.recuperar(idEntregador, id);
+        return entregadorService.recuperar(entregadorId, id);
     }
 
     @Override
@@ -81,7 +81,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
     }
 
     @Override
-    public EntregadorResponseDTO alterarEntregador(Long id, String codigoAcesso, Long idEntregador,
+    public EntregadorResponseDTO alterarEntregador(Long id, String codigoAcesso, Long entregadorId,
             EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
@@ -90,7 +90,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return entregadorService.alterar(idEntregador, entregadorPostPutRequestDTO);
+        return entregadorService.alterar(entregadorId, entregadorPostPutRequestDTO);
     }
 
 }
