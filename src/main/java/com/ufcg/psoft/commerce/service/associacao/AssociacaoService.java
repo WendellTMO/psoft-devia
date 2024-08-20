@@ -19,5 +19,5 @@ public interface AssociacaoService {
 
     List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, AssociacaoStatusEnum status, String codigoAcesso);
 
-    AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPatchRequestDTO associacaoPutRequestDTO, AssociacaoDecisaoEnum decisao);
+    AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPatchRequestDTO associacaoPutRequestDTO);
 }

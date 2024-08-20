@@ -149,10 +149,9 @@ public class EstabelecimentoController {
     public ResponseEntity<?> decidirAssociacaoEntregador(
             @PathVariable Long id,
             @PathVariable Long idAssociacao,
-            @RequestBody @Valid AssociacaoPatchRequestDTO associacaoPatchRequestDTO,
-            @RequestParam AssociacaoDecisaoEnum decisao) {
+            @RequestBody @Valid AssociacaoPatchRequestDTO associacaoPatchRequestDTO) {
         return ResponseEntity
             .status(HttpStatus.OK)
-            .body(associacaoService.decidirStatusAssociacao(associacaoPatchRequestDTO, decisao));
+            .body(associacaoService.decidirStatusAssociacao(associacaoPatchRequestDTO));
     }       
 }
