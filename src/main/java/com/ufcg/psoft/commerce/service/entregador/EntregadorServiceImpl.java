@@ -84,6 +84,15 @@ public class EntregadorServiceImpl implements EntregadorService {
     }
 
     @Override
+    public EntregadorResponseDTO recuperar(Long id, String codigoAcesso) {
+        Entregador entregador = entregadorRepository.findById(id).orElseThrow(EntregadorNaoExisteException::new);
+        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+        return modelMapper.map(entregador, EntregadorResponseDTO.class);
+    }
+
+    @Override
     public List<EntregadorResponseDTO> recuperarPorEstabelecimentoId(Long estabelecimentoId) {
         return entregadorRepository.findAllByEstabelecimentos_Id(estabelecimentoId).stream()
                 .map(EntregadorResponseDTO::new).toList();
@@ -95,5 +104,15 @@ public class EntregadorServiceImpl implements EntregadorService {
                 .orElseThrow(EntregadorNaoExisteException::new);
 
         return modelMapper.map(entregador, EntregadorResponseDTO.class);
+    }
+
+    @Override
+    public boolean entregadorValido(Long id, String codigoAcesso) {
+        Entregador entregador = entregadorRepository.findById(id)
+                .orElseThrow(EntregadorNaoExisteException::new);
+        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }    
+        return true;
     }
 }

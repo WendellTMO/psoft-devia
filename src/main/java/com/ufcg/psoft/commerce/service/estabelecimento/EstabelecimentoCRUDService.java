@@ -14,6 +14,8 @@ public interface EstabelecimentoCRUDService {
     EstabelecimentoResponseDTO recuperar(Long id);
 
     EstabelecimentoResponseDTO criar(EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO);
-
+    
     void remover(Long id, String codigoAcesso);
+    
+    boolean estabelecimentoValido(Long id, String codigoAcesso);
 }

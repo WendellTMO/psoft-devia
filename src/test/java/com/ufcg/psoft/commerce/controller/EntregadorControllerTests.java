@@ -45,6 +45,8 @@ import com.ufcg.psoft.commerce.model.Veiculo;
 import com.ufcg.psoft.commerce.model.enums.TipoVeiculoEnum;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 import com.ufcg.psoft.commerce.repository.VeiculoRepository;
+
+import jakarta.transaction.Transactional;
 @SpringBootTest
 @AutoConfigureMockMvc
 @DisplayName("Testes do controlador de Entregador")
@@ -589,6 +591,7 @@ public class EntregadorControllerTests {
             assertEquals("O entregador consultado nao existe!", resultado.getMessage());
         }
 
+        @DirtiesContext
         @Test
         @DisplayName("Associando entregador a estabelecimento")
         void associandoEntregadorEstabelecimento() throws Exception{
@@ -679,6 +682,7 @@ public class EntregadorControllerTests {
         }
 
         @Test
+        @Transactional
         @DisplayName("Recuperando associacoes do entregador")
         void recuperandoAssociacoesDoEntregador() throws Exception{
             String responseJsonStringAssociacao = driver.perform(post(URL_ENTREGADOR + "/associar")
@@ -720,6 +724,7 @@ public class EntregadorControllerTests {
         }
 
         @Test
+        @Transactional
         @DisplayName("Recuperando associacoes do entregador filtrando")
         void recuperandoAssociacoesDoEntregadorFiltrando() throws Exception{
             String responseJsonStringAssociacao = driver.perform(post(URL_ENTREGADOR + "/associar")

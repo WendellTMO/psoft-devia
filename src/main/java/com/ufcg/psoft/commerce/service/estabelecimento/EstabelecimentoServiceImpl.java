@@ -11,8 +11,10 @@ import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequest
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
+import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
+import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
 import com.ufcg.psoft.commerce.service.sabor.SaborService;
 
@@ -32,6 +34,9 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoCRUDService {
 
     @Autowired
     private SaborService saborService;
+
+    @Autowired
+    private AssociacaoService associacaoService;
 
     @Override
     public EstabelecimentoResponseDTO alterar(Long id, String codigoAcesso,
@@ -91,4 +96,13 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoCRUDService {
         return new EstabelecimentoResponseDTO(estabelecimento, saborService.getSabores(id));
     }
 
+    @Override
+    public boolean estabelecimentoValido(Long id, String codigoAcesso) {
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+                .orElseThrow(EstabelecimentoNaoExisteException::new);
+        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }    
+        return true;
+    }
 }

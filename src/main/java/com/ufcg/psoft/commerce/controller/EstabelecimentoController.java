@@ -1,7 +1,6 @@
 package com.ufcg.psoft.commerce.controller;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
-import com.ufcg.psoft.commerce.model.enums.AssociacaoDecisaoEnum;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
@@ -150,7 +149,7 @@ public class EstabelecimentoController {
             @PathVariable Long id,
             @PathVariable Long idAssociacao,
             @RequestBody @Valid AssociacaoPatchRequestDTO associacaoPatchRequestDTO,
-            @RequestParam AssociacaoDecisaoEnum decisao) {
+            @RequestParam AssociacaoStatusEnum decisao) {
         return ResponseEntity
             .status(HttpStatus.OK)
             .body(associacaoService.decidirStatusAssociacao(associacaoPatchRequestDTO, decisao));
