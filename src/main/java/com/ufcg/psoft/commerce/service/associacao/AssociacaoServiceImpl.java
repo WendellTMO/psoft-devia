@@ -3,17 +3,14 @@ package com.ufcg.psoft.commerce.service.associacao;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
-import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoInvalida;
 import com.ufcg.psoft.commerce.exception.AssociacaoJaExisteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
-import com.ufcg.psoft.commerce.exception.CommerceException;
 import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
-import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoDecisaoEnum;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
@@ -22,7 +19,6 @@ import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 
 import jakarta.transaction.Transactional;
 
-import org.aspectj.internal.lang.annotation.ajcDeclareSoft;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -43,7 +39,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     private EstabelecimentoRepository estabelecimentoRepository;
 
     @Override
-    public AssociacaoResponseDTO createAssociacao(AssociacaoPostRequestDTO associacaoPostRequestDTO) {
+    public AssociacaoResponseDTO criarAssociacao(AssociacaoPostRequestDTO associacaoPostRequestDTO) {
         Long entregadorId = associacaoPostRequestDTO.getEntregadorId();
         Long estabelecimentoId = associacaoPostRequestDTO.getEstabelecimentoId();
 
@@ -134,7 +130,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         Estabelecimento estabelecimento = associacao.getEstabelecimento();
 
-        if((associacaoPatchRequestDTO.getCodigoAcesso() == null) || !(estabelecimento.getCodigoAcesso().equals(associacaoPatchRequestDTO.getCodigoAcesso()))){
+        if(!(estabelecimento.getCodigoAcesso().equals(associacaoPatchRequestDTO.getCodigoAcesso()))){
             throw new CodigoDeAcessoInvalidoException();
         }
 
