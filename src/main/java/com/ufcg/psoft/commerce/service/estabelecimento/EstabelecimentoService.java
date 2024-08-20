@@ -5,6 +5,7 @@ import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoDecisaoEnum;
 
 import java.util.List;
 

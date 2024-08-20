@@ -1,5 +1,9 @@
 package com.ufcg.psoft.commerce.controller;
 
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoDecisaoEnum;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
@@ -20,6 +24,8 @@ public class EstabelecimentoController {
 
     @Autowired
     EstabelecimentoService estabelecimentoService;
+    @Autowired
+    AssociacaoService associacaoService;
 
     @GetMapping("/{id}")
     public ResponseEntity<?> recuperarEstabelecimento(
@@ -115,4 +121,33 @@ public class EstabelecimentoController {
                 .body(estabelecimentoService.alterarSabor(id, codigoAcesso, idSabor, saborPutRequestDTO));
     }
 
+    @GetMapping("/{id}/associacoes")
+    public ResponseEntity<?> listarAssociacoesEstabelecimento(
+            @PathVariable Long id,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(associacaoService.listarAssociacoesEstabelecimento(id, codigoAcesso));
+    }
+
+    @GetMapping("/{id}/associacoes/{status}")
+    public ResponseEntity<?> listarAssociacoesEstabelecimento(
+            @PathVariable Long id,
+            @PathVariable AssociacaoStatusEnum status,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(associacaoService.listarAssociacoesEstabelecimento(id, status, codigoAcesso));
+    }
+
+    @PatchMapping("/{id}/associacoes/{idAssociacao}")
+    public ResponseEntity<?> decidirAssociacaoEntregador(
+            @PathVariable Long id,
+            @PathVariable Long idAssociacao,
+            @RequestBody @Valid AssociacaoPatchRequestDTO associacaoPatchRequestDTO,
+            @RequestParam AssociacaoDecisaoEnum decisao) {
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(associacaoService.decidirStatusAssociacao(associacaoPatchRequestDTO, decisao));
+    }       
 }
