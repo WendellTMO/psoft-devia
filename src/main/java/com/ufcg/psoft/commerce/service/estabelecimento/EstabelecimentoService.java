@@ -1,21 +1,22 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPatchRequestDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
-import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 
 import java.util.List;
 
 public interface EstabelecimentoService {
 
-    EstabelecimentoResponseDTO alterar(Long id, String codigoAcesso, EstabelecimentoPostPatchRequestDTO estabelecimentoPostPatchRequestDTO);
+    EstabelecimentoResponseDTO alterar(Long id, String codigoAcesso, EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO);
 
     List<EstabelecimentoResponseDTO> listar();
 
     EstabelecimentoResponseDTO recuperar(Long id);
 
-    EstabelecimentoResponseDTO criar(EstabelecimentoPostPatchRequestDTO estabelecimentoPostPutRequestDTO);
+    EstabelecimentoResponseDTO criar(EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO);
 
     void remover(Long id, String codigoAcesso);
 
@@ -23,9 +24,9 @@ public interface EstabelecimentoService {
 
     List<SaborResponseDTO> listarSabores(Long id, String codigoAcesso);
 
-    SaborResponseDTO adicionarSabor(Long id, String codigoAcesso, SaborPostPutRequestDTO saborPostPutRequestDTO);
+    SaborResponseDTO adicionarSabor(Long id, String codigoAcesso, SaborPostRequestDTO saborPostRequestDTO);
 
     void removerSabor(Long id, String codigoAcesso, Long idSabor);
 
-    SaborResponseDTO alterarSabor(Long id, String codigoAcesso, Long idSabor, SaborPostPutRequestDTO saborPostPutRequestDTO);
+    SaborResponseDTO alterarSabor(Long id, String codigoAcesso, Long idSabor, SaborPutRequestDTO saborPutRequestDTO);
 }

@@ -1,8 +1,8 @@
 package com.ufcg.psoft.commerce.controller;
 
-import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPatchRequestDTO;
-import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,20 +38,20 @@ public class EstabelecimentoController {
 
     @PostMapping()
     public ResponseEntity<?> criarEstabelecimento(
-            @RequestBody @Valid EstabelecimentoPostPatchRequestDTO estabelecimentoPostPutRequestDTO) {
+            @RequestBody @Valid EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(estabelecimentoService.criar(estabelecimentoPostPutRequestDTO));
     }
 
-    @PatchMapping("/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<?> atualizarEstabelecimento(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
-            @RequestBody @Valid EstabelecimentoPostPatchRequestDTO estabelecimentoPostPatchRequestDTO) {
+            @RequestBody @Valid EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(estabelecimentoService.alterar(id, codigoAcesso, estabelecimentoPostPatchRequestDTO));
+                .body(estabelecimentoService.alterar(id, codigoAcesso, estabelecimentoPostPutRequestDTO));
     }
 
     @DeleteMapping("/{id}")
@@ -87,10 +87,10 @@ public class EstabelecimentoController {
     public ResponseEntity<?> adicionarSabor(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
-            @RequestBody @Valid SaborPostPutRequestDTO saborPostPutRequestDTO) {
+            @RequestBody @Valid SaborPostRequestDTO saborPostRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(estabelecimentoService.adicionarSabor(id, codigoAcesso, saborPostPutRequestDTO));
+                .body(estabelecimentoService.adicionarSabor(id, codigoAcesso, saborPostRequestDTO));
     }
 
     @DeleteMapping("/{id}/sabor/{idSabor}")
@@ -109,10 +109,10 @@ public class EstabelecimentoController {
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
             @PathVariable Long idSabor,
-            @RequestBody @Valid SaborPostPutRequestDTO saborPostPutRequestDTO) {
+            @RequestBody @Valid SaborPutRequestDTO saborPutRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(estabelecimentoService.alterarSabor(id, codigoAcesso, idSabor, saborPostPutRequestDTO));
+                .body(estabelecimentoService.alterarSabor(id, codigoAcesso, idSabor, saborPutRequestDTO));
     }
 
 }

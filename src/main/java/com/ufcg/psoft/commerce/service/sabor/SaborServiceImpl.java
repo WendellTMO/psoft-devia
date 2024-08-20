@@ -4,7 +4,8 @@ import com.ufcg.psoft.commerce.repository.SaborRepository;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
-import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.SaborNaoExisteException;
 
@@ -24,7 +25,7 @@ public class SaborServiceImpl implements SaborService {
     ModelMapper modelMapper;
 
     @Override
-    public SaborResponseDTO alterar(Long id, SaborPostPutRequestDTO saborPostPutDTO) {
+    public SaborResponseDTO alterar(Long id, SaborPutRequestDTO saborPostPutDTO) {
         Sabor sabor = repository.findById(id).orElseThrow(SaborNaoExisteException::new);
         
         modelMapper.map(saborPostPutDTO, sabor);
@@ -74,9 +75,9 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public SaborResponseDTO criar(Estabelecimento estabelecimento, SaborPostPutRequestDTO saborPostPutRequestDTO) {
+    public SaborResponseDTO criar(Estabelecimento estabelecimento, SaborPostRequestDTO saborPostRequestDTO) {
         Sabor sabor = new Sabor();
-        modelMapper.map(saborPostPutRequestDTO, sabor);
+        modelMapper.map(saborPostRequestDTO, sabor);
         sabor.setEstabelecimento(estabelecimento);
         repository.save(sabor);
         return new SaborResponseDTO(sabor);
