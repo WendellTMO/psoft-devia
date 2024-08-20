@@ -24,14 +24,12 @@ public class Associacao {
     private Long id;
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
-    @JoinColumn(name = "estabelecimento_id")
-    @Column(nullable = false)
+    @JoinColumn(name = "estabelecimento_id", nullable = false)
     @JsonProperty("estabelecimento")
     private Estabelecimento estabelecimento;
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
-    @JoinColumn(name = "entregador_id")
-    @Column(nullable = false)
+    @JoinColumn(name = "entregador_id", nullable = false)
     @JsonProperty("entregador")
     private Entregador entregador;
 

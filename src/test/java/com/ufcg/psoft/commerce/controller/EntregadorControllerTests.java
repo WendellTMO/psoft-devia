@@ -109,8 +109,6 @@ public class EntregadorControllerTests {
             .codigoAcesso(entregador.getCodigo())
             .build();
         estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
-                .entregadores(new HashSet<>())
-                .sabores(new HashSet<>())
                 .codigoAcesso("000000")
                 .build());
         associacaoPostRequestDTO = AssociacaoPostRequestDTO.builder()

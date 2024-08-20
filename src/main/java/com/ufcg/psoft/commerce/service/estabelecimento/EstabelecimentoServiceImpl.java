@@ -15,11 +15,11 @@ import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
-import com.ufcg.psoft.commerce.model.Sabor;
-import com.ufcg.psoft.commerce.model.enums.AssociacaoDecisaoEnum;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
 import com.ufcg.psoft.commerce.service.sabor.SaborService;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class EstabelecimentoServiceImpl implements EstabelecimentoService {
@@ -67,6 +67,7 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
     }
 
     @Override
+    @Transactional
     public void remover(Long id, String codigoAcesso) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);

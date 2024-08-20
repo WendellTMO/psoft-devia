@@ -26,7 +26,6 @@ public class Estabelecimento {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
-    @Builder.Default
     @JsonProperty("entregadores")
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "estabelecimento_id")
