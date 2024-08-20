@@ -47,7 +47,8 @@ public class Sabor {
     private Estabelecimento estabelecimento;
 
     @JsonProperty("disponivel")
-    private boolean disponivel;
+    @Builder.Default
+    private boolean disponivel = true;
 
     public Boolean isDisponivel() {
         return this.disponivel;
