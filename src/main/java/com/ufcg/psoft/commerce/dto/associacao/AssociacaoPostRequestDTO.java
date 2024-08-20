@@ -18,17 +18,15 @@ import lombok.NoArgsConstructor;
 public class AssociacaoPostRequestDTO {
 
     @JsonProperty("entregadorId")
-    @Valid
     @NotNull(message = "Id do entregador obrigatorio")
     private Long entregadorId;
 
     @JsonProperty("estabelecimentoId")
-    @Valid
     @NotNull(message = "Id do estabelecimento obrigatorio")
     private Long estabelecimentoId;
 
     @JsonProperty("codigoAcesso")
-    @NotNull(message = "Codigo de acesso obrigatorio")
+    @NotBlank(message = "Codigo de acesso obrigatorio")
     @Pattern(regexp = "^\\d{6}$", message = "Codigo de acesso deve ter exatamente 6 digitos numericos")
     private String codigoAcesso;
 }
