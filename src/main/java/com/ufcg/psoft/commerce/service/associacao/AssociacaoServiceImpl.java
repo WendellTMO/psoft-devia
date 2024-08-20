@@ -1,7 +1,7 @@
 package com.ufcg.psoft.commerce.service.associacao;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
-import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoInvalida;
 import com.ufcg.psoft.commerce.exception.AssociacaoJaExisteException;
@@ -22,6 +22,7 @@ import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 
 import jakarta.transaction.Transactional;
 
+import org.aspectj.internal.lang.annotation.ajcDeclareSoft;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -126,14 +127,14 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
     @Override
     @Transactional
-    public AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPutRequestDTO associacaoPutRequestDTO, AssociacaoDecisaoEnum decisao){
+    public AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPatchRequestDTO associacaoPatchRequestDTO, AssociacaoDecisaoEnum decisao){
         
-        Associacao associacao = associacaoRepository.findById(associacaoPutRequestDTO.getId())
+        Associacao associacao = associacaoRepository.findById(associacaoPatchRequestDTO.getId())
             .orElseThrow(AssociacaoNaoExisteException::new);
 
         Estabelecimento estabelecimento = associacao.getEstabelecimento();
 
-        if((associacaoPutRequestDTO == null) || !(estabelecimento.getCodigoAcesso().equals(associacaoPutRequestDTO.getCodigoAcesso()))){
+        if((associacaoPatchRequestDTO.getCodigoAcesso() == null) || !(estabelecimento.getCodigoAcesso().equals(associacaoPatchRequestDTO.getCodigoAcesso()))){
             throw new CodigoDeAcessoInvalidoException();
         }
 
