@@ -71,7 +71,7 @@ public class EntregadorController {
             @RequestBody @Valid AssociacaoPostRequestDTO associacaoPostRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(associacaoService.createAssociacao(associacaoPostRequestDTO));
+                .body(associacaoService.criarAssociacao(associacaoPostRequestDTO));
     }
 
     @GetMapping("/{id}/associacoes")
