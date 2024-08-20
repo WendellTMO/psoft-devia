@@ -1,14 +1,10 @@
 package com.ufcg.psoft.commerce.service.entregador;
 
-import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
-import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
 import com.ufcg.psoft.commerce.exception.VeiculoJaCadastrado;
-import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Veiculo;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
@@ -35,7 +31,7 @@ public class EntregadorServiceImpl implements EntregadorService {
         Entregador entregador = entregadorRepository.findById(id).orElseThrow(EntregadorNaoExisteException::new);
         String codigoAcesso = entregadorPostPutRequestDTO.getCodigoAcesso();
 
-        if (!entregador.getCodigo().equals(codigoAcesso)) {
+        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
         modelMapper.map(entregadorPostPutRequestDTO, entregador);
@@ -64,7 +60,7 @@ public class EntregadorServiceImpl implements EntregadorService {
     public void remover(Long id, String codigoAcesso) {
         Entregador entregador = entregadorRepository.findById(id).orElseThrow(EntregadorNaoExisteException::new);
 
-        if (!entregador.getCodigo().equals(codigoAcesso)) {
+        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
 

@@ -31,5 +31,5 @@ public class Entregador {
 
     @JsonIgnore
     @Column(nullable = false)
-    private String codigo;
+    private String codigoAcesso;
 }

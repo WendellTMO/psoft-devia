@@ -48,22 +48,16 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
         modelMapper.map(estabelecimentoPostPutRequestDTO, estabelecimento);
         estabelecimentoRepository.save(estabelecimento);
 
-        return new EstabelecimentoResponseDTO(estabelecimento,
-                listarSabores(estabelecimento.getId(), estabelecimento.getCodigoAcesso())
-                        .stream()
-                        .collect(Collectors.toSet()));
+        return new EstabelecimentoResponseDTO(estabelecimento, saborService.getSabores(estabelecimento.getId()));
     }
 
     @Override
     public EstabelecimentoResponseDTO criar(EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
         Estabelecimento estabelecimento = modelMapper.map(estabelecimentoPostPutRequestDTO, Estabelecimento.class);
 
-        estabelecimentoRepository.save(estabelecimento);
+        estabelecimento = estabelecimentoRepository.save(estabelecimento);
 
-        return new EstabelecimentoResponseDTO(estabelecimento,
-                listarSabores(estabelecimento.getId(), estabelecimento.getCodigoAcesso())
-                        .stream()
-                        .collect(Collectors.toSet()));
+        return new EstabelecimentoResponseDTO(estabelecimento, saborService.getSabores(estabelecimento.getId()));
     }
 
     @Override
@@ -87,11 +81,8 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
 
         List<EstabelecimentoResponseDTO> estabelecimentosDTO = estabelecimentos.stream()
                 .map(estabelecimento -> new EstabelecimentoResponseDTO(estabelecimento,
-                        listarSabores(estabelecimento.getId(), estabelecimento.getCodigoAcesso())
-                                .stream()
-                                .collect(Collectors.toSet())))
+                        saborService.getSabores(estabelecimento.getId())))
                 .collect(Collectors.toList());
-
         return estabelecimentosDTO;
     }
 
@@ -100,12 +91,7 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        EstabelecimentoResponseDTO estabelecimentoResponseDTO = new EstabelecimentoResponseDTO(estabelecimento,
-                listarSabores(estabelecimento.getId(), estabelecimento.getCodigoAcesso())
-                        .stream()
-                        .collect(Collectors.toSet()));
-
-        return estabelecimentoResponseDTO;
+        return new EstabelecimentoResponseDTO(estabelecimento, saborService.getSabores(id));
     }
 
     @Override
@@ -139,9 +125,9 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoService {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-            if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-                throw new CodigoDeAcessoInvalidoException();
-            }
+        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
 
         return saborService.alterar(idSabor, saborPutRequestDTO);
     }

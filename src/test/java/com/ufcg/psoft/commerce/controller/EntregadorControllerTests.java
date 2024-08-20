@@ -11,8 +11,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
@@ -22,12 +20,12 @@ import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
-import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -59,6 +57,7 @@ public class EntregadorControllerTests {
     @Autowired
     EntregadorRepository entregadorRepository;
     
+    ModelMapper modelMapper = new ModelMapper();
     ObjectMapper objectMapper = new ObjectMapper();
 
     Entregador entregador;
@@ -94,20 +93,10 @@ public class EntregadorControllerTests {
                 .cor("vermelho")
                 .build()
             )
-            .codigo("000000")
+            .codigoAcesso("000000")
             .build()
         );
-        entregadorPostPutRequestDTO = EntregadorPostPutRequestDTO.builder()
-            .nome(entregador.getNome())
-            .veiculo(
-                VeiculoPostPutRequestDTO.builder()
-                .placa(entregador.getVeiculo().getPlaca())
-                .tipo(entregador.getVeiculo().getTipo())
-                .cor(entregador.getVeiculo().getCor())
-                .build()
-            )
-            .codigoAcesso(entregador.getCodigo())
-            .build();
+        entregadorPostPutRequestDTO = modelMapper.map(entregador, EntregadorPostPutRequestDTO.class);
         estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
                 .codigoAcesso("000000")
                 .build());
@@ -362,16 +351,16 @@ public class EntregadorControllerTests {
                 .andReturn().getResponse().getContentAsString();
 
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-            List<String> rs = Arrays.asList(
+            List<String> errors = List.of(
                 resultado.getErrors().get(0),
                 resultado.getErrors().get(1),
                 resultado.getErrors().get(2));
 
             assertAll(
                 () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                () -> assertTrue(rs.contains("Placa obrigatoria")),
-                () -> assertTrue(rs.contains("Tipo precisa ser MOTO ou CARRO")),
-                () -> assertTrue(rs.contains("Cor obrigatoria"))
+                () -> assertTrue(errors.contains("Placa obrigatoria")),
+                () -> assertTrue(errors.contains("Tipo precisa ser MOTO ou CARRO")),
+                () -> assertTrue(errors.contains("Cor obrigatoria"))
             );
         }
     }
@@ -383,7 +372,7 @@ public class EntregadorControllerTests {
         @Test
         @DisplayName("Buscar por todos entregadores")
         void buscandoPorTodosEntregadores() throws Exception{
-            Entregador e1 = Entregador.builder()
+            Entregador entregador1 = Entregador.builder()
                 .nome("Usain Bolt")
                 .veiculo(Veiculo.builder()
                     .placa("FAST01")
@@ -391,9 +380,9 @@ public class EntregadorControllerTests {
                     .cor("Vermelho")
                     .build()
                 )
-                .codigo("123456")
+                .codigoAcesso("123456")
                 .build();
-            Entregador e2 = Entregador.builder()
+            Entregador entregador2 = Entregador.builder()
                 .nome("Tião das Entregas")
                 .veiculo(Veiculo.builder()
                     .placa("XAB02")
@@ -401,9 +390,9 @@ public class EntregadorControllerTests {
                     .cor("Azul")
                     .build()
                 )
-                .codigo("654321")            
+                .codigoAcesso("654321")            
                 .build();
-            entregadorRepository.saveAll(Arrays.asList(e1, e2));
+            entregadorRepository.saveAll(List.of(entregador1, entregador2));
             
             String responseJsonString = driver.perform(get(URL_ENTREGADOR)
                     .contentType(MediaType.APPLICATION_JSON))
@@ -487,7 +476,7 @@ public class EntregadorControllerTests {
             // deletando
             String responseJsonString2 = driver.perform(delete(URL_ENTREGADOR + "/" + id)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", entregador.getCodigo()))
+                    .param("codigoAcesso", entregador.getCodigoAcesso()))
                 .andExpect(status().isNoContent()) 
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
@@ -513,7 +502,7 @@ public class EntregadorControllerTests {
         void excluindoEntregadorInexistente() throws Exception {
             String responseJsonString = driver.perform(delete(URL_ENTREGADOR + "/" + 100)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", entregador.getCodigo()))
+                    .param("codigoAcesso", entregador.getCodigoAcesso()))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
@@ -700,7 +689,7 @@ public class EntregadorControllerTests {
                     .andReturn().getResponse().getContentAsString();
 
             String responseJsonStringAssociacoes = driver.perform(get(URL_ENTREGADOR + "/" + entregador.getId() + "/associacoes")
-                            .param("codigoAcesso", entregador.getCodigo())
+                            .param("codigoAcesso", entregador.getCodigoAcesso())
                             .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk())
                     .andDo(print())
@@ -719,7 +708,7 @@ public class EntregadorControllerTests {
         @DisplayName("Recuperando associacoes do entregador sem associacoes")
         void recuperandoAssociacoesDoEntregadorSemAssociacaoes() throws Exception{
             String responseJsonStringAssociacoes = driver.perform(get(URL_ENTREGADOR + "/" + entregador.getId() + "/associacoes")
-                            .param("codigoAcesso", entregador.getCodigo())
+                            .param("codigoAcesso", entregador.getCodigoAcesso())
                             .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk())
                     .andDo(print())
@@ -741,7 +730,7 @@ public class EntregadorControllerTests {
                     .andReturn().getResponse().getContentAsString();
 
             String responseJsonStringAssociacoes = driver.perform(get(URL_ENTREGADOR + "/" + entregador.getId() + "/associacoes/" + AssociacaoStatusEnum.EM_ANALISE)
-                            .param("codigoAcesso", entregador.getCodigo())
+                            .param("codigoAcesso", entregador.getCodigoAcesso())
                             .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk())
                     .andDo(print())

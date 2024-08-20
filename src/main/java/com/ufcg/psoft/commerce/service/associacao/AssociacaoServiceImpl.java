@@ -39,14 +39,14 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     private EstabelecimentoRepository estabelecimentoRepository;
 
     @Override
-    public AssociacaoResponseDTO criarAssociacao(AssociacaoPostRequestDTO associacaoPostRequestDTO) {
+    public AssociacaoResponseDTO criar(AssociacaoPostRequestDTO associacaoPostRequestDTO) {
         Long entregadorId = associacaoPostRequestDTO.getEntregadorId();
         Long estabelecimentoId = associacaoPostRequestDTO.getEstabelecimentoId();
 
         Entregador entregador = entregadorRepository.findById(entregadorId).orElseThrow(EntregadorNaoExisteException::new);
         String codigoAcesso = associacaoPostRequestDTO.getCodigoAcesso();
 
-        if (!entregador.getCodigo().equals(codigoAcesso)) {
+        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
 
@@ -96,7 +96,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     public List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, String codigoAcesso) {
         Entregador entregador = entregadorRepository.findById(entregadorId).orElseThrow(EntregadorNaoExisteException::new);
 
-        if (!entregador.getCodigo().equals(codigoAcesso)) {
+        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
 
@@ -110,7 +110,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     public List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, AssociacaoStatusEnum status, String codigoAcesso) {
         Entregador entregador = entregadorRepository.findById(entregadorId).orElseThrow(EntregadorNaoExisteException::new);
 
-        if (!entregador.getCodigo().equals(codigoAcesso)) {
+        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
 
