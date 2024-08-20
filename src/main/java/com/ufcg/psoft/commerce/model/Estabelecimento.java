@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.*;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,24 +30,12 @@ public class Estabelecimento {
     @JsonProperty("entregadores")
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "estabelecimento_id")
-    private Set<Entregador> entregadores = new HashSet<>();
-
-    @JsonProperty("sabores")
-    @OneToMany(
-        cascade = CascadeType.ALL,
-        orphanRemoval = true
-    )
-    @JoinColumn(name = "estabelecimento_id")
     @Builder.Default
-    private Set<Sabor> sabores = new HashSet<>();
+    private Set<Entregador> entregadores = new HashSet<>();
 
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;
-
-    public void addSabor(Sabor novoSabor) {
-        sabores.add(novoSabor);
-    }
 
     // Shortcut for .getEntregadores().add(), by doing this we have a better control
     // to what is added to the Set and, also, we may

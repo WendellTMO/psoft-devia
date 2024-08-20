@@ -1,10 +1,10 @@
 package com.ufcg.psoft.commerce.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -41,11 +41,14 @@ public class Sabor {
     @Column(nullable = false)
     private double valorM;
 
+    @JsonIgnore
+    @JoinColumn(name = "estabelecimento_id") 
     @ManyToOne(fetch = FetchType.LAZY)
     private Estabelecimento estabelecimento;
 
     @JsonProperty("disponivel")
-    private boolean disponivel;
+    @Builder.Default
+    private boolean disponivel = true;
 
     public Boolean isDisponivel() {
         return this.disponivel;

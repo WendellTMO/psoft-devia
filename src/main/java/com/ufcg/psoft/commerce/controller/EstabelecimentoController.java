@@ -1,11 +1,12 @@
 package com.ufcg.psoft.commerce.controller;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPatchRequestDTO;
-import com.ufcg.psoft.commerce.dto.sabor.SaborPostPutRequestDTO;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoDecisaoEnum;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,7 +36,7 @@ public class EstabelecimentoController {
     }
 
     @GetMapping("")
-    public ResponseEntity<?> listarEstabelecimentoes() {
+    public ResponseEntity<?> listarEstabelecimentos() {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(estabelecimentoService.listar());
@@ -43,10 +44,20 @@ public class EstabelecimentoController {
 
     @PostMapping()
     public ResponseEntity<?> criarEstabelecimento(
-            @RequestBody @Valid EstabelecimentoPostPatchRequestDTO estabelecimentoPostPutRequestDTO) {
+            @RequestBody @Valid EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(estabelecimentoService.criar(estabelecimentoPostPutRequestDTO));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> atualizarEstabelecimento(
+            @PathVariable Long id,
+            @RequestParam String codigoAcesso,
+            @RequestBody @Valid EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(estabelecimentoService.alterar(id, codigoAcesso, estabelecimentoPostPutRequestDTO));
     }
 
     @DeleteMapping("/{id}")
@@ -57,6 +68,16 @@ public class EstabelecimentoController {
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body("");
+    }
+
+    @GetMapping("/{id}/sabor/{idSabor}")
+    public ResponseEntity<?> recuperarSabor(
+            @PathVariable Long id,
+            @RequestParam String codigoAcesso,
+            @PathVariable Long idSabor) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(estabelecimentoService.recuperarSabor(id, codigoAcesso, idSabor));
     }
 
     @GetMapping("/{id}/sabor")
@@ -72,10 +93,10 @@ public class EstabelecimentoController {
     public ResponseEntity<?> adicionarSabor(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
-            @RequestBody @Valid SaborPostPutRequestDTO saborPostPutRequestDTO) {
+            @RequestBody @Valid SaborPostRequestDTO saborPostRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(estabelecimentoService.adicionarSabor(id, codigoAcesso, saborPostPutRequestDTO));
+                .body(estabelecimentoService.adicionarSabor(id, codigoAcesso, saborPostRequestDTO));
     }
 
     @DeleteMapping("/{id}/sabor/{idSabor}")
@@ -94,10 +115,10 @@ public class EstabelecimentoController {
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
             @PathVariable Long idSabor,
-            @RequestBody @Valid SaborPostPutRequestDTO saborPostPutRequestDTO) {
+            @RequestBody @Valid SaborPutRequestDTO saborPutRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(estabelecimentoService.alterarSabor(id, codigoAcesso, idSabor, saborPostPutRequestDTO));
+                .body(estabelecimentoService.alterarSabor(id, codigoAcesso, idSabor, saborPutRequestDTO));
     }
 
     @GetMapping("/{id}/associacoes")
