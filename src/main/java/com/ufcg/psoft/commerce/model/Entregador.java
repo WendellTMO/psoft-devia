@@ -1,5 +1,7 @@
 package com.ufcg.psoft.commerce.model;
 
+import java.util.Set;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
@@ -31,5 +33,9 @@ public class Entregador {
 
     @JsonIgnore
     @Column(nullable = false)
-    private String codigo;
+    private String codigoAcesso;
+
+    @JsonIgnore
+    @ManyToMany(mappedBy = "entregadores", fetch = FetchType.LAZY)   
+    private Set<Estabelecimento> estabelecimentos;
 }

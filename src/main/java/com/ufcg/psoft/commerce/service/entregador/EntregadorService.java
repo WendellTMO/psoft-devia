@@ -13,6 +13,10 @@ public interface EntregadorService {
 
     EntregadorResponseDTO recuperar(Long id);
 
+    EntregadorResponseDTO recuperar(Long id, Long estabelecimentoId);
+
+    List<EntregadorResponseDTO> recuperarPorEstabelecimentoId(Long estabelecimentoId);
+
     EntregadorResponseDTO criar(EntregadorPostPutRequestDTO entregadorPostPutRequestDTO);
 
     void remover(Long id, String codigoAcesso);

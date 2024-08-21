@@ -3,19 +3,23 @@ package com.ufcg.psoft.commerce.controller;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
-import com.ufcg.psoft.commerce.exception.CustomErrorType;
-import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
+import com.ufcg.psoft.commerce.model.Endereco;
+import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.endereco.EnderecoResponseDTO;
+import com.ufcg.psoft.commerce.repository.EnderecoRepository;
+import com.ufcg.psoft.commerce.exception.CustomErrorType;
 import org.junit.jupiter.api.*;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,6 +40,8 @@ public class ClienteControllerTests {
     @Autowired
     ClienteRepository clienteRepository;
 
+    ModelMapper modelMapper = new ModelMapper();
+
     ObjectMapper objectMapper = new ObjectMapper();
 
     Cliente cliente;
@@ -46,16 +52,33 @@ public class ClienteControllerTests {
     void setup() {
         // Object Mapper suporte para LocalDateTime
         objectMapper.registerModule(new JavaTimeModule());
+
         cliente = clienteRepository.save(Cliente.builder()
                 .nome("Cliente Um da Silva")
-                .endereco("Rua dos Testes, 123")
-                .codigo("123456")
+                .endereco(
+                        Endereco.builder()
+                        .rua("Rua dos Testes")
+                        .numero("123")
+                        .complemento("Apt 1")
+                        .bairro("Centro")
+                        .cep("12345-678")
+                        .build()
+                )
+                .codigoAcesso("123456")
                 .build()
         );
         clientePostPutRequestDTO = ClientePostPutRequestDTO.builder()
                 .nome(cliente.getNome())
-                .endereco(cliente.getEndereco())
-                .codigoAcesso(cliente.getCodigo())
+                .endereco(
+                        EnderecoPostPutRequestDTO.builder()
+                        .rua(cliente.getEndereco().getRua())
+                        .numero(cliente.getEndereco().getNumero())
+                        .complemento(cliente.getEndereco().getComplemento())
+                        .bairro(cliente.getEndereco().getBairro())
+                        .cep(cliente.getEndereco().getCep())
+                        .build()
+                )
+                .codigoAcesso(cliente.getCodigoAcesso())
                 .build();
     }
 
@@ -77,7 +100,7 @@ public class ClienteControllerTests {
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo())
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
                     .andExpect(status().isOk())
                     .andDo(print())
@@ -98,7 +121,7 @@ public class ClienteControllerTests {
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo())
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -122,7 +145,7 @@ public class ClienteControllerTests {
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo())
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -146,12 +169,20 @@ public class ClienteControllerTests {
         @DisplayName("Quando alteramos o endereço do cliente com dados válidos")
         void quandoAlteramosEnderecoDoClienteValido() throws Exception {
             // Arrange
-            clientePostPutRequestDTO.setEndereco("Endereco Alterado");
+            clientePostPutRequestDTO.setEndereco(
+                EnderecoPostPutRequestDTO.builder()
+                .rua("Rua Nova")
+                .numero("456")
+                .complemento("Apt 2")
+                .bairro("Novo Bairro")
+                .cep("87654-321")
+                .build()
+            );
 
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo())
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
                     .andExpect(status().isOk())
                     .andDo(print())
@@ -160,7 +191,11 @@ public class ClienteControllerTests {
             ClienteResponseDTO resultado = objectMapper.readValue(responseJsonString, ClienteResponseDTO.ClienteResponseDTOBuilder.class).build();
 
             // Assert
-            assertEquals("Endereco Alterado", resultado.getEndereco());
+            assertEquals("Rua Nova", resultado.getEndereco().getRua());
+            assertEquals("456", resultado.getEndereco().getNumero());
+            assertEquals("Apt 2", resultado.getEndereco().getComplemento());
+            assertEquals("Novo Bairro", resultado.getEndereco().getBairro());
+            assertEquals("87654-321", resultado.getEndereco().getCep());
         }
 
         @Test
@@ -172,7 +207,7 @@ public class ClienteControllerTests {
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo())
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -191,12 +226,20 @@ public class ClienteControllerTests {
         @DisplayName("Quando alteramos o endereço do cliente vazio")
         void quandoAlteramosEnderecoDoClienteVazio() throws Exception {
             // Arrange
-            clientePostPutRequestDTO.setEndereco("");
+            clientePostPutRequestDTO.setEndereco(
+                EnderecoPostPutRequestDTO.builder()
+                .rua("")
+                .numero("")
+                .complemento("")
+                .bairro("")
+                .cep("")
+                .build()
+            );
 
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo())
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -207,7 +250,7 @@ public class ClienteControllerTests {
             // Assert
             assertAll(
                     () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                    () -> assertEquals("Endereco obrigatorio", resultado.getErrors().get(0))
+                    () -> assertTrue(resultado.getErrors().get(0).contains("nao pode ser vazio"))
             );
         }
     }
@@ -225,7 +268,7 @@ public class ClienteControllerTests {
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo())
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -249,7 +292,7 @@ public class ClienteControllerTests {
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo())
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -273,7 +316,7 @@ public class ClienteControllerTests {
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo())
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -297,7 +340,7 @@ public class ClienteControllerTests {
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo())
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -321,23 +364,39 @@ public class ClienteControllerTests {
         @DisplayName("Quando buscamos por todos clientes salvos")
         void quandoBuscamosPorTodosClienteSalvos() throws Exception {
             // Arrange
+            Endereco enderecoCliente1 = Endereco.builder()
+                .rua("Rua dos Lobos")
+                .numero("100")
+                .complemento("Apt 1")
+                .bairro("Bairro das Colinas")
+                .cep("87654-321")
+                .build();
+
+            Endereco enderecoCliente2 = Endereco.builder()
+                .rua("Rua das Ovelhas")
+                .numero("200")
+                .complemento("Apt 2")
+                .bairro("Bairro da Planice")
+                .cep("45678-123")
+                .build();
+
+
             // Vamos ter 3 clientes no banco
-            Cliente cliente1 = Cliente.builder()
-                    .nome("Cliente Dois Almeida")
-                    .endereco("Av. da Pits A, 100")
-                    .codigo("246810")
-                    .build();
             Cliente cliente2 = Cliente.builder()
-                    .nome("Cliente Três Lima")
-                    .endereco("Distrito dos Testadores, 200")
-                    .codigo("135790")
+                    .nome("Cliente Dois Almeida")
+                    .endereco(enderecoCliente1)
+                    .codigoAcesso("246810")
                     .build();
-            clienteRepository.saveAll(Arrays.asList(cliente1, cliente2));
+            Cliente cliente3 = Cliente.builder()
+                    .nome("Cliente Três Lima")
+                    .endereco(enderecoCliente2)
+                    .codigoAcesso("135790")
+                    .build();
+            clienteRepository.saveAll(List.of(cliente2, cliente3));
 
             // Act
             String responseJsonString = driver.perform(get(URI_CLIENTES)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
+                            .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk()) // Codigo 200
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -346,9 +405,7 @@ public class ClienteControllerTests {
             });
 
             // Assert
-            assertAll(
-                    () -> assertEquals(3, resultado.size())
-            );
+            assertEquals(3, resultado.size());
         }
 
         @Test
@@ -359,8 +416,7 @@ public class ClienteControllerTests {
 
             // Act
             String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId())
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
+                            .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk()) // Codigo 200
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -382,8 +438,7 @@ public class ClienteControllerTests {
 
             // Act
             String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + 999999999)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
+                            .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isBadRequest()) // Codigo 400
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -391,9 +446,7 @@ public class ClienteControllerTests {
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
             // Assert
-            assertAll(
-                    () -> assertEquals("O cliente consultado nao existe!", resultado.getMessage())
-            );
+            assertEquals("O cliente consultado nao existe!", resultado.getMessage());
         }
 
         @Test
@@ -429,7 +482,7 @@ public class ClienteControllerTests {
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo())
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
                     .andExpect(status().isOk()) // Codigo 200
                     .andDo(print())
@@ -453,7 +506,7 @@ public class ClienteControllerTests {
             // Act
             String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + 99999L)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo())
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
                     .andExpect(status().isBadRequest()) // Codigo 400
                     .andDo(print())
@@ -462,9 +515,7 @@ public class ClienteControllerTests {
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
             // Assert
-            assertAll(
-                    () -> assertEquals("O cliente consultado nao existe!", resultado.getMessage())
-            );
+            assertEquals("O cliente consultado nao existe!", resultado.getMessage());
         }
 
         @Test
@@ -485,9 +536,7 @@ public class ClienteControllerTests {
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
             // Assert
-            assertAll(
-                    () -> assertEquals("Codigo de acesso invalido!", resultado.getMessage())
-            );
+            assertEquals("Codigo de acesso invalido!", resultado.getMessage());
         }
 
         @Test
@@ -499,7 +548,7 @@ public class ClienteControllerTests {
             // Act
             String responseJsonString = driver.perform(delete(URI_CLIENTES + "/" + cliente.getId())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo()))
+                            .param("codigoAcesso", cliente.getCodigoAcesso()))
                     .andExpect(status().isNoContent()) // Codigo 204
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -517,7 +566,7 @@ public class ClienteControllerTests {
             // Act
             String responseJsonString = driver.perform(delete(URI_CLIENTES + "/" + 999999)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigo()))
+                            .param("codigoAcesso", cliente.getCodigoAcesso()))
                     .andExpect(status().isBadRequest()) // Codigo 400
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -525,9 +574,7 @@ public class ClienteControllerTests {
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
             // Assert
-            assertAll(
-                    () -> assertEquals("O cliente consultado nao existe!", resultado.getMessage())
-            );
+            assertEquals("O cliente consultado nao existe!", resultado.getMessage());
         }
 
         @Test
@@ -547,9 +594,7 @@ public class ClienteControllerTests {
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
             // Assert
-            assertAll(
-                    () -> assertEquals("Codigo de acesso invalido!", resultado.getMessage())
-            );
+            assertEquals("Codigo de acesso invalido!", resultado.getMessage());
         }
     }
 }
