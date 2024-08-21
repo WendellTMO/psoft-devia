@@ -18,4 +18,6 @@ public interface AssociacaoRepository extends JpaRepository<Associacao, Long> {
     List<Associacao> findByEntregadorIdAndStatus(Long entregadorId, AssociacaoStatusEnum Status);
 
     Optional<Associacao> findByEstabelecimentoIdAndEntregadorId(Long estabelecimentoId, Long entregadorId);
+
+    void deleteAllByEstabelecimentoId(Long estabelecimentoId);
 }

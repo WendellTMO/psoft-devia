@@ -10,7 +10,7 @@ import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import java.util.List;
 
 public interface AssociacaoService {
-    AssociacaoResponseDTO criar(AssociacaoPostRequestDTO associacaoPostPutRequestDTO, Entregador entregador, Estabelecimento estabelecimento);
+    AssociacaoResponseDTO criarAssociacao(AssociacaoPostRequestDTO associacaoPostPutRequestDTO, Entregador entregador, Estabelecimento estabelecimento);
 
     List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId);
 

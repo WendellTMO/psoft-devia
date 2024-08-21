@@ -32,7 +32,7 @@ public interface EstabelecimentoCRUDService {
 
     AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPatchRequestDTO associacaoPutRequestDTO, AssociacaoStatusEnum decisao);
 
-    AssociacaoResponseDTO criar(AssociacaoPostRequestDTO associacaoPostPutRequestDTO, Entregador entregador);
+    AssociacaoResponseDTO criarAssociacao(AssociacaoPostRequestDTO associacaoPostPutRequestDTO, Entregador entregador);
 
 
 }

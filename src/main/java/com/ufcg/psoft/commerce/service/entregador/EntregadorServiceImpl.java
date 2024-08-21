@@ -112,7 +112,7 @@ public class EntregadorServiceImpl implements EntregadorService {
     }
 
     @Override
-    public AssociacaoResponseDTO criar(AssociacaoPostRequestDTO associacaoPostRequestDTO) {
+    public AssociacaoResponseDTO criarAssociacao(AssociacaoPostRequestDTO associacaoPostRequestDTO) {
         Long entregadorId = associacaoPostRequestDTO.getEntregadorId();
         String codigoAcesso = associacaoPostRequestDTO.getCodigoAcesso();
 
@@ -123,7 +123,7 @@ public class EntregadorServiceImpl implements EntregadorService {
             throw new CodigoDeAcessoInvalidoException();
         }
         
-        return estabelecimentoService.criar(associacaoPostRequestDTO, entregador);
+        return estabelecimentoService.criarAssociacao(associacaoPostRequestDTO, entregador);
     }
 
     @Override

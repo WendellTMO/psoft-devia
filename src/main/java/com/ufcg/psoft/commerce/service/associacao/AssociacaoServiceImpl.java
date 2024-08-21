@@ -34,7 +34,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     ModelMapper modelMapper;
 
     @Override
-    public AssociacaoResponseDTO criar(AssociacaoPostRequestDTO associacaoPostRequestDTO, Entregador entregador, Estabelecimento estabelecimento) {
+    public AssociacaoResponseDTO criarAssociacao(AssociacaoPostRequestDTO associacaoPostRequestDTO, Entregador entregador, Estabelecimento estabelecimento) {
         if (associacaoRepository.findByEstabelecimentoIdAndEntregadorId(entregador.getId(), estabelecimento.getId()).isPresent()) {
             throw new AssociacaoJaExisteException();
         }
@@ -124,9 +124,6 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     public void remover(Long estabelecimentoId) {
         List<Associacao> deletar = associacaoRepository.findByEstabelecimentoId(estabelecimentoId);
 
-        for (Associacao i : deletar) {
-            associacaoRepository.delete(i);
-        }
-
+        associacaoRepository.deleteAllByEstabelecimentoId(estabelecimentoId);
     }
 }

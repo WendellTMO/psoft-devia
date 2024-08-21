@@ -28,6 +28,6 @@ public interface EntregadorService {
 
     List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, AssociacaoStatusEnum status, String codigoAcesso);
 
-    AssociacaoResponseDTO criar(AssociacaoPostRequestDTO associacaoPostPutRequestDTO);
+    AssociacaoResponseDTO criarAssociacao(AssociacaoPostRequestDTO associacaoPostPutRequestDTO);
 
 }

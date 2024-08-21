@@ -129,13 +129,13 @@ public class EstabelecimentoServiceImpl implements EstabelecimentoCRUDService {
     }
 
     @Override
-    public AssociacaoResponseDTO criar(AssociacaoPostRequestDTO associacaoPostPutRequestDTO, Entregador entregador) {
+    public AssociacaoResponseDTO criarAssociacao(AssociacaoPostRequestDTO associacaoPostPutRequestDTO, Entregador entregador) {
         Long estabelecimentoId = associacaoPostPutRequestDTO.getEstabelecimentoId();
         
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId)
             .orElseThrow(EstabelecimentoNaoExisteException::new);
         
-        return associacaoService.criar(associacaoPostPutRequestDTO, entregador, estabelecimento);
+        return associacaoService.criarAssociacao(associacaoPostPutRequestDTO, entregador, estabelecimento);
     }
 
     @Override
