@@ -1,10 +1,10 @@
 package com.ufcg.psoft.commerce.model;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -26,26 +26,23 @@ public class Estabelecimento {
     private Long id;
 
     @JsonProperty("entregadores")
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "estabelecimento_id")
-    private Set<Entregador> entregadores;
+    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinTable(
+        name = "estabelecimento_entregadores", 
+        joinColumns = @JoinColumn(name = "estabelecimento_id"), 
+        inverseJoinColumns = @JoinColumn(name = "entregador_id")
+    )
+    @Builder.Default
+    private Set<Entregador> entregadores = new HashSet<>();
 
     @JsonProperty("sabores")
-    @OneToMany(
-        mappedBy = "estabelecimento",
-        cascade = CascadeType.ALL,
-        orphanRemoval = true
-    )
-    private Set<Sabor> sabores;
+    @OneToMany(mappedBy = "estabelecimento", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @Builder.Default
+    private Set<Sabor> sabores = new HashSet<>();
 
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;
-
-    public void addSabor(Sabor novoSabor) {
-        sabores.add(novoSabor);
-        novoSabor.setEstabelecimento(this);
-    }
 
     // Shortcut for .getEntregadores().add(), by doing this we have a better control
     // to what is added to the Set and, also, we may

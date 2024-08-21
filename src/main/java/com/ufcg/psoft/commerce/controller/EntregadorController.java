@@ -1,6 +1,9 @@
 package com.ufcg.psoft.commerce.controller;
 
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +21,8 @@ public class EntregadorController {
 
     @Autowired
     EntregadorService entregadorService;
+    @Autowired
+    AssociacaoService associacaoService;
 
     @GetMapping("/{id}")
     public ResponseEntity<?> recuperarEntregador(
@@ -59,5 +64,32 @@ public class EntregadorController {
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body("");
+    }
+
+    @PostMapping("/associar")
+    public ResponseEntity<?> associarEntregador(
+            @RequestBody @Valid AssociacaoPostRequestDTO associacaoPostRequestDTO) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(associacaoService.criar(associacaoPostRequestDTO));
+    }
+
+    @GetMapping("/{id}/associacoes")
+    public ResponseEntity<?> listarAssociacoesEntregador(
+            @PathVariable Long id,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(associacaoService.listarAssociacoesEntregador(id, codigoAcesso));
+    }
+
+    @GetMapping("/{id}/associacoes/{status}")
+    public ResponseEntity<?> listarAssociacoesEntregador(
+            @PathVariable Long id,
+            @PathVariable AssociacaoStatusEnum status,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(associacaoService.listarAssociacoesEntregador(id, status, codigoAcesso));
     }
 }

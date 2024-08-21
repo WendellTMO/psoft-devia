@@ -7,7 +7,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
-import com.ufcg.psoft.commerce.model.Sabor;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -29,11 +28,10 @@ public class EstabelecimentoResponseDTO {
     @JsonProperty("sabores")
     private Set<SaborResponseDTO> sabores;
 
-    public EstabelecimentoResponseDTO(Estabelecimento estabelecimento) {
+    public EstabelecimentoResponseDTO(Estabelecimento estabelecimento, Set<SaborResponseDTO> sabores) {
         this.id = estabelecimento.getId();
         this.entregadores = estabelecimento.getEntregadores().stream()
                 .map(EntregadorResponseDTO::new).collect(Collectors.toSet());
-        this.sabores = estabelecimento.getSabores().stream()
-                .map(SaborResponseDTO::new).collect(Collectors.toSet());
+        this.sabores = sabores;
     }
 }

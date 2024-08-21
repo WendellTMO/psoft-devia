@@ -35,5 +35,5 @@ public class Cliente {
 
     @JsonIgnore
     @Column(nullable = false)
-    private String codigo;
+    private String codigoAcesso;
 }

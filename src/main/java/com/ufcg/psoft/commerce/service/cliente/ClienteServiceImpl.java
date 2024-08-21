@@ -24,7 +24,7 @@ public class ClienteServiceImpl implements ClienteService {
     @Override
     public ClienteResponseDTO alterar(Long id, String codigoAcesso, ClientePostPutRequestDTO clientePostPutRequestDTO) {
         Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
-        if (!cliente.getCodigo().equals(codigoAcesso)) {
+        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
         modelMapper.map(clientePostPutRequestDTO, cliente);
@@ -42,7 +42,7 @@ public class ClienteServiceImpl implements ClienteService {
     @Override
     public void remover(Long id, String codigoAcesso) {
         Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
-        if (!cliente.getCodigo().equals(codigoAcesso)) {
+        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
         clienteRepository.delete(cliente);

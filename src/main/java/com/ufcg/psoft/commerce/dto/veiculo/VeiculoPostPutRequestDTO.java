@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class VeiculoPostPutRequestDTO {
-    
+
     @JsonProperty("placa")
     @NotBlank(message = "Placa obrigatoria")
     private String placa;
