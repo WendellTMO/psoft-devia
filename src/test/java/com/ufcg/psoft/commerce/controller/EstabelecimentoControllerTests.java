@@ -762,7 +762,8 @@ public class EstabelecimentoControllerTests {
             // Assert
             assertAll(
                 () -> assertEquals(AssociacaoStatusEnum.APROVADO, resultado.getStatus()),
-                () -> assertEquals(resultado.getStatus(), associacaoRepository.findById(associacao.getId()).get().getStatus())
+                () -> assertEquals(resultado.getStatus(), associacaoRepository.findById(associacao.getId()).get().getStatus()),
+                () -> assertEquals(1, estabelecimentoRepository.findById(estabelecimento.getId()).get().getEntregadores().size())
             );
         }
 
