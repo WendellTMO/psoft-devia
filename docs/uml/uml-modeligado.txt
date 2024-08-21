@@ -62,7 +62,7 @@ composes Sabor
 + addSabor(nomeSabor: String, tipoSabor: TipoSaborEnum, valorTamGrande: double, valorTamMedio: double): void   
 + addEntregador(novoEntregador: Entregador): void
 + removeEntregador(entregadorASerRemovido: Entregador): void
-+ removeSabor(idSabor: String): void
++ removeSabor(saborId: String): void
 + hashCode(): int
 + equals(obj: Object): boolean
 + toString(): String
