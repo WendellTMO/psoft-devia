@@ -148,11 +148,10 @@ public class EstabelecimentoController {
     @PatchMapping("/{id}/associacoes/{associacaoId}")
     public ResponseEntity<?> decidirAssociacaoEntregador(
             @PathVariable Long id,
-            @PathVariable Long associacaoId,
-            @RequestBody @Valid AssociacaoPatchRequestDTO associacaoPatchRequestDTO,
-            @RequestParam AssociacaoDecisaoEnum decisao) {
+            @PathVariable Long idAssociacao,
+            @RequestBody @Valid AssociacaoPatchRequestDTO associacaoPatchRequestDTO) {
         return ResponseEntity
             .status(HttpStatus.OK)
-            .body(associacaoService.decidirStatusAssociacao(associacaoPatchRequestDTO, decisao));
+            .body(associacaoService.decidirStatusAssociacao(idAssociacao, associacaoPatchRequestDTO));
     }       
 }

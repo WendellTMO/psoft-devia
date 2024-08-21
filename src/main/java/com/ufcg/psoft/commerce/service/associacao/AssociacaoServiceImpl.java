@@ -3,6 +3,7 @@ package com.ufcg.psoft.commerce.service.associacao;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
+import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoExistenteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoJaExisteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
@@ -137,24 +138,28 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
     @Override
     @Transactional
-    public AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPatchRequestDTO associacaoPatchRequestDTO,
-            AssociacaoDecisaoEnum decisao) {
-
-        Associacao associacao = associacaoRepository.findById(associacaoPatchRequestDTO.getId())
-                .orElseThrow(AssociacaoNaoExisteException::new);
+    public AssociacaoResponseDTO decidirStatusAssociacao(Long idAssociacao, AssociacaoPatchRequestDTO associacaoPatchRequestDTO){
+        
+        Associacao associacao = associacaoRepository.findById(idAssociacao)
+            .orElseThrow(AssociacaoNaoExisteException::new);
 
         Estabelecimento estabelecimento = associacao.getEstabelecimento();
 
-        if (!(estabelecimento.getCodigoAcesso().equals(associacaoPatchRequestDTO.getCodigoAcesso()))) {
+        if(associacao.getStatus() != AssociacaoStatusEnum.EM_ANALISE){
+            throw new AssociacaoDecisaoExistenteException();
+        }
+
+        if(!(estabelecimento.getCodigoAcesso().equals(associacaoPatchRequestDTO.getCodigoAcesso()))){
             throw new CodigoDeAcessoInvalidoException();
         }
 
         Entregador entregador = associacao.getEntregador();
 
-        if (AssociacaoDecisaoEnum.APROVAR.equals(decisao)) {
+        if (AssociacaoDecisaoEnum.APROVAR.equals(associacaoPatchRequestDTO.getDecisao())) {
             estabelecimento.addEntregador(entregador);
             associacao.setStatus(AssociacaoStatusEnum.APROVADO);
-        } else if (AssociacaoDecisaoEnum.REPROVAR.equals(decisao)) {
+        }
+        else if (AssociacaoDecisaoEnum.REPROVAR.equals(associacaoPatchRequestDTO.getDecisao())) {
             associacao.setStatus(AssociacaoStatusEnum.REPROVADO);
         }
 
