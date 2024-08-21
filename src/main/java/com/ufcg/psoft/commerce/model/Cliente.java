@@ -1,8 +1,11 @@
 package com.ufcg.psoft.commerce.model;
 
+import com.ufcg.psoft.commerce.dto.endereco.EnderecoResponseDTO;
+import com.ufcg.psoft.commerce.model.Endereco;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,8 +29,9 @@ public class Cliente {
     private String nome;
 
     @JsonProperty("endereco")
-    @Column(nullable = false)
-    private String endereco;
+    @OneToOne(cascade = CascadeType.ALL) 
+    @JoinColumn(name = "endereco_id", referencedColumnName = "id", nullable = false)
+    private Endereco endereco;
 
     @JsonIgnore
     @Column(nullable = false)

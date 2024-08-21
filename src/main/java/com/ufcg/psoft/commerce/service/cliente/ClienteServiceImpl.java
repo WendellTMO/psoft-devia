@@ -52,13 +52,13 @@ public class ClienteServiceImpl implements ClienteService {
     public List<ClienteResponseDTO> listar() {
         List<Cliente> clientes = clienteRepository.findAll();
         return clientes.stream()
-                .map(ClienteResponseDTO::new)
+                .map((cliente) -> modelMapper.map(cliente, ClienteResponseDTO.class))
                 .collect(Collectors.toList());
     }
 
     @Override
     public ClienteResponseDTO recuperar(Long id) {
         Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
-        return new ClienteResponseDTO(cliente);
+        return modelMapper.map(cliente, ClienteResponseDTO.class);
     }
 }
