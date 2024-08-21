@@ -13,22 +13,18 @@ import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
-import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
 import com.ufcg.psoft.commerce.service.sabor.SaborService;
 
 import jakarta.transaction.Transactional;
 
 @Service
-public class EstabelecimentoServiceImpl implements EstabelecimentoCRUDService {
+public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDService {
 
     @Autowired
     private EstabelecimentoRepository estabelecimentoRepository;
 
     @Autowired
     ModelMapper modelMapper;
-
-    @Autowired
-    private EntregadorService entregadorService;
 
     @Autowired
     private SaborService saborService;

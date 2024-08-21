@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface EstabelecimentoEntregadorService {
 
-    EntregadorResponseDTO recuperarEntregador(Long id, String codigoAcesso, Long idEntregador);
+    EntregadorResponseDTO recuperarEntregador(Long id, String codigoAcesso, Long entregadorId);
 
     List<EntregadorResponseDTO> listarEntregadores(Long id, String codigoAcesso);
 
@@ -17,6 +17,6 @@ public interface EstabelecimentoEntregadorService {
 
     void removerEntregador(Long id, String codigoAcesso, Entregador entregador);
 
-    EntregadorResponseDTO alterarEntregador(Long id, String codigoAcesso, Long idEntregador,
+    EntregadorResponseDTO alterarEntregador(Long id, String codigoAcesso, Long entregadorId,
             EntregadorPostPutRequestDTO entregadorPostPutRequestDTO);
 }

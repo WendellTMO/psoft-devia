@@ -36,11 +36,6 @@ public class Entregador {
     private String codigoAcesso;
 
     @JsonIgnore
-    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinTable(
-        name = "estabelecimento_entregadores", 
-        joinColumns = @JoinColumn(name = "entregador_id"), 
-        inverseJoinColumns = @JoinColumn(name = "estabelecimento_id")
-    )
+    @ManyToMany(mappedBy = "entregadores", fetch = FetchType.LAZY)   
     private Set<Estabelecimento> estabelecimentos;
 }
