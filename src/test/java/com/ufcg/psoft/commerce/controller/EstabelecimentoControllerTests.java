@@ -310,8 +310,8 @@ public class EstabelecimentoControllerTests {
             assertAll(
                 () -> assertEquals(estabelecimento.getId().longValue(), resultado.getId().longValue(),
                             "Os IDs deveriam ser iguais!"),
-                //() -> assertEquals(sabores.size(), resultado.getSabores().size(), "Os conjuntos de sabores deveriam possuir o mesmo tamanho!"),
-                //() -> assertTrue(sabores.containsAll(resultado.getSabores()), "Os conjuntos de sabores deveriam ser iguais!"),
+                () -> assertEquals(sabores.size(), resultado.getSabores().size(), "Os conjuntos de sabores deveriam possuir o mesmo tamanho!"),
+                () -> assertTrue(sabores.containsAll(resultado.getSabores()), "Os conjuntos de sabores deveriam ser iguais!"),
                 () -> assertEquals(estabelecimento.getEntregadores().size(), resultado.getEntregadores().size(), "Os conjuntos de entregadores deveriam possuir o mesmo tamanho!"),
                 () -> assertTrue(entregadores.containsAll(resultado.getEntregadores()), "Os conjuntos de entregadores deveriam ser iguais!")
             );
