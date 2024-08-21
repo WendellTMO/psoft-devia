@@ -140,7 +140,7 @@ public class EstabelecimentoController {
                 .body(estabelecimentoCRUDService.listarAssociacoesEstabelecimento(id, status, codigoAcesso));
     }
 
-    @PatchMapping("/{id}/associacoes/{associacaoId}")
+    @PatchMapping("/{id}/associacoes/{idAssociacao}")
     public ResponseEntity<?> decidirAssociacaoEntregador(
             @PathVariable Long id,
             @PathVariable Long idAssociacao,

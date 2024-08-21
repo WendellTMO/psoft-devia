@@ -3,7 +3,8 @@ package com.ufcg.psoft.commerce.service.associacao;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
-import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoInvalida;
+import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoExistenteException;
+import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoInvalidaException;
 import com.ufcg.psoft.commerce.exception.AssociacaoJaExisteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
@@ -12,17 +13,12 @@ import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
-import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
-import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoCRUDService;
-
-import jakarta.transaction.Transactional;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class AssociacaoServiceImpl implements AssociacaoService {
@@ -66,7 +62,6 @@ public class AssociacaoServiceImpl implements AssociacaoService {
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
                 .toList();
-                .toList();
     }
 
     @Override
@@ -76,7 +71,6 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
-                .toList();
                 .toList();
     }
 
@@ -88,19 +82,22 @@ public class AssociacaoServiceImpl implements AssociacaoService {
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
                 .toList();
-                .toList();
     }
 
     @Override
     public AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPatchRequestDTO associacaoPatchRequestDTO, AssociacaoStatusEnum decisao){
         
-        Associacao associacao = associacaoRepository.findById(idAssociacao)
+        Associacao associacao = associacaoRepository.findById(associacaoPatchRequestDTO.getId())
             .orElseThrow(AssociacaoNaoExisteException::new);
 
         Estabelecimento estabelecimento = associacao.getEstabelecimento();
         
         if (AssociacaoStatusEnum.EM_ANALISE.equals(decisao)) {
-            throw new AssociacaoDecisaoInvalida();
+            throw new AssociacaoDecisaoInvalidaException();
+        }
+
+        if(associacao.getStatus() != AssociacaoStatusEnum.EM_ANALISE){
+            throw new AssociacaoDecisaoExistenteException();
         }
 
         if(!(estabelecimento.getCodigoAcesso().equals(associacaoPatchRequestDTO.getCodigoAcesso()))){
