@@ -21,8 +21,6 @@ public class EntregadorController {
 
     @Autowired
     EntregadorService entregadorService;
-    @Autowired
-    AssociacaoService associacaoService;
 
     @GetMapping("/{id}")
     public ResponseEntity<?> recuperarEntregador(
@@ -71,7 +69,7 @@ public class EntregadorController {
             @RequestBody @Valid AssociacaoPostRequestDTO associacaoPostRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(associacaoService.criar(associacaoPostRequestDTO));
+                .body(entregadorService.criar(associacaoPostRequestDTO));
     }
 
     @GetMapping("/{id}/associacoes")
@@ -80,7 +78,7 @@ public class EntregadorController {
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(associacaoService.listarAssociacoesEntregador(id, codigoAcesso));
+                .body(entregadorService.listarAssociacoesEntregador(id, codigoAcesso));
     }
 
     @GetMapping("/{id}/associacoes/{status}")
@@ -90,6 +88,6 @@ public class EntregadorController {
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(associacaoService.listarAssociacoesEntregador(id, status, codigoAcesso));
+                .body(entregadorService.listarAssociacoesEntregador(id, status, codigoAcesso));
     }
 }

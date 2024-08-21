@@ -28,23 +28,14 @@ import java.util.stream.Collectors;
 public class AssociacaoServiceImpl implements AssociacaoService {
 
     @Autowired
-    AssociacaoRepository associacaoRepository;
+    private AssociacaoRepository associacaoRepository;
+    
     @Autowired
     ModelMapper modelMapper;
-    @Autowired
-    private EntregadorService entregadorService;
-    @Autowired
-    private EstabelecimentoCRUDService estabelecimentoService;
 
     @Override
-    @Transactional
-    public AssociacaoResponseDTO criar(AssociacaoPostRequestDTO associacaoPostRequestDTO) {
-        Long entregadorId = associacaoPostRequestDTO.getEntregadorId();
-        Long estabelecimentoId = associacaoPostRequestDTO.getEstabelecimentoId();
-        Entregador entregador = modelMapper.map(entregadorService.recuperar(entregadorId, associacaoPostRequestDTO.getCodigoAcesso()), Entregador.class);
-        Estabelecimento estabelecimento = modelMapper.map(estabelecimentoService.recuperar(estabelecimentoId), Estabelecimento.class);
-
-        if (associacaoRepository.findByEstabelecimentoIdAndEntregadorId(entregadorId, estabelecimentoId).isPresent()) {
+    public AssociacaoResponseDTO criar(AssociacaoPostRequestDTO associacaoPostRequestDTO, Entregador entregador, Estabelecimento estabelecimento) {
+        if (associacaoRepository.findByEstabelecimentoIdAndEntregadorId(entregador.getId(), estabelecimento.getId()).isPresent()) {
             throw new AssociacaoJaExisteException();
         }
 
@@ -52,13 +43,14 @@ public class AssociacaoServiceImpl implements AssociacaoService {
                 .entregador(entregador)
                 .estabelecimento(estabelecimento)
                 .build();
+
         associacaoRepository.save(associacao);
+
         return modelMapper.map(associacao, AssociacaoResponseDTO.class);
     }
 
     @Override
-    public List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, String codigoAcesso) {
-        estabelecimentoService.estabelecimentoValido(estabelecimentoId, codigoAcesso);
+    public List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId) {
 
         List<Associacao> associacoes = associacaoRepository.findByEstabelecimentoId(estabelecimentoId);
 
@@ -67,8 +59,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
                 .collect(Collectors.toList());
     }
 
-    public List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, AssociacaoStatusEnum status, String codigoAcesso) {
-        estabelecimentoService.estabelecimentoValido(estabelecimentoId, codigoAcesso);
+    public List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, AssociacaoStatusEnum status) {
 
         List<Associacao> associacoes = associacaoRepository.findByEstabelecimentoIdAndStatus(estabelecimentoId, status);
 
@@ -78,8 +69,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     }
 
     @Override
-    public List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, String codigoAcesso) {
-        entregadorService.entregadorValido(entregadorId, codigoAcesso);
+    public List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId) {
 
         List<Associacao> associacoes = associacaoRepository.findByEntregadorId(entregadorId);
 
@@ -89,8 +79,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     }
 
     @Override
-    public List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, AssociacaoStatusEnum status, String codigoAcesso) {
-        entregadorService.entregadorValido(entregadorId, codigoAcesso);
+    public List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, AssociacaoStatusEnum status) {
 
         List<Associacao> associacoes = associacaoRepository.findByEntregadorIdAndStatus(entregadorId, status);
 
@@ -100,7 +89,6 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     }
 
     @Override
-    @Transactional
     public AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPatchRequestDTO associacaoPatchRequestDTO, AssociacaoStatusEnum decisao){
         
         Associacao associacao = associacaoRepository.findById(associacaoPatchRequestDTO.getId())
@@ -130,5 +118,15 @@ public class AssociacaoServiceImpl implements AssociacaoService {
         associacaoRepository.save(associacao);
 
         return modelMapper.map(associacao, AssociacaoResponseDTO.class);
+    }
+
+    @Override
+    public void remover(Long estabelecimentoId) {
+        List<Associacao> deletar = associacaoRepository.findByEstabelecimentoId(estabelecimentoId);
+
+        for (Associacao i : deletar) {
+            associacaoRepository.delete(i);
+        }
+
     }
 }

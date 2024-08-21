@@ -23,12 +23,18 @@ public class Associacao {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
-    @ManyToOne(cascade = CascadeType.MERGE, optional = false)
+    @ManyToOne(
+        cascade = {CascadeType.ALL, CascadeType.DETACH, CascadeType.REMOVE},
+        optional = false
+    )
     @JoinColumn(name = "estabelecimento_id", nullable = false)
     @JsonProperty("estabelecimento")
     private Estabelecimento estabelecimento;
 
-    @ManyToOne(cascade = CascadeType.MERGE, optional = false)
+    @ManyToOne(
+        cascade = {CascadeType.ALL, CascadeType.DETACH},
+        optional = false
+    )
     @JoinColumn(name = "entregador_id", nullable = false)
     @JsonProperty("entregador")
     private Entregador entregador;

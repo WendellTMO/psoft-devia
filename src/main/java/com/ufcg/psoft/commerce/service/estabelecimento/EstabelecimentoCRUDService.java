@@ -1,7 +1,12 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
+import com.ufcg.psoft.commerce.model.Entregador;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 
 import java.util.List;
 
@@ -17,5 +22,17 @@ public interface EstabelecimentoCRUDService {
     
     void remover(Long id, String codigoAcesso);
     
-    boolean estabelecimentoValido(Long id, String codigoAcesso);
+    List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, String codigoAcesso);
+
+    List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, AssociacaoStatusEnum status, String codigoAcesso);
+
+    List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId);
+
+    List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, AssociacaoStatusEnum status);
+
+    AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPatchRequestDTO associacaoPutRequestDTO, AssociacaoStatusEnum decisao);
+
+    AssociacaoResponseDTO criar(AssociacaoPostRequestDTO associacaoPostPutRequestDTO, Entregador entregador);
+
+
 }

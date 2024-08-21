@@ -1,14 +1,23 @@
 package com.ufcg.psoft.commerce.service.entregador;
 
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
+import com.ufcg.psoft.commerce.exception.AssociacaoJaExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
 import com.ufcg.psoft.commerce.exception.VeiculoJaCadastrado;
+import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Entregador;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Veiculo;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 import com.ufcg.psoft.commerce.repository.VeiculoRepository;
+import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
+import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoCRUDService;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,10 +30,15 @@ public class EntregadorServiceImpl implements EntregadorService {
 
     @Autowired
     private EntregadorRepository entregadorRepository;
+
     @Autowired
     ModelMapper modelMapper;
+
     @Autowired
     private VeiculoRepository veiculoRepository;
+
+    @Autowired
+    private EstabelecimentoCRUDService estabelecimentoService;
 
     @Override
     public EntregadorResponseDTO alterar(Long id, EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
@@ -84,15 +98,6 @@ public class EntregadorServiceImpl implements EntregadorService {
     }
 
     @Override
-    public EntregadorResponseDTO recuperar(Long id, String codigoAcesso) {
-        Entregador entregador = entregadorRepository.findById(id).orElseThrow(EntregadorNaoExisteException::new);
-        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
-        return modelMapper.map(entregador, EntregadorResponseDTO.class);
-    }
-
-    @Override
     public List<EntregadorResponseDTO> recuperarPorEstabelecimentoId(Long estabelecimentoId) {
         return entregadorRepository.findAllByEstabelecimentos_Id(estabelecimentoId).stream()
                 .map(EntregadorResponseDTO::new).toList();
@@ -107,12 +112,42 @@ public class EntregadorServiceImpl implements EntregadorService {
     }
 
     @Override
-    public boolean entregadorValido(Long id, String codigoAcesso) {
-        Entregador entregador = entregadorRepository.findById(id)
-                .orElseThrow(EntregadorNaoExisteException::new);
+    public AssociacaoResponseDTO criar(AssociacaoPostRequestDTO associacaoPostRequestDTO) {
+        Long entregadorId = associacaoPostRequestDTO.getEntregadorId();
+        String codigoAcesso = associacaoPostRequestDTO.getCodigoAcesso();
+
+        Entregador entregador = entregadorRepository.findById(entregadorId)
+            .orElseThrow(EntregadorNaoExisteException::new);
+
         if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
-        }    
-        return true;
+        }
+        
+        return estabelecimentoService.criar(associacaoPostRequestDTO, entregador);
+    }
+
+    @Override
+    public List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, String codigoAcesso) {
+        Entregador entregador = entregadorRepository.findById(entregadorId)
+            .orElseThrow(EntregadorNaoExisteException::new);
+
+        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        return estabelecimentoService.listarAssociacoesEntregador(entregadorId);
+    }
+
+    @Override
+    public List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, AssociacaoStatusEnum status, String codigoAcesso) {
+        Entregador entregador = entregadorRepository.findById(entregadorId)
+            .orElseThrow(EntregadorNaoExisteException::new);
+
+        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        return estabelecimentoService.listarAssociacoesEntregador(entregadorId, status);
+
     }
 }

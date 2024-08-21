@@ -28,9 +28,6 @@ public class EstabelecimentoController {
     @Autowired
     EstabelecimentoSaborService estabelecimentoSaborService;
 
-    @Autowired
-    AssociacaoService associacaoService;
-
     @GetMapping("/{id}")
     public ResponseEntity<?> recuperarEstabelecimento(
             @PathVariable Long id) {
@@ -131,7 +128,7 @@ public class EstabelecimentoController {
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(associacaoService.listarAssociacoesEstabelecimento(id, codigoAcesso));
+                .body(estabelecimentoCRUDService.listarAssociacoesEstabelecimento(id, codigoAcesso));
     }
 
     @GetMapping("/{id}/associacoes/{status}")
@@ -141,7 +138,7 @@ public class EstabelecimentoController {
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(associacaoService.listarAssociacoesEstabelecimento(id, status, codigoAcesso));
+                .body(estabelecimentoCRUDService.listarAssociacoesEstabelecimento(id, status, codigoAcesso));
     }
 
     @PatchMapping("/{id}/associacoes/{idAssociacao}")
@@ -152,6 +149,6 @@ public class EstabelecimentoController {
             @RequestParam AssociacaoStatusEnum decisao) {
         return ResponseEntity
             .status(HttpStatus.OK)
-            .body(associacaoService.decidirStatusAssociacao(associacaoPatchRequestDTO, decisao));
+            .body(estabelecimentoCRUDService.decidirStatusAssociacao(associacaoPatchRequestDTO, decisao));
     }       
 }
