@@ -76,6 +76,16 @@ public class EstabelecimentoController {
                 .body("");
     }
 
+    @GetMapping("/{id}/cardapio/{saborId}")
+    public ResponseEntity<?> recuperarSabor(
+            @PathVariable Long id,
+            @PathVariable Long saborId,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(estabelecimentoSaborService.recuperarSabor(id, codigoAcesso, saborId));
+    }
+
     @GetMapping("/{id}/cardapio")
     public ResponseEntity<?> listarSabores(
             @PathVariable Long id,
@@ -85,17 +95,17 @@ public class EstabelecimentoController {
                 .body(estabelecimentoSaborService.listarSabores(id, codigoAcesso));
     }
 
-    @GetMapping("/{id}/cardapio/{tipo}")
+    @GetMapping("/{id}/cardapio/tipo")
     public ResponseEntity<?> listarSaboresPorTipo(
             @PathVariable Long id,
-            @PathVariable TipoSaborEnum tipo,
+            @RequestParam TipoSaborEnum tipo,
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(estabelecimentoCRUDService.listarSaboresPorTipo(id, tipo, codigoAcesso));
+                .body(estabelecimentoSaborService.listarSaboresPorTipo(id, tipo, codigoAcesso));
     }
 
-    @PostMapping("/{id}/sabor")
+    @PostMapping("/{id}/cardapio")
     public ResponseEntity<?> adicionarSabor(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
@@ -105,7 +115,7 @@ public class EstabelecimentoController {
                 .body(estabelecimentoSaborService.adicionarSabor(id, codigoAcesso, saborPostRequestDTO));
     }
 
-    @DeleteMapping("/{id}/sabor/{saborId}")
+    @DeleteMapping("/{id}/cardapio/{saborId}")
     public ResponseEntity<?> excluirSabor(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
@@ -116,7 +126,7 @@ public class EstabelecimentoController {
                 .body("");
     }
 
-    @PutMapping("/{id}/sabor/{saborId}")
+    @PutMapping("/{id}/cardapio/{saborId}")
     public ResponseEntity<?> atualizarSabor(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,

@@ -101,9 +101,9 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return saborService.getSabores(id).stream()
-                .filter(sabor -> sabor.getTipo().equals(tipo))
-                .collect(Collectors.toList());
+        System.out.println(tipo);
+
+        return saborService.getSabores(id, tipo).stream().toList();
     }
 
 }

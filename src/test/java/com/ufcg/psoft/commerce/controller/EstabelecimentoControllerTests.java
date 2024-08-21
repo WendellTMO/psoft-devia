@@ -122,11 +122,11 @@ public class EstabelecimentoControllerTests {
                 .build());
         
         outroSaborPostRequestDTO = SaborPostRequestDTO.builder()
-        .nome("Nutella")
-        .tipo(TipoSaborEnum.DOCE)
-        .valorM(30.50)
-        .valorG(40.50)
-        .build();
+                .nome("Nutella")
+                .tipo(TipoSaborEnum.DOCE)
+                .valorM(30.50)
+                .valorG(40.50)
+                .build();
         
         estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class); 
 
@@ -153,7 +153,7 @@ public class EstabelecimentoControllerTests {
        saborPostRequestDTO = modelMapper.map(sabor, SaborPostRequestDTO.class);
        saborPutRequestDTO = modelMapper.map(sabor, SaborPutRequestDTO.class);
        estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class);
-       URI_SABORES_ESTABELECIMENTO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/sabor";
+       URI_SABORES_ESTABELECIMENTO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio";
     }
 
     @AfterEach
@@ -617,7 +617,7 @@ public class EstabelecimentoControllerTests {
             // nenhuma necessidade além do setup()
 
             // Act
-            String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS + "/94564/sabor")
+            String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS + "/94564/cardapio")
                             .contentType(MediaType.APPLICATION_JSON)
                             .param("codigoAcesso", estabelecimento.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(saborPostRequestDTO)))
@@ -752,7 +752,7 @@ public class EstabelecimentoControllerTests {
     class EstabelecimentoVerificacaoCardapio {
 
         void adicionaSabores() throws Exception {
-                String saborSalgado = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/sabor")
+                String saborSalgado = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio")
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", estabelecimento.getCodigoAcesso())
                         .content(objectMapper.writeValueAsString(saborPostRequestDTO)))
@@ -760,7 +760,7 @@ public class EstabelecimentoControllerTests {
                         .andDo(print())
                         .andReturn().getResponse().getContentAsString();
            
-                String saborDoce = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/sabor")
+                String saborDoce = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio")
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", estabelecimento.getCodigoAcesso())
                         .content(objectMapper.writeValueAsString(outroSaborPostRequestDTO)))
@@ -785,7 +785,7 @@ public class EstabelecimentoControllerTests {
         
             List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<List<SaborResponseDTO>>() {});        
 
-            assertEquals(2, resultado.size());
+            assertEquals(3, resultado.size());
         }
 
         @Test
@@ -795,8 +795,9 @@ public class EstabelecimentoControllerTests {
 
             adicionaSabores();
 
-            String responseJsonString = driver.perform(get(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio/" + saborPostRequestDTO.getTipo())
+            String responseJsonString = driver.perform(get(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio/tipo")
                     .contentType(MediaType.APPLICATION_JSON)
+                    .param("tipo", saborPostRequestDTO.getTipo().toString())
                     .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                     .andExpect(status().isOk()) 
                     .andDo(print())
@@ -805,7 +806,7 @@ public class EstabelecimentoControllerTests {
             List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<List<SaborResponseDTO>>() {});        
 
             assertAll(
-                () -> assertEquals(1, resultado.size()),
+                () -> assertEquals(2, resultado.size()),
                 () -> assertEquals("Calabresa", resultado.get(0).getNome()),
                 () -> assertEquals(TipoSaborEnum.SALGADA, resultado.get(0).getTipo()),
                 () -> assertEquals(25.50, resultado.get(0).getValorM()),
@@ -882,8 +883,9 @@ public class EstabelecimentoControllerTests {
 
             adicionaSabores();
 
-            String responseJsonString = driver.perform(get(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio/" + outroSaborPostRequestDTO.getTipo())
+            String responseJsonString = driver.perform(get(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio/tipo")
                     .contentType(MediaType.APPLICATION_JSON)
+                    .param("tipo", outroSaborPostRequestDTO.getTipo().name())
                     .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                     .andExpect(status().isOk()) 
                     .andDo(print())
