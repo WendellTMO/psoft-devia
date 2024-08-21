@@ -65,7 +65,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
@@ -75,7 +75,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
@@ -85,7 +85,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override

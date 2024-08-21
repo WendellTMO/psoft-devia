@@ -24,7 +24,7 @@ public class Associacao {
     private Long id;
 
     @ManyToOne(
-        cascade = {CascadeType.ALL, CascadeType.DETACH, CascadeType.REMOVE},
+        cascade = CascadeType.ALL,
         optional = false
     )
     @JoinColumn(name = "estabelecimento_id", nullable = false)
@@ -32,7 +32,7 @@ public class Associacao {
     private Estabelecimento estabelecimento;
 
     @ManyToOne(
-        cascade = {CascadeType.ALL, CascadeType.DETACH},
+        cascade = CascadeType.ALL,
         optional = false
     )
     @JoinColumn(name = "entregador_id", nullable = false)
