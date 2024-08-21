@@ -1,6 +1,8 @@
 package com.ufcg.psoft.commerce.dto.associacao;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoDecisaoEnum;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -14,9 +16,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AssociacaoPatchRequestDTO {
-    @JsonProperty("id")
-    @NotNull(message = "Id da associacao obrigatorio")
-    private Long id;
+    @JsonProperty("decisao")
+    @NotNull(message = "Decisao obrigatoria")
+    private AssociacaoDecisaoEnum decisao;
 
     @JsonProperty("codigoAcesso")
     @NotBlank(message = "Codigo de acesso obrigatorio")

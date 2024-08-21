@@ -607,7 +607,10 @@ public class EntregadorControllerTests {
             assertAll(
                     () -> assertEquals(entregador.getId(), resultado.getEntregador().getId()),
                     () -> assertEquals(estabelecimento.getId(), resultado.getEstabelecimento().getId()),
-                    () -> assertEquals(AssociacaoStatusEnum.EM_ANALISE, resultado.getStatus())
+                    () -> assertEquals(AssociacaoStatusEnum.EM_ANALISE, resultado.getStatus()),
+                    () -> assertTrue(associacaoRepository
+                            .findByEstabelecimentoIdAndEntregadorId(resultado.getEstabelecimento().getId(), resultado.getEntregador().getId())
+                            .isPresent())
             );
         }
 

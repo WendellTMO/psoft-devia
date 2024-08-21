@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
 import java.util.List;
+import java.util.Set;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,11 +10,14 @@ import org.springframework.stereotype.Service;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
+import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntregadorService {
@@ -28,7 +32,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
     private EntregadorService entregadorService;
 
     @Override
-    public EntregadorResponseDTO recuperarEntregador(Long id, String codigoAcesso, Long idEntregador) {
+    public EntregadorResponseDTO recuperarEntregador(Long id, String codigoAcesso, Long entregadorId) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
@@ -36,7 +40,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return entregadorService.recuperar(idEntregador, id);
+        return entregadorService.recuperar(entregadorId, id);
     }
 
     @Override
@@ -52,6 +56,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
     }
 
     @Override
+    @Transactional
     public List<EntregadorResponseDTO> adicionarEntregador(Long id, String codigoAcesso, Entregador entregador) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
@@ -81,7 +86,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
     }
 
     @Override
-    public EntregadorResponseDTO alterarEntregador(Long id, String codigoAcesso, Long idEntregador,
+    public EntregadorResponseDTO alterarEntregador(Long id, String codigoAcesso, Long entregadorId,
             EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
@@ -90,7 +95,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return entregadorService.alterar(idEntregador, entregadorPostPutRequestDTO);
+        return entregadorService.alterar(entregadorId, entregadorPostPutRequestDTO);
     }
 
 }

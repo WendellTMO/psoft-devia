@@ -26,9 +26,19 @@ public class Estabelecimento {
     private Long id;
 
     @JsonProperty("entregadores")
-    @ManyToMany(mappedBy = "estabelecimentos", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinTable(
+        name = "estabelecimento_entregadores", 
+        joinColumns = @JoinColumn(name = "estabelecimento_id"), 
+        inverseJoinColumns = @JoinColumn(name = "entregador_id")
+    )
     @Builder.Default
     private Set<Entregador> entregadores = new HashSet<>();
+
+    @JsonProperty("sabores")
+    @OneToMany(mappedBy = "estabelecimento", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @Builder.Default
+    private Set<Sabor> sabores = new HashSet<>();
 
     @JsonIgnore
     @Column(nullable = false)

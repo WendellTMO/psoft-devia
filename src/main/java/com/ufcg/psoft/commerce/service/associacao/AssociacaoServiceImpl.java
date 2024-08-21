@@ -56,7 +56,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, AssociacaoStatusEnum status) {
@@ -65,6 +65,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
+                .toList();
                 .toList();
     }
 
@@ -76,6 +77,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
                 .toList();
+                .toList();
     }
 
     @Override
@@ -86,12 +88,13 @@ public class AssociacaoServiceImpl implements AssociacaoService {
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
                 .toList();
+                .toList();
     }
 
     @Override
     public AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPatchRequestDTO associacaoPatchRequestDTO, AssociacaoStatusEnum decisao){
         
-        Associacao associacao = associacaoRepository.findById(associacaoPatchRequestDTO.getId())
+        Associacao associacao = associacaoRepository.findById(idAssociacao)
             .orElseThrow(AssociacaoNaoExisteException::new);
 
         Estabelecimento estabelecimento = associacao.getEstabelecimento();

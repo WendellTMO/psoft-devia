@@ -42,7 +42,7 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
     }
 
     @Override
-    public void removerSabor(Long id, String codigoAcesso, Long idSabor) {
+    public void removerSabor(Long id, String codigoAcesso, Long saborId) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
@@ -50,11 +50,11 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        saborService.remover(idSabor);
+        saborService.remover(saborId);
     }
 
     @Override
-    public SaborResponseDTO alterarSabor(Long id, String codigoAcesso, Long idSabor,
+    public SaborResponseDTO alterarSabor(Long id, String codigoAcesso, Long saborId,
             SaborPutRequestDTO saborPutRequestDTO) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
@@ -63,7 +63,7 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return saborService.alterar(idSabor, saborPutRequestDTO);
+        return saborService.alterar(saborId, saborPutRequestDTO);
     }
 
     @Override
@@ -80,7 +80,7 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
     }
 
     @Override
-    public SaborResponseDTO recuperarSabor(Long id, String codigoAcesso, Long idSabor) {
+    public SaborResponseDTO recuperarSabor(Long id, String codigoAcesso, Long saborId) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
@@ -88,7 +88,7 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return saborService.getSabor(idSabor, id);
+        return saborService.getSabor(saborId, id);
     }
 
 }

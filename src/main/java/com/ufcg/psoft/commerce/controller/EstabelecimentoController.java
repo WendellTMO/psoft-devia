@@ -2,7 +2,6 @@ package com.ufcg.psoft.commerce.controller;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
-import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
@@ -71,14 +70,14 @@ public class EstabelecimentoController {
                 .body("");
     }
 
-    @GetMapping("/{id}/sabor/{idSabor}")
+    @GetMapping("/{id}/sabor/{saborId}")
     public ResponseEntity<?> recuperarSabor(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
-            @PathVariable Long idSabor) {
+            @PathVariable Long saborId) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(estabelecimentoSaborService.recuperarSabor(id, codigoAcesso, idSabor));
+                .body(estabelecimentoSaborService.recuperarSabor(id, codigoAcesso, saborId));
     }
 
     @GetMapping("/{id}/sabor")
@@ -100,26 +99,26 @@ public class EstabelecimentoController {
                 .body(estabelecimentoSaborService.adicionarSabor(id, codigoAcesso, saborPostRequestDTO));
     }
 
-    @DeleteMapping("/{id}/sabor/{idSabor}")
+    @DeleteMapping("/{id}/sabor/{saborId}")
     public ResponseEntity<?> excluirSabor(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
-            @PathVariable Long idSabor) {
-        estabelecimentoSaborService.removerSabor(id, codigoAcesso, idSabor);
+            @PathVariable Long saborId) {
+        estabelecimentoSaborService.removerSabor(id, codigoAcesso, saborId);
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body("");
     }
 
-    @PutMapping("/{id}/sabor/{idSabor}")
+    @PutMapping("/{id}/sabor/{saborId}")
     public ResponseEntity<?> atualizarSabor(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
-            @PathVariable Long idSabor,
+            @PathVariable Long saborId,
             @RequestBody @Valid SaborPutRequestDTO saborPutRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(estabelecimentoSaborService.alterarSabor(id, codigoAcesso, idSabor, saborPutRequestDTO));
+                .body(estabelecimentoSaborService.alterarSabor(id, codigoAcesso, saborId, saborPutRequestDTO));
     }
 
     @GetMapping("/{id}/associacoes")
@@ -141,7 +140,7 @@ public class EstabelecimentoController {
                 .body(estabelecimentoCRUDService.listarAssociacoesEstabelecimento(id, status, codigoAcesso));
     }
 
-    @PatchMapping("/{id}/associacoes/{idAssociacao}")
+    @PatchMapping("/{id}/associacoes/{associacaoId}")
     public ResponseEntity<?> decidirAssociacaoEntregador(
             @PathVariable Long id,
             @PathVariable Long idAssociacao,
