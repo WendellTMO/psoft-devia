@@ -13,6 +13,7 @@ import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.service.sabor.SaborService;
 
@@ -89,6 +90,20 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
         }
 
         return saborService.getSabor(saborId, id);
+    }
+
+    @Override
+    public List<SaborResponseDTO> listarSaboresPorTipo(Long id, TipoSaborEnum tipo, String codigoAcesso) {
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+                .orElseThrow(EstabelecimentoNaoExisteException::new);
+
+        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        System.out.println(tipo);
+
+        return saborService.getSabores(id, tipo).stream().toList();
     }
 
 }

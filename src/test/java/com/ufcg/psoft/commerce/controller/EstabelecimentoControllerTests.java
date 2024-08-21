@@ -94,10 +94,15 @@ public class EstabelecimentoControllerTests {
     EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO;
 
     Sabor sabor;
+    Sabor outroSabor;
 
     SaborPostRequestDTO saborPostRequestDTO;
 
     SaborPutRequestDTO saborPutRequestDTO;
+
+    SaborPostRequestDTO outroSaborPostRequestDTO;
+
+    SaborPutRequestDTO outroSaborPutRequestDTO;
 
     @BeforeEach
     void setup() {
@@ -115,6 +120,13 @@ public class EstabelecimentoControllerTests {
                 .valorG(32.5)
                 .estabelecimento(estabelecimento)
                 .build());
+        
+        outroSaborPostRequestDTO = SaborPostRequestDTO.builder()
+                .nome("Nutella")
+                .tipo(TipoSaborEnum.DOCE)
+                .valorM(30.50)
+                .valorG(40.50)
+                .build();
         
         estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class); 
 
@@ -136,11 +148,12 @@ public class EstabelecimentoControllerTests {
                 .estabelecimento(estabelecimento)
                 .build()
         );
+
         
        saborPostRequestDTO = modelMapper.map(sabor, SaborPostRequestDTO.class);
        saborPutRequestDTO = modelMapper.map(sabor, SaborPutRequestDTO.class);
        estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class);
-       URI_SABORES_ESTABELECIMENTO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/sabor";
+       URI_SABORES_ESTABELECIMENTO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio";
     }
 
     @AfterEach
@@ -604,7 +617,7 @@ public class EstabelecimentoControllerTests {
             // nenhuma necessidade além do setup()
 
             // Act
-            String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS + "/94564/sabor")
+            String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS + "/94564/cardapio")
                             .contentType(MediaType.APPLICATION_JSON)
                             .param("codigoAcesso", estabelecimento.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(saborPostRequestDTO)))
@@ -734,6 +747,73 @@ public class EstabelecimentoControllerTests {
             assertEquals("Codigo de acesso invalido!", resultado.getMessage());
         }
     }
+    @Nested
+    @DisplayName("Conjunto de casos de verificação da listagem dos sabores por meio do cardapio")
+    class EstabelecimentoVerificacaoCardapio {
+
+        void adicionaSabores() throws Exception {
+                String saborSalgado = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                        .content(objectMapper.writeValueAsString(saborPostRequestDTO)))
+                        .andExpect(status().isCreated()) 
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+           
+                String saborDoce = driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                        .content(objectMapper.writeValueAsString(outroSaborPostRequestDTO)))
+                        .andExpect(status().isCreated()) 
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+        }
+
+        @Test
+        @Transactional
+        @DisplayName("Quando listamos todos os sabores")
+        void quandoListamosTodosSabores() throws Exception {
+
+            adicionaSabores();
+
+            String responseJsonString = driver.perform(get(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                    .andExpect(status().isOk()) 
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+        
+            List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<List<SaborResponseDTO>>() {});        
+
+            assertEquals(3, resultado.size());
+        }
+
+        @Test
+        @Transactional
+        @DisplayName("Quando listamos todos os sabores salgados")
+        void quandoListamosSaboresSalgados() throws Exception {
+
+            adicionaSabores();
+
+            String responseJsonString = driver.perform(get(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio/tipo")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .param("tipo", saborPostRequestDTO.getTipo().toString())
+                    .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                    .andExpect(status().isOk()) 
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+        
+            List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<List<SaborResponseDTO>>() {});        
+
+            assertAll(
+                () -> assertEquals(2, resultado.size()),
+                () -> assertEquals("Calabresa", resultado.get(0).getNome()),
+                () -> assertEquals(TipoSaborEnum.SALGADA, resultado.get(0).getTipo()),
+                () -> assertEquals(25.50, resultado.get(0).getValorM()),
+                () -> assertEquals(32.50, resultado.get(0).getValorG()),
+                () -> assertTrue(resultado.get(0).isDisponivel())
+            );
+        }
 
     @Nested
     @DisplayName("Verificações de associações")
@@ -797,6 +877,35 @@ public class EstabelecimentoControllerTests {
 
 
         @Test
+        @Transactional
+        @DisplayName("Quando listamos todos os sabores doces")
+        void quandoListamosSaboresDoces() throws Exception {
+
+            adicionaSabores();
+
+            String responseJsonString = driver.perform(get(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio/tipo")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .param("tipo", outroSaborPostRequestDTO.getTipo().name())
+                    .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                    .andExpect(status().isOk()) 
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+        
+            List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<List<SaborResponseDTO>>() {});        
+
+            assertAll(
+                () -> assertEquals(1, resultado.size()),
+                () -> assertEquals("Nutella", resultado.get(0).getNome()),
+                () -> assertEquals(TipoSaborEnum.DOCE, resultado.get(0).getTipo()),
+                () -> assertEquals(30.50, resultado.get(0).getValorM()),
+                () -> assertEquals(40.50, resultado.get(0).getValorG()),
+                () -> assertTrue(resultado.get(0).isDisponivel())
+            );
+        }
+
+    }
+
+}
         @DisplayName("Recusar Associação de Id Nulo")
         @Transactional
         void recusarAssociacaoNulo() throws Exception {
@@ -907,4 +1016,3 @@ public class EstabelecimentoControllerTests {
                 );
         }
     }
-}

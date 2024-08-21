@@ -3,6 +3,7 @@ package com.ufcg.psoft.commerce.controller;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoDecisaoEnum;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
@@ -75,17 +76,17 @@ public class EstabelecimentoController {
                 .body("");
     }
 
-    @GetMapping("/{id}/sabor/{saborId}")
+    @GetMapping("/{id}/cardapio/{saborId}")
     public ResponseEntity<?> recuperarSabor(
             @PathVariable Long id,
-            @RequestParam String codigoAcesso,
-            @PathVariable Long saborId) {
+            @PathVariable Long saborId,
+            @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(estabelecimentoSaborService.recuperarSabor(id, codigoAcesso, saborId));
     }
 
-    @GetMapping("/{id}/sabor")
+    @GetMapping("/{id}/cardapio")
     public ResponseEntity<?> listarSabores(
             @PathVariable Long id,
             @RequestParam String codigoAcesso) {
@@ -94,7 +95,17 @@ public class EstabelecimentoController {
                 .body(estabelecimentoSaborService.listarSabores(id, codigoAcesso));
     }
 
-    @PostMapping("/{id}/sabor")
+    @GetMapping("/{id}/cardapio/tipo")
+    public ResponseEntity<?> listarSaboresPorTipo(
+            @PathVariable Long id,
+            @RequestParam TipoSaborEnum tipo,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(estabelecimentoSaborService.listarSaboresPorTipo(id, tipo, codigoAcesso));
+    }
+
+    @PostMapping("/{id}/cardapio")
     public ResponseEntity<?> adicionarSabor(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
@@ -104,7 +115,7 @@ public class EstabelecimentoController {
                 .body(estabelecimentoSaborService.adicionarSabor(id, codigoAcesso, saborPostRequestDTO));
     }
 
-    @DeleteMapping("/{id}/sabor/{saborId}")
+    @DeleteMapping("/{id}/cardapio/{saborId}")
     public ResponseEntity<?> excluirSabor(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
@@ -115,7 +126,7 @@ public class EstabelecimentoController {
                 .body("");
     }
 
-    @PutMapping("/{id}/sabor/{saborId}")
+    @PutMapping("/{id}/cardapio/{saborId}")
     public ResponseEntity<?> atualizarSabor(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
