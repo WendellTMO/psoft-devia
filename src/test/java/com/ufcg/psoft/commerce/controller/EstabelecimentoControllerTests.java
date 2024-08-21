@@ -57,7 +57,6 @@ import jakarta.transaction.Transactional;
 @SpringBootTest
 @AutoConfigureMockMvc
 @DisplayName("Testes do controlador de Estabelecimentos")
-@Transactional
 public class EstabelecimentoControllerTests {
 
     final String URI_ESTABELECIMENTOS = "/estabelecimento";
@@ -159,6 +158,7 @@ public class EstabelecimentoControllerTests {
     void tearDown() {
         associacaoRepository.deleteAll();
         saborRepository.deleteAll();
+        entregadorRepository.deleteAll();
         estabelecimentoRepository.deleteAll();
     }
 
@@ -440,6 +440,7 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
+        @Transactional
         @DisplayName("Quando buscamos por todos sabores salvos do estabelecimento")
         void quandoBuscamosPorTodosSaboresSalvosEstabelecimento() throws Exception {
             // Arrange
@@ -487,9 +488,7 @@ public class EstabelecimentoControllerTests {
             List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
 
             // Assert
-            assertAll(
-                    () -> assertEquals(3, resultado.size())
-            );
+            assertEquals(3, resultado.size());
         }
 
         @Test
@@ -825,15 +824,14 @@ public class EstabelecimentoControllerTests {
         void aceitarEntregador() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id(associacao.getId())
-                .codigoAcesso(estabelecimento.getCodigoAcesso())
+                .decisao(AssociacaoStatusEnum.APROVADO)
                 .build();
 
             // Act
             String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
-                .param("decisao", AssociacaoStatusEnum.APROVADO.name()))
+                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                 .andExpect(status().isOk())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
@@ -852,15 +850,14 @@ public class EstabelecimentoControllerTests {
         void recusarEntregador() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id(associacao.getId())
-                .codigoAcesso(estabelecimento.getCodigoAcesso())
+                .decisao(AssociacaoStatusEnum.REPROVADO)
                 .build();
 
             // Act
             String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
-                .param("decisao", AssociacaoStatusEnum.REPROVADO.name()))
+                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                 .andExpect(status().isOk())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
@@ -910,15 +907,14 @@ public class EstabelecimentoControllerTests {
         void recusarAssociacaoNulo() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id(null)
-                .codigoAcesso(estabelecimento.getCodigoAcesso())
+                .decisao(AssociacaoStatusEnum.REPROVADO)
                 .build();
 
             // Act
-            String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+            String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + null)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
-                .param("decisao", AssociacaoStatusEnum.REPROVADO.name()))
+                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
@@ -939,15 +935,14 @@ public class EstabelecimentoControllerTests {
         void recusarAssociacaoInexistente() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id((long)100001)
-                .codigoAcesso(estabelecimento.getCodigoAcesso())
+                .decisao(AssociacaoStatusEnum.REPROVADO)
                 .build();
 
             // Act
-            String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+            String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/100001")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
-                .param("decisao", AssociacaoStatusEnum.REPROVADO.name()))
+                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
@@ -966,52 +961,21 @@ public class EstabelecimentoControllerTests {
         void recusarAssociacaoCodigoInvalido() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id(associacao.getId())
-                .codigoAcesso("100001")
+                .decisao(AssociacaoStatusEnum.REPROVADO)
                 .build();
 
             // Act
             String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
-                .param("decisao", AssociacaoStatusEnum.REPROVADO.name()))
+                .param("codigoAcesso", "100001"))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
                 CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
-                // Assert
-                assertAll(
-                    () -> assertEquals(resultado.getMessage(), "Codigo de acesso invalido!")
-                );
-        }
-
-        @Test
-        @DisplayName("Recusar Associação com Código de Acesso Nulo")
-        @Transactional
-        void recusarAssociacaoCodigoNulo() throws Exception {
-            // Arrange
-            AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .id(associacao.getId())
-                .codigoAcesso(null)
-                .build();
-
-            // Act
-            String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
-                .param("decisao", AssociacaoStatusEnum.REPROVADO.name()))
-                .andExpect(status().isBadRequest())
-                .andDo(print())
-                .andReturn().getResponse().getContentAsString();
-
-                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-                // Assert
-                assertAll(
-                    () -> assertEquals(resultado.getMessage(), "Erros de validacao encontrados"),
-                    () -> assertEquals("Codigo de acesso obrigatorio", resultado.getErrors().get(0))
-                );
+            // Assert
+            assertEquals(resultado.getMessage(), "Codigo de acesso invalido!");
         }
     }

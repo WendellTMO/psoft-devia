@@ -151,14 +151,14 @@ public class EstabelecimentoController {
                 .body(estabelecimentoCRUDService.listarAssociacoesEstabelecimento(id, status, codigoAcesso));
     }
 
-    @PatchMapping("/{id}/associacoes/{idAssociacao}")
+    @PatchMapping("/{id}/associacoes/{associacaoId}")
     public ResponseEntity<?> decidirAssociacaoEntregador(
             @PathVariable Long id,
-            @PathVariable Long idAssociacao,
-            @RequestBody @Valid AssociacaoPatchRequestDTO associacaoPatchRequestDTO,
-            @RequestParam AssociacaoStatusEnum decisao) {
+            @PathVariable Long associacaoId,
+            @RequestParam String codigoAcesso,
+            @RequestBody @Valid AssociacaoPatchRequestDTO associacaoPatchRequestDTO) {
         return ResponseEntity
             .status(HttpStatus.OK)
-            .body(estabelecimentoCRUDService.decidirStatusAssociacao(associacaoPatchRequestDTO, decisao));
+            .body(estabelecimentoCRUDService.decidirStatusAssociacao(id, codigoAcesso, associacaoId, associacaoPatchRequestDTO));
     }       
 }

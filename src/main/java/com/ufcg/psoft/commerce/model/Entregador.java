@@ -36,6 +36,6 @@ public class Entregador {
     private String codigoAcesso;
 
     @JsonIgnore
-    @ManyToMany(mappedBy = "entregadores", fetch = FetchType.LAZY)   
+    @ManyToMany(mappedBy = "entregadores", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)   
     private Set<Estabelecimento> estabelecimentos;
 }

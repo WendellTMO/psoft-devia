@@ -3,7 +3,6 @@ package com.ufcg.psoft.commerce.controller;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
-import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,7 +68,7 @@ public class EntregadorController {
             @RequestBody @Valid AssociacaoPostRequestDTO associacaoPostRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(entregadorService.criarAssociacao(associacaoPostRequestDTO));
+                .body(entregadorService.requisitarAssociacao(associacaoPostRequestDTO));
     }
 
     @GetMapping("/{id}/associacoes")

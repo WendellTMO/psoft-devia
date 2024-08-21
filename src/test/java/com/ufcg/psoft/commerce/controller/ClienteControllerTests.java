@@ -9,8 +9,6 @@ import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
 import com.ufcg.psoft.commerce.model.Endereco;
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.endereco.EnderecoResponseDTO;
-import com.ufcg.psoft.commerce.repository.EnderecoRepository;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
 import org.junit.jupiter.api.*;
 import org.modelmapper.ModelMapper;

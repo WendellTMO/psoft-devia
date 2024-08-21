@@ -4,18 +4,14 @@ import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
-import com.ufcg.psoft.commerce.exception.AssociacaoJaExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
 import com.ufcg.psoft.commerce.exception.VeiculoJaCadastrado;
-import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Entregador;
-import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Veiculo;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 import com.ufcg.psoft.commerce.repository.VeiculoRepository;
-import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoCRUDService;
 
 import org.modelmapper.ModelMapper;
@@ -23,7 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class EntregadorServiceImpl implements EntregadorService {
@@ -87,7 +82,7 @@ public class EntregadorServiceImpl implements EntregadorService {
 
         return entregadores.stream()
                 .map(EntregadorResponseDTO::new)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
@@ -112,7 +107,7 @@ public class EntregadorServiceImpl implements EntregadorService {
     }
 
     @Override
-    public AssociacaoResponseDTO criarAssociacao(AssociacaoPostRequestDTO associacaoPostRequestDTO) {
+    public AssociacaoResponseDTO requisitarAssociacao(AssociacaoPostRequestDTO associacaoPostRequestDTO) {
         Long entregadorId = associacaoPostRequestDTO.getEntregadorId();
         String codigoAcesso = associacaoPostRequestDTO.getCodigoAcesso();
 

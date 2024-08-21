@@ -30,7 +30,7 @@ public interface EstabelecimentoCRUDService {
 
     List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, AssociacaoStatusEnum status);
 
-    AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPatchRequestDTO associacaoPutRequestDTO, AssociacaoStatusEnum decisao);
+    AssociacaoResponseDTO decidirStatusAssociacao(Long id, String codigoAcesso, Long associacaoId, AssociacaoPatchRequestDTO associacaoPutRequestDTO);
 
     AssociacaoResponseDTO criarAssociacao(AssociacaoPostRequestDTO associacaoPostPutRequestDTO, Entregador entregador);
 

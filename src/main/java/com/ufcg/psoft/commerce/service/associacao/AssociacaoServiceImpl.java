@@ -1,13 +1,11 @@
 package com.ufcg.psoft.commerce.service.associacao;
 
-import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoExistenteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoInvalidaException;
 import com.ufcg.psoft.commerce.exception.AssociacaoJaExisteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoNaoExisteException;
-import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
@@ -30,7 +28,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     ModelMapper modelMapper;
 
     @Override
-    public AssociacaoResponseDTO criarAssociacao(AssociacaoPostRequestDTO associacaoPostRequestDTO, Entregador entregador, Estabelecimento estabelecimento) {
+    public AssociacaoResponseDTO criar(Entregador entregador, Estabelecimento estabelecimento) {
         if (associacaoRepository.findByEstabelecimentoIdAndEntregadorId(entregador.getId(), estabelecimento.getId()).isPresent()) {
             throw new AssociacaoJaExisteException();
         }
@@ -85,32 +83,28 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     }
 
     @Override
-    public AssociacaoResponseDTO decidirStatusAssociacao(AssociacaoPatchRequestDTO associacaoPatchRequestDTO, AssociacaoStatusEnum decisao){
+    public AssociacaoResponseDTO decidirStatusAssociacao(Long associacaoId, AssociacaoPatchRequestDTO associacaoPatchRequestDTO){
         
-        Associacao associacao = associacaoRepository.findById(associacaoPatchRequestDTO.getId())
+        Associacao associacao = associacaoRepository.findById(associacaoId)
             .orElseThrow(AssociacaoNaoExisteException::new);
 
         Estabelecimento estabelecimento = associacao.getEstabelecimento();
         
-        if (AssociacaoStatusEnum.EM_ANALISE.equals(decisao)) {
+        if (AssociacaoStatusEnum.EM_ANALISE.equals(associacaoPatchRequestDTO.getDecisao())) {
             throw new AssociacaoDecisaoInvalidaException();
         }
 
-        if(associacao.getStatus() != AssociacaoStatusEnum.EM_ANALISE){
+        if(!associacao.getStatus().equals(AssociacaoStatusEnum.EM_ANALISE)){
             throw new AssociacaoDecisaoExistenteException();
-        }
-
-        if(!(estabelecimento.getCodigoAcesso().equals(associacaoPatchRequestDTO.getCodigoAcesso()))){
-            throw new CodigoDeAcessoInvalidoException();
         }
 
         Entregador entregador = associacao.getEntregador();
 
-        if (AssociacaoStatusEnum.APROVADO.equals(decisao)) {
+        if (AssociacaoStatusEnum.APROVADO.equals(associacaoPatchRequestDTO.getDecisao())) {
             estabelecimento.addEntregador(entregador);
             associacao.setStatus(AssociacaoStatusEnum.APROVADO);
         }
-        else if (AssociacaoStatusEnum.REPROVADO.equals(decisao)) {
+        else if (AssociacaoStatusEnum.REPROVADO.equals(associacaoPatchRequestDTO.getDecisao())) {
             estabelecimento.removeEntregador(entregador);
             associacao.setStatus(AssociacaoStatusEnum.REPROVADO);
         }
