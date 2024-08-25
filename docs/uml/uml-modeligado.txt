@@ -1,0 +1,167 @@
+// E o get? Deveríamos ter um get da classe composta? Ou deveria também ser só delegações para os atributos?
+Cliente
+composes Endereco
+---
+- nome: String
+- codigoAcesso: String
+- endereco: Endereco
+---
++ Cliente(nome: String, codigoAcesso: String, rua: String, numero: String, complemento: String, bairro: String, cep: String)
++ getNome(): String
++ getCodigoAcesso(): String
++ getEndereco(): Endereco
++ setNome(novoNome: String): void
++ setCodigoAcesso(novoCodigo: String): void
++ setRua(novaRua: String): void
++ setNumero(novoNumero: String): void
++ setComplemento(novoComplemento: String): void
++ setBairro(novoBairro: String): void
++ setCep(novoCep: String): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Endereco
+---
+- rua: String
+- numero: String
+- complemento: String
+- bairro: String
+- cep: String
+---
++ Endereco(rua: String, numero: String, complemento: String, bairro: String, cep: String)
++ getRua(): String
++ getNumero(): String
++ getComplemento(): String
++ getBairro(): String
++ getCep(): String
++ setRua(novaRua: String): void
++ setNumero(novoNumero: String): void
++ setComplemento(novoComplemento: String): void
++ setBairro(novoBairro: String): void
++ setCep(novoCep: String): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Estabelecimento
+aggregates Entregador
+composes Sabor
+---
+- codigoAcesso: String
+- entregadores: Collection<Entregador>
+- sabores: Collection<Sabor>
+---
++ Estabelecimento(codigoAcesso: String)
++ getCodigoAcesso(): String
++ getEntregadores(): Collection<Entregador>
++ getSabores(): Collection<Sabor>
++ setCodigoAcesso(novoCodigo: String): void
++ addSabor(nomeSabor: String, tipoSabor: TipoSaborEnum, valorTamGrande: double, valorTamMedio: double): void   
++ addEntregador(novoEntregador: Entregador): void
++ removeEntregador(entregadorASerRemovido: Entregador): void
++ removeSabor(saborId: String): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Sabor
+---
+- nome: String
+- tipo: TipoSaborEnum
+- valorTamanhoG: double
+- valorTamanhoM: double
+- disponivel: boolean
+---
++ Sabor(nome: String, tipo: TipoSaborEnum, valorTamanhoG: double, valorTamanhoM: double, disponivel: boolean)
++ getNome(): String
++ getTipo(): TipoSaborEnum
++ getValorTamanhoG(): double
++ getValorTamanhoM(): double
++ isDisponivel(): boolean
++ setNome(novoNome: String): void
++ setTipo(novoTipo: TipoSaborEnum): void
++ setValorTamanhoG(novoValorTamG: double): void
++ setValorTamanhoM(novoValorTamM: double): void
++ setDisponivel(novoDisponivel: boolean): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Pizza
+aggregates Sabor
+---
+- tamanho: TamanhoPizzaEnum
+- sabor1: Sabor
+- sabor2: Sabor
+---
++ Pizza(tamanho: TamanhoPizzaEnum, sabor1: Sabor, sabor2: Sabor)
++ getSabor1(): Sabor
++ getSabor2(): Sabor
++ setSabor1(novoSabor: Sabor): void
++ setSabor2(novoSabor: Sabor): void
++ calcularPreco(): double
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Associacao
+aggregates Estabelecimento, Entregador
+---
+- estabelecimento: Estabelecimento
+- entregador: Entregador
+- situacao: SituacaoAssociacaoEnum
+---
++ Associacao(estabelecimento: Estabelecimento, entregador: Entregador, situacao: SituacaoAssociacaoEnum)
++ getEstabelecimento(): Estabelecimento
++ getEntregador(): Entregador
++ getSituacao(): SituacaoAssociacaoEnum
++ setSituacao(novaSituacao: SituacaoAssociacaoEnum): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Entregador
+composes Veiculo
+---
+- nome: String
+- codigoAcesso: String
+- veiculoParaEntrega: Veiculo
+---
++ Entregador(nome: String, codigoAcesso: String, placaVeiculo: String, tipoVeiculo: TipoVeiculoEnum, corVeiculo: String)
++ getNome(): String
++ getCodigoAcesso(): String
++ getVeiculo(): Veiculo
++ setNome(novoNome: String): void
++ setCodigoAcesso(novoCodigo: String): void
++ setPlacaVeiculo(novaPlaca: String): void
++ setTipoVeiculo(novoTipo: String): void
++ setCorVeiculo(novaCor: String): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Veiculo
+---
+- placa: String
+- tipo: TipoVeiculoEnum
+- cor: String
+---
++ Veiculo(placa: String, tipo: TipoVeiculoEnum, cor: String)
++ getPlaca(): String
++ getTipo(): TipoVeiculoEnum
++ getCor(): String
++ setPlaca(novaPlaca: String): void
++ setTipo(novoTipo: TipoVeiculoEnum): void
++ setCor(novaCor: String): void
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
