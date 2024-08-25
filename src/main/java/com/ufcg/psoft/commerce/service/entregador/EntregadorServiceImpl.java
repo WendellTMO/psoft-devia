@@ -9,7 +9,8 @@ import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
-import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoCRUDService;
+import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
+import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoAssociacaoService;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +29,10 @@ public class EntregadorServiceImpl implements EntregadorService {
     ModelMapper modelMapper;
 
     @Autowired
-    private EstabelecimentoCRUDService estabelecimentoService;
+    private EstabelecimentoAssociacaoService estabelecimentoService;
+
+    @Autowired
+    private AssociacaoService associacaoService;
 
     @Override
     public EntregadorResponseDTO alterar(Long id, String codigoAcesso,
@@ -120,7 +124,7 @@ public class EntregadorServiceImpl implements EntregadorService {
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return estabelecimentoService.listarAssociacoesEntregador(entregadorId);
+        return associacaoService.listarAssociacoesEntregador(entregadorId);
     }
 
     @Override
@@ -133,8 +137,7 @@ public class EntregadorServiceImpl implements EntregadorService {
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return estabelecimentoService.listarAssociacoesEntregador(entregadorId, status);
-
+        return associacaoService.listarAssociacoesEntregador(entregadorId, status);
     }
 
     @Override

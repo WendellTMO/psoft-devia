@@ -109,7 +109,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
             associacao.setStatus(AssociacaoStatusEnum.REPROVADO);
         }
 
-        associacaoRepository.save(associacao);
+        associacao = associacaoRepository.save(associacao);
 
         return modelMapper.map(associacao, AssociacaoResponseDTO.class);
     }
