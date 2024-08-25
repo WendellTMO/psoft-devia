@@ -51,24 +51,27 @@ aggregates Entregador
 composes Sabor
 ---
 - codigoAcesso: String
-- entregadores: Collection<Entregador>
-- sabores: Collection<Sabor>
+- entregadores: Set<Entregador>
+- sabores: Set<Sabor>
 ---
 + Estabelecimento(codigoAcesso: String)
 + getCodigoAcesso(): String
-+ getEntregadores(): Collection<Entregador>
-+ getSabores(): Collection<Sabor>
-+ setCodigoAcesso(novoCodigo: String): void
-+ addSabor(nomeSabor: String, tipoSabor: TipoSaborEnum, valorTamGrande: double, valorTamMedio: double): void   
-+ addEntregador(novoEntregador: Entregador): void
-+ removeEntregador(entregadorASerRemovido: Entregador): void
-+ removeSabor(saborId: String): void
++ getEntregadores(): Set<Entregador>
++ getSabores(): Set<Sabor>
++ setCodigoAcesso(novoCodigoAcesso: String): void
++ setEntregadores(novosEntregadores: Set<Entregador>): void
++ setSabores(novosSabores: Set<Sabor>): void
++ addEntregador(entregador: Entregador): void
++ addSabor(sabor: Sabor): void
++ removeEntregador(entregador: Entregador): void
++ removeSabor(sabor: Sabor): void
 + hashCode(): int
 + equals(obj: Object): boolean
 + toString(): String
 ---
 
 Sabor
+directionalAssociation Cliente, TipoSaborEnum
 ---
 - nome: String
 - tipo: TipoSaborEnum
@@ -92,22 +95,90 @@ Sabor
 + toString(): String
 ---
 
-Pizza
+Pizza <<Abstract>>
 aggregates Sabor
 ---
-- tamanho: TamanhoPizzaEnum
-- sabor1: Sabor
-- sabor2: Sabor
+- sabor: Sabor
 ---
-+ Pizza(tamanho: TamanhoPizzaEnum, sabor1: Sabor, sabor2: Sabor)
-+ getSabor1(): Sabor
-+ getSabor2(): Sabor
-+ setSabor1(novoSabor: Sabor): void
-+ setSabor2(novoSabor: Sabor): void
++ Pizza(sabor: Sabor)
++ getSabor(): Sabor
++ setSabor(novoSabor: Sabor): void
++ abstract calcularPreco(): double
+---
+
+PizzaMedia
+extends Pizza <<Abstract>>
+---
+---
++ PizzaMedia(sabor: Sabor)
 + calcularPreco(): double
 + hashCode(): int
 + equals(obj: Object): boolean
 + toString(): String
+---
+
+PizzaGrande
+extends Pizza <<Abstract>>
+---
+- sabor2: Sabor
+---
++ PizzaGrande(sabor: Sabor, sabor2: Sabor)
++ getSabor2(): Sabor
++ setSabor2(novoSabor2: Sabor): void
++ calcularPreco(): double
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Pedido
+composes Endereco, Cliente, Pizza <<Abstract>>, Pagamento <<Interface>>
+---
+- pizzas: Set<Pizza>
+- enderecoEntrega: Endereco
+- pagamento: Pagamento
+- cliente: Cliente
+---
++ Pedido(pizzas: Set<Pizza>, endereco: Endereco, pagamento: Pagamento, cliente: Cliente)
++ getPizzas(): Set<Pizza>
++ getEnderecoEntrega(): Endereco
++ getPagamento(): Pagamento
++ getCliente(): Cliente
++ setPizzas(pizzas: Set<Pizza>): void
++ setEnderecoEntrega(novoEnderecoEntrega: Endereco): void
++ setPagamento(novoPagamento: Pagamento): void
++ setCliente(novoCliente: Cliente): void
++ calcularPrecoTotal(): double
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Pagamento <<Interface>>
+---
+---
++ fazerPagamento(pedido: Pedido): void
+---
+
+CartaoCredito
+implements Pagamento <<Interface>>
+---
+---
++ fazerPagamento(pedido: Pedido): void
+---
+
+CartaoDebito
+implements Pagamento <<Interface>>
+---
+---
++ fazerPagamento(pedido: Pedido): void
+---
+
+Pix
+implements Pagamento <<Interface>>
+---
+---
++ fazerPagamento(pedido: Pedido): void
 ---
 
 Associacao
@@ -149,6 +220,7 @@ composes Veiculo
 ---
 
 Veiculo
+directionalAssociation TipoVeiculoEnum
 ---
 - placa: String
 - tipo: TipoVeiculoEnum
