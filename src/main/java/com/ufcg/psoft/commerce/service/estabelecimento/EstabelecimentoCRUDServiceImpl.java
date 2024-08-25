@@ -44,7 +44,7 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
         modelMapper.map(estabelecimentoPostPutRequestDTO, estabelecimento);
         estabelecimentoRepository.save(estabelecimento);
 
-        return new EstabelecimentoResponseDTO(estabelecimento, saborService.getSabores(estabelecimento.getId()));
+        return new EstabelecimentoResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
     }
 
     @Override
@@ -53,7 +53,7 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
 
         estabelecimento = estabelecimentoRepository.save(estabelecimento);
 
-        return new EstabelecimentoResponseDTO(estabelecimento, saborService.getSabores(estabelecimento.getId()));
+        return new EstabelecimentoResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
     }
 
     @Override
@@ -79,7 +79,7 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
 
         List<EstabelecimentoResponseDTO> estabelecimentosDTO = estabelecimentos.stream()
                 .map(estabelecimento -> new EstabelecimentoResponseDTO(estabelecimento,
-                        saborService.getSabores(estabelecimento.getId())))
+                        saborService.recuperar(estabelecimento.getId())))
                 .toList();
         return estabelecimentosDTO;
     }
@@ -89,7 +89,7 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        return new EstabelecimentoResponseDTO(estabelecimento, saborService.getSabores(id));
+        return new EstabelecimentoResponseDTO(estabelecimento, saborService.recuperar(id));
     }
 
 }
