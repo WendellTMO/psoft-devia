@@ -851,7 +851,7 @@ public class EstabelecimentoControllerTests {
         void aceitarEntregador() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .decisao(AssociacaoStatusEnum.APROVADO)
+                .status(AssociacaoStatusEnum.APROVADO)
                 .build();
 
             // Act
@@ -877,7 +877,7 @@ public class EstabelecimentoControllerTests {
         void recusarEntregador() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .decisao(AssociacaoStatusEnum.REPROVADO)
+                .status(AssociacaoStatusEnum.REPROVADO)
                 .build();
 
             // Act
@@ -903,7 +903,7 @@ public class EstabelecimentoControllerTests {
         void recusarAssociacaoNulo() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .decisao(AssociacaoStatusEnum.REPROVADO)
+                .status(AssociacaoStatusEnum.REPROVADO)
                 .build();
 
             // Act
@@ -924,7 +924,7 @@ public class EstabelecimentoControllerTests {
         void recusarAssociacaoInexistente() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .decisao(AssociacaoStatusEnum.REPROVADO)
+                .status(AssociacaoStatusEnum.REPROVADO)
                 .build();
 
             // Act
@@ -947,7 +947,7 @@ public class EstabelecimentoControllerTests {
         void recusarAssociacaoCodigoInvalido() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .decisao(AssociacaoStatusEnum.REPROVADO)
+                .status(AssociacaoStatusEnum.REPROVADO)
                 .build();
 
             // Act
