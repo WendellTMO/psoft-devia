@@ -23,6 +23,7 @@ public class Pagamento {
 
     @JsonProperty("realizado")
     @Column(nullable = false)
+    @Builder.Default
     private boolean realizado = false;
 
     @JsonProperty("metodoPagamento")
