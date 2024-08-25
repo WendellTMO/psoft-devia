@@ -6,9 +6,13 @@ import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
+import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoAssociacaoService;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoCRUDService;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoSaborService;
 import jakarta.validation.Valid;
+
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -27,6 +31,9 @@ public class EstabelecimentoController {
 
     @Autowired
     EstabelecimentoSaborService estabelecimentoSaborService;
+
+    @Autowired
+    EstabelecimentoAssociacaoService estabelecimentoAssociacaoService;
 
     @GetMapping("/{id}")
     public ResponseEntity<?> recuperarEstabelecimento(
@@ -82,7 +89,7 @@ public class EstabelecimentoController {
     }
 
     @GetMapping("/{id}/cardapio")
-    public ResponseEntity<?> listarSabores(
+    public ResponseEntity<?> listarCardapio(
             @PathVariable Long id,
             @RequestParam String codigoAcesso) {
         return ResponseEntity
@@ -91,7 +98,7 @@ public class EstabelecimentoController {
     }
 
     @GetMapping("/{id}/cardapio/tipo")
-    public ResponseEntity<?> listarSaboresPorTipo(
+    public ResponseEntity<?> listarCardapioPorTipoSabor(
             @PathVariable Long id,
             @RequestParam TipoSaborEnum tipo,
             @RequestParam String codigoAcesso) {
@@ -135,20 +142,11 @@ public class EstabelecimentoController {
     @GetMapping("/{id}/associacoes")
     public ResponseEntity<?> listarAssociacoesEstabelecimento(
             @PathVariable Long id,
-            @RequestParam String codigoAcesso) {
+            @RequestParam String codigoAcesso,
+            @RequestParam Optional<AssociacaoStatusEnum> status) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(estabelecimentoCRUDService.listarAssociacoesEstabelecimento(id, codigoAcesso));
-    }
-
-    @GetMapping("/{id}/associacoes/{status}")
-    public ResponseEntity<?> listarAssociacoesEstabelecimento(
-            @PathVariable Long id,
-            @PathVariable AssociacaoStatusEnum status,
-            @RequestParam String codigoAcesso) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(estabelecimentoCRUDService.listarAssociacoesEstabelecimento(id, status, codigoAcesso));
+                .body(estabelecimentoAssociacaoService.listarAssociacoesEstabelecimento(id, codigoAcesso, status));
     }
 
     @PatchMapping("/{id}/associacoes/{associacaoId}")
@@ -159,6 +157,6 @@ public class EstabelecimentoController {
             @RequestBody @Valid AssociacaoPatchRequestDTO associacaoPatchRequestDTO) {
         return ResponseEntity
             .status(HttpStatus.OK)
-            .body(estabelecimentoCRUDService.decidirStatusAssociacao(id, codigoAcesso, associacaoId, associacaoPatchRequestDTO));
+            .body(estabelecimentoAssociacaoService.alterarStatusAssociacao(id, codigoAcesso, associacaoId, associacaoPatchRequestDTO));
     }       
 }

@@ -75,7 +75,7 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return saborService.getSabores(id)
+        return saborService.recuperar(id)
                 .stream()
                 .toList();
     }
@@ -89,7 +89,7 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return saborService.getSabor(saborId, id);
+        return saborService.recuperar(saborId, id);
     }
 
     @Override
@@ -101,7 +101,7 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return saborService.getSabores(id, tipo)
+        return saborService.recuperar(id, tipo)
                 .stream()
                 .toList();
     }

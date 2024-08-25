@@ -1,9 +1,7 @@
 package com.ufcg.psoft.commerce.dto.associacao;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -22,9 +20,4 @@ public class AssociacaoPostRequestDTO {
     @JsonProperty("estabelecimentoId")
     @NotNull(message = "Id do estabelecimento obrigatorio")
     private Long estabelecimentoId;
-
-    @JsonProperty("codigoAcesso")
-    @NotBlank(message = "Codigo de acesso obrigatorio")
-    @Pattern(regexp = "^\\d{6}$", message = "Codigo de acesso deve ter exatamente 6 digitos numericos")
-    private String codigoAcesso;
 }

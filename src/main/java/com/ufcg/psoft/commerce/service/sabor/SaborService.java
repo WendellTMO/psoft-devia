@@ -19,13 +19,13 @@ public interface SaborService {
 
     void remover(Long id);
 
-    void removerPorEstabelecimento(Long id);
+    void removerPorEstabelecimento(Long estabelecimentoId);
 
-    Set<SaborResponseDTO> getSabores(Long estabelecimentoId);
+    Set<SaborResponseDTO> recuperar(Long estabelecimentoId);
 
-    Set<SaborResponseDTO> getSabores(Long estabelecimentoId, TipoSaborEnum tipoSabor);
+    Set<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor);
 
-    Set<SaborResponseDTO> getSabores(Long estabelecimentoId, Boolean disponivel);
+    Set<SaborResponseDTO> recuperar(Long estabelecimentoId, Boolean disponivel);
 
-    SaborResponseDTO getSabor(Long id, Long EstabelecimentoId);
+    SaborResponseDTO recuperar(Long id, Long estabelecimentoId);
 }

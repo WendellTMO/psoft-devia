@@ -90,7 +90,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         Estabelecimento estabelecimento = associacao.getEstabelecimento();
         
-        if (AssociacaoStatusEnum.EM_ANALISE.equals(associacaoPatchRequestDTO.getDecisao())) {
+        if (AssociacaoStatusEnum.EM_ANALISE.equals(associacaoPatchRequestDTO.getStatus())) {
             throw new AssociacaoDecisaoInvalidaException();
         }
 
@@ -100,16 +100,16 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         Entregador entregador = associacao.getEntregador();
 
-        if (AssociacaoStatusEnum.APROVADO.equals(associacaoPatchRequestDTO.getDecisao())) {
+        if (AssociacaoStatusEnum.APROVADO.equals(associacaoPatchRequestDTO.getStatus())) {
             estabelecimento.addEntregador(entregador);
             associacao.setStatus(AssociacaoStatusEnum.APROVADO);
         }
-        else if (AssociacaoStatusEnum.REPROVADO.equals(associacaoPatchRequestDTO.getDecisao())) {
+        else if (AssociacaoStatusEnum.REPROVADO.equals(associacaoPatchRequestDTO.getStatus())) {
             estabelecimento.removeEntregador(entregador);
             associacao.setStatus(AssociacaoStatusEnum.REPROVADO);
         }
 
-        associacaoRepository.save(associacao);
+        associacao = associacaoRepository.save(associacao);
 
         return modelMapper.map(associacao, AssociacaoResponseDTO.class);
     }

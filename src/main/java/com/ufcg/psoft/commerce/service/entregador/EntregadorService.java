@@ -7,10 +7,11 @@ import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface EntregadorService {
 
-    EntregadorResponseDTO alterar(Long id, EntregadorPostPutRequestDTO entregadorPostPutRequestDTO);
+    EntregadorResponseDTO alterar(Long id, String codigoAcesso, EntregadorPostPutRequestDTO entregadorPostPutRequestDTO);
 
     List<EntregadorResponseDTO> listar();
 
@@ -24,10 +25,12 @@ public interface EntregadorService {
 
     void remover(Long id, String codigoAcesso);
 
+    List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, String codigoAcesso, Optional<AssociacaoStatusEnum> status);
+
     List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, String codigoAcesso);
 
-    List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, AssociacaoStatusEnum status, String codigoAcesso);
+    List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, String codigoAcesso, AssociacaoStatusEnum status);
 
-    AssociacaoResponseDTO requisitarAssociacao(AssociacaoPostRequestDTO associacaoPostPutRequestDTO);
+    AssociacaoResponseDTO requisitarAssociacao(String codigoAcesso, AssociacaoPostRequestDTO associacaoPostPutRequestDTO);
 
 }
