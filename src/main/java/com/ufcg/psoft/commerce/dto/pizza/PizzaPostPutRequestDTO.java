@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.dto.pizza;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.model.enums.TamanhoPizzaEnum;
 
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotBlank;
@@ -14,6 +15,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PizzaPostPutRequestDTO {
+
+    @JsonProperty("tamanho")
+    @NotBlank(message = "Tamanho obrigatorio")
+    private TamanhoPizzaEnum tamanho;
 
     @JsonProperty("sabor1")
     @NotBlank(message = "Pelo menos um sabor é obrigatorio")
