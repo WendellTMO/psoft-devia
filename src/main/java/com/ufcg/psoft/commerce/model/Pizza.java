@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,7 +21,6 @@ import lombok.NoArgsConstructor;
 @Entity
 @Data
 @Builder
-@NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "pizza")
 public class Pizza {
@@ -28,7 +28,7 @@ public class Pizza {
     @JsonProperty("id")
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    public Long id;
+    private Long id;
 
     @JsonProperty("tamanho")
     @Column(nullable = false)
@@ -52,4 +52,10 @@ public class Pizza {
         return (saborUm.getValorG() + saborDois.getValorG()) / 2;
     }
     
+    @PrePersist
+    public void setDefaultSaborDois() {
+        if (saborDois == null) {
+            this.saborDois = saborUm;
+        }
+    }
 }
