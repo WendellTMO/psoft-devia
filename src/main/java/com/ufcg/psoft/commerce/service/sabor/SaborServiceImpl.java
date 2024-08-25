@@ -59,6 +59,14 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
+    public Set<SaborResponseDTO> getSabores(Long estabelecimentoId, boolean disponivel){
+        return repository.findAllByEstabelecimentoIdAndDisponivel(estabelecimentoId, disponivel)
+                        .stream()
+                        .map(SaborResponseDTO::new)
+                        .collect(Collectors.toSet());
+    }
+
+    @Override
     public SaborResponseDTO getSabor(Long saborId, Long estabelecimentoId) {
         Sabor sabor = repository.findByIdAndEstabelecimentoId(saborId, estabelecimentoId)
                 .orElseThrow(SaborNaoExisteException::new);

@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.controller;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -755,6 +756,7 @@ public class EstabelecimentoControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", estabelecimento.getCodigoAcesso())
                         .content(objectMapper.writeValueAsString(saborPostRequestDTO)))
+                     
                         .andExpect(status().isCreated()) 
                         .andDo(print())
                         .andReturn().getResponse().getContentAsString();
@@ -775,6 +777,24 @@ public class EstabelecimentoControllerTests {
 
             adicionaSabores();
 
+            Long saborId = sabor.getId();
+            SaborPutRequestDTO novoSaborPutRequestDTO = SaborPutRequestDTO.builder()
+                .nome("Catupiry")
+                .tipo(TipoSaborEnum.SALGADA)
+                .valorM(25)
+                .valorG(35)
+                .disponivel(false)
+                .build();
+
+// Act
+            driver.perform(put(URI_SABORES_ESTABELECIMENTO + "/" + saborId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                        .content(objectMapper.writeValueAsString(novoSaborPutRequestDTO)))
+                .andExpect(status().isOk()) // Codigo 200
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
             String responseJsonString = driver.perform(get(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio")
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
@@ -783,8 +803,13 @@ public class EstabelecimentoControllerTests {
                     .andReturn().getResponse().getContentAsString();
         
             List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<List<SaborResponseDTO>>() {});        
-
-            assertEquals(3, resultado.size());
+            assertAll(
+                () -> assertEquals(3, resultado.size()),
+                () -> assertTrue(resultado.get(0).isDisponivel()),
+                () -> assertTrue(resultado.get(1).isDisponivel()),
+                () -> assertFalse(resultado.get(2).isDisponivel()),
+                () -> assertEquals("Catupiry", resultado.get(2).getNome())
+            );
         }
 
         @Test

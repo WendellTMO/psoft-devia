@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -75,9 +76,19 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return saborService.getSabores(id)
-                .stream()
-                .toList();
+        List<SaborResponseDTO> disponiveis = saborService.getSabores(id, true)
+                            .stream()
+                            .toList();
+
+        List<SaborResponseDTO> indisponiveis = saborService.getSabores(id, false)
+                            .stream()
+                            .toList();
+
+        List<SaborResponseDTO> allSabores = new ArrayList<>();
+        allSabores.addAll(disponiveis);
+        allSabores.addAll(indisponiveis);
+            
+        return allSabores;
     }
 
     @Override
