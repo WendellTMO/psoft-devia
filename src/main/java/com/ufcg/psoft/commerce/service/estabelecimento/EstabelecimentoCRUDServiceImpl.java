@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoDetailResponseDTO;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
@@ -33,7 +33,7 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     private SaborService saborService;
 
     @Override
-    public EstabelecimentoResponseDTO alterar(Long id, String codigoAcesso,
+    public EstabelecimentoDetailResponseDTO alterar(Long id, String codigoAcesso,
             EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
@@ -44,16 +44,16 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
         modelMapper.map(estabelecimentoPostPutRequestDTO, estabelecimento);
         estabelecimentoRepository.save(estabelecimento);
 
-        return new EstabelecimentoResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
+        return new EstabelecimentoDetailResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
     }
 
     @Override
-    public EstabelecimentoResponseDTO criar(EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
+    public EstabelecimentoDetailResponseDTO criar(EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
         Estabelecimento estabelecimento = modelMapper.map(estabelecimentoPostPutRequestDTO, Estabelecimento.class);
 
         estabelecimento = estabelecimentoRepository.save(estabelecimento);
 
-        return new EstabelecimentoResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
+        return new EstabelecimentoDetailResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
     }
 
     @Override
@@ -74,22 +74,22 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     }
 
     @Override
-    public List<EstabelecimentoResponseDTO> listar() {
+    public List<EstabelecimentoDetailResponseDTO> listar() {
         List<Estabelecimento> estabelecimentos = estabelecimentoRepository.findAll();
 
-        List<EstabelecimentoResponseDTO> estabelecimentosDTO = estabelecimentos.stream()
-                .map(estabelecimento -> new EstabelecimentoResponseDTO(estabelecimento,
+        List<EstabelecimentoDetailResponseDTO> estabelecimentosDTO = estabelecimentos.stream()
+                .map(estabelecimento -> new EstabelecimentoDetailResponseDTO(estabelecimento,
                         saborService.recuperar(estabelecimento.getId())))
                 .toList();
         return estabelecimentosDTO;
     }
 
     @Override
-    public EstabelecimentoResponseDTO recuperar(Long id) {
+    public EstabelecimentoDetailResponseDTO recuperar(Long id) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        return new EstabelecimentoResponseDTO(estabelecimento, saborService.recuperar(id));
+        return new EstabelecimentoDetailResponseDTO(estabelecimento, saborService.recuperar(id));
     }
 
 }
