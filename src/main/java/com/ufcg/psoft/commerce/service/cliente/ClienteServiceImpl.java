@@ -3,8 +3,11 @@ package com.ufcg.psoft.commerce.service.cliente;
 import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
+import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoPedidoService;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +23,8 @@ public class ClienteServiceImpl implements ClienteService {
     ClienteRepository clienteRepository;
     @Autowired
     ModelMapper modelMapper;
+    @Autowired
+    private EstabelecimentoPedidoService estabelecimentoService;
 
     @Override
     public ClienteResponseDTO alterar(Long id, String codigoAcesso, ClientePostPutRequestDTO clientePostPutRequestDTO) {
@@ -60,5 +65,17 @@ public class ClienteServiceImpl implements ClienteService {
     public ClienteResponseDTO recuperar(Long id) {
         Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
         return modelMapper.map(cliente, ClienteResponseDTO.class);
+    }
+
+    @Override
+    public PedidoResponseDTO fazerPedido(Long id, String codigoAcesso, Long estabelecimentoId,
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO) {
+        Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
+
+        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        return estabelecimentoService.processarPedido(estabelecimentoId, cliente, pedidoPostPutRequestDTO);
     }
 }

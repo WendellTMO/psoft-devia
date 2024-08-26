@@ -2,6 +2,8 @@ package com.ufcg.psoft.commerce.service.cliente;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 
 import java.util.List;
 
@@ -16,5 +18,8 @@ public interface ClienteService {
     ClienteResponseDTO criar(ClientePostPutRequestDTO clientePostPutRequestDTO);
 
     void remover(Long id, String codigoAcesso);
+
+    PedidoResponseDTO fazerPedido(Long id, String codigoAcesso, Long estabelecimentoId,
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO);
 
 }
