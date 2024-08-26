@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.controller;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.service.cliente.ClienteService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,4 +63,14 @@ public class ClienteController {
                 .body("");
     }
 
+    @PostMapping("/{id}/pedidos")
+    public ResponseEntity<?> fazerPedido(
+            @PathVariable Long id,
+            @RequestParam String codigoAcesso,
+            @RequestParam Long estabelecimentoId,
+            @RequestBody @Valid PedidoPostPutRequestDTO pedidoPostPutRequestDTO) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(clienteService.fazerPedido(id, codigoAcesso, estabelecimentoId, pedidoPostPutRequestDTO));
+    }
 }
