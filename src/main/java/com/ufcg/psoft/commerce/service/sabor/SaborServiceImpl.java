@@ -52,15 +52,7 @@ public class SaborServiceImpl implements SaborService {
 
     @Override
     public Set<SaborResponseDTO> getSabores(Long estabelecimentoId) {
-        return repository.findAllByEstabelecimentoId(estabelecimentoId)
-                        .stream()
-                        .map(SaborResponseDTO::new)
-                        .collect(Collectors.toSet());
-    }
-
-    @Override
-    public Set<SaborResponseDTO> getSabores(Long estabelecimentoId, boolean disponivel){
-        return repository.findAllByEstabelecimentoIdAndDisponivel(estabelecimentoId, disponivel)
+        return repository.findByEstabelecimentoIdOrderByDisponivelDesc(estabelecimentoId)
                         .stream()
                         .map(SaborResponseDTO::new)
                         .collect(Collectors.toSet());
@@ -72,14 +64,6 @@ public class SaborServiceImpl implements SaborService {
                 .orElseThrow(SaborNaoExisteException::new);
 
         return modelMapper.map(sabor, SaborResponseDTO.class);
-    }
-
-    @Override
-    public Set<SaborResponseDTO> getSabores(Long estabelecimentoId, Boolean disponivel) {
-        return repository.findAllByEstabelecimentoIdAndDisponivel(estabelecimentoId, disponivel)
-                        .stream()
-                        .map(SaborResponseDTO::new)
-                        .collect(Collectors.toSet());
     }
 
     @Override

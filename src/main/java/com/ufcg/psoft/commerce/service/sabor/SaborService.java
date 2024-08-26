@@ -23,11 +23,8 @@ public interface SaborService {
 
     Set<SaborResponseDTO> getSabores(Long estabelecimentoId);
 
-    Set<SaborResponseDTO> getSabores(Long estabelecimentoId, boolean disponivel);
-
     Set<SaborResponseDTO> getSabores(Long estabelecimentoId, TipoSaborEnum tipoSabor);
 
-    Set<SaborResponseDTO> getSabores(Long estabelecimentoId, Boolean disponivel);
 
     SaborResponseDTO getSabor(Long id, Long EstabelecimentoId);
 }

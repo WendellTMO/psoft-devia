@@ -74,21 +74,11 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
 
         if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
+    
         }
-
-        List<SaborResponseDTO> disponiveis = saborService.getSabores(id, true)
-                            .stream()
-                            .toList();
-
-        List<SaborResponseDTO> indisponiveis = saborService.getSabores(id, false)
-                            .stream()
-                            .toList();
-
-        List<SaborResponseDTO> allSabores = new ArrayList<>();
-        allSabores.addAll(disponiveis);
-        allSabores.addAll(indisponiveis);
-            
-        return allSabores;
+        return saborService.getSabores(id)
+            .stream()
+            .toList();
     }
 
     @Override
