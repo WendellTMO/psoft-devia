@@ -14,7 +14,6 @@ import java.util.HashMap;
 @Service
 public class PagamentoServiceImpl implements PagamentoService {
 
-    @Autowired
     HashMap<MetodoPagamentoEnum, MetodoPagamento> metodosPagamento;
     @Bean
     public HashMap<MetodoPagamentoEnum, MetodoPagamento> metodosPagamentoHashMap() {
