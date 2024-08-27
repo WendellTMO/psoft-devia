@@ -1,5 +1,8 @@
 package com.ufcg.psoft.commerce.model;
 
+import java.util.List;
+import java.util.Set;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
@@ -33,4 +36,13 @@ public class Cliente {
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;
+
+    @JsonProperty("saboresInteresse")
+    @ManyToMany
+    @JoinTable(
+        name = "cliente_sabor",
+        joinColumns = @JoinColumn(name = "cliente_id"),
+        inverseJoinColumns = @JoinColumn(name = "sabor_id")
+    )
+    private List<Sabor> saboresInteresse;
 }

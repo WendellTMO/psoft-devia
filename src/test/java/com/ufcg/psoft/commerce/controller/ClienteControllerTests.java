@@ -7,9 +7,20 @@ import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
+import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
+import com.ufcg.psoft.commerce.repository.SaborRepository;
+
+import jakarta.transaction.Transactional;
+
 import com.ufcg.psoft.commerce.model.Endereco;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.Sabor;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
+
+import org.h2.command.dml.Set;
 import org.junit.jupiter.api.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +29,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -38,11 +51,21 @@ public class ClienteControllerTests {
     @Autowired
     ClienteRepository clienteRepository;
 
+    @Autowired
+    EstabelecimentoRepository estabelecimentoRepository;
+
+    @Autowired
+    SaborRepository saborRepository;
+
     ModelMapper modelMapper = new ModelMapper();
 
     ObjectMapper objectMapper = new ObjectMapper();
 
     Cliente cliente;
+
+    Estabelecimento estabelecimento;
+
+    Sabor sabor;
 
     ClientePostPutRequestDTO clientePostPutRequestDTO;
 
@@ -50,7 +73,11 @@ public class ClienteControllerTests {
     void setup() {
         // Object Mapper suporte para LocalDateTime
         objectMapper.registerModule(new JavaTimeModule());
-
+    
+        estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
+                .codigoAcesso("123456")
+                .build());
+    
         cliente = clienteRepository.save(Cliente.builder()
                 .nome("Cliente Um da Silva")
                 .endereco(
@@ -62,9 +89,11 @@ public class ClienteControllerTests {
                         .cep("12345-678")
                         .build()
                 )
+                .saboresInteresse(new ArrayList<>())
                 .codigoAcesso("123456")
                 .build()
         );
+    
         clientePostPutRequestDTO = ClientePostPutRequestDTO.builder()
                 .nome(cliente.getNome())
                 .endereco(
@@ -78,11 +107,22 @@ public class ClienteControllerTests {
                 )
                 .codigoAcesso(cliente.getCodigoAcesso())
                 .build();
+    
+        sabor = saborRepository.save(Sabor.builder()
+                .nome("Calabresa")
+                .tipo(TipoSaborEnum.SALGADA)
+                .valorM(25.50)
+                .valorG(32.5)
+                .estabelecimento(estabelecimento)
+                .clientesInteresse(new ArrayList<>())
+                .build());
     }
 
     @AfterEach
     void tearDown() {
         clienteRepository.deleteAll();
+        estabelecimentoRepository.deleteAll();
+        saborRepository.deleteAll();
     }
 
     @Nested
@@ -593,6 +633,30 @@ public class ClienteControllerTests {
 
             // Assert
             assertEquals("Codigo de acesso invalido!", resultado.getMessage());
+        }
+    }
+    @Nested
+//     @Transactional
+    @DisplayName("Conjunto de casos de verificação de interesse")
+    class ClienteVerificacaoInteresse {
+
+        @Test
+        @DisplayName("Quando o cliente se interessa por um sabor")
+        void quandoClienteInteressaSabor() throws Exception {
+            // Arrange
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            // Assert
+            assertAll(
+                () -> assertTrue(cliente.getSaboresInteresse().contains(sabor)),
+                () -> assertTrue(sabor.getClientesInteresse().contains(cliente))
+            );
         }
     }
 }

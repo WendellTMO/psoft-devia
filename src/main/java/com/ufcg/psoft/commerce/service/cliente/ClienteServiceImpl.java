@@ -2,10 +2,18 @@ package com.ufcg.psoft.commerce.service.cliente;
 
 import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
+import com.ufcg.psoft.commerce.exception.SaborDisponivelException;
+import com.ufcg.psoft.commerce.exception.SaborNaoExisteException;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
+import com.ufcg.psoft.commerce.repository.SaborRepository;
+
+import jakarta.transaction.Transactional;
+
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.Sabor;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,6 +26,8 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Autowired
     ClienteRepository clienteRepository;
+    @Autowired
+    SaborRepository saborRepository;
     @Autowired
     ModelMapper modelMapper;
 
@@ -60,5 +70,25 @@ public class ClienteServiceImpl implements ClienteService {
     public ClienteResponseDTO recuperar(Long id) {
         Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
         return modelMapper.map(cliente, ClienteResponseDTO.class);
+    }
+
+    @Override
+    @Transactional
+    public void interessarSabor(Long id, Long saborId) {
+        Cliente cliente = clienteRepository.findById(id)
+            .orElseThrow(ClienteNaoExisteException::new);
+        
+        Sabor sabor = saborRepository.findById(id)
+            .orElseThrow(SaborNaoExisteException::new);
+
+        if(!sabor.isDisponivel()){
+            throw new SaborDisponivelException();
+        }
+
+        cliente.getSaboresInteresse().add(sabor);
+        sabor.getClientesInteresse().add(cliente);
+
+        clienteRepository.save(cliente);
+        saborRepository.save(sabor);
     }
 }
