@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.controller;
 
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.service.cliente.ClienteService;
 import jakarta.validation.Valid;
@@ -62,4 +63,13 @@ public class ClienteController {
                 .body("");
     }
 
+    @PostMapping("/{id}/interesses/{saborId}")
+    public ResponseEntity<?> interessarSabor(
+            @PathVariable Long id,
+            @PathVariable Long saborId) {
+        clienteService.interessarSabor(id, saborId);
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body("");
+    }  
 }
