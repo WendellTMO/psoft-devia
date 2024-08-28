@@ -115,22 +115,27 @@ directionalAssociation TamanhoSaborEnum
 ---
 
 Pedido
-composes Endereco, Cliente, Pizza, Pagamento
+aggregates Estabelecimento, Cliente
+composes Endereco, Pizza, Pagamento
 ---
 - pizzas: Set<Pizza>
 - enderecoEntrega: Endereco
 - pagamento: Pagamento
 - cliente: Cliente
+- estabelecimento: Estabelecimento
 ---
-+ Pedido(pizzas: Set<Pizza>, endereco: Endereco, pagamento: Pagamento, cliente: Cliente)
++ Pedido(pizzas: Set<Pizza>, enderecoEntrega: Endereco, pagamento: Pagamento, cliente: Cliente, estabelecimento: Estabelecimento)
++ Pedido(pizzas: Set<Pizza>, pagamento: Pagamento, cliente: Cliente, estabelecimento: Estabelecimento)
 + getPizzas(): Set<Pizza>
 + getEnderecoEntrega(): Endereco
 + getPagamento(): Pagamento
 + getCliente(): Cliente
++ getEstabelecimento(): Estabelecimento
 + setPizzas(pizzas: Set<Pizza>): void
 + setEnderecoEntrega(novoEnderecoEntrega: Endereco): void
 + setPagamento(novoPagamento: Pagamento): void
 + setCliente(novoCliente: Cliente): void
++ setEstabelecimento(novoEstabelecimento: Estabelecimento): void
 + calcularPrecoTotal(): double
 + hashCode(): int
 + equals(obj: Object): boolean
