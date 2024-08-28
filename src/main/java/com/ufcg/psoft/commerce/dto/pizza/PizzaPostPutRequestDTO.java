@@ -22,10 +22,10 @@ public class PizzaPostPutRequestDTO {
 
     @JsonProperty("sabor1")
     @NotBlank(message = "Pelo menos um sabor é obrigatorio")
-    private Long saborIdUm;
+    private Long saborUmId;
 
     @JsonProperty("sabor2")
     @Nullable
-    private Long saborIdDois;
+    private Long saborDoisId;
 
 }
