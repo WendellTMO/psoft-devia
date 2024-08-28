@@ -121,8 +121,8 @@ public class ClienteControllerTests {
     @AfterEach
     void tearDown() {
         clienteRepository.deleteAll();
-        estabelecimentoRepository.deleteAll();
         saborRepository.deleteAll();
+        estabelecimentoRepository.deleteAll();
     }
 
     @Nested
@@ -636,14 +636,15 @@ public class ClienteControllerTests {
         }
     }
     @Nested
-//     @Transactional
     @DisplayName("Conjunto de casos de verificação de interesse")
     class ClienteVerificacaoInteresse {
 
         @Test
         @DisplayName("Quando o cliente se interessa por um sabor")
+        @Transactional
         void quandoClienteInteressaSabor() throws Exception {
             // Arrange
+            // nenhuma necessidade além do setup()
 
             // Act
             String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
@@ -657,6 +658,66 @@ public class ClienteControllerTests {
                 () -> assertTrue(cliente.getSaboresInteresse().contains(sabor)),
                 () -> assertTrue(sabor.getClientesInteresse().contains(cliente))
             );
+        }
+
+        @Test
+        @DisplayName("Quando o cliente se interessa por um sabor inexistente")
+        @Transactional
+        void quandoClienteInteressaSaborInexistente() throws Exception {
+            // Arrange
+            // nenhuma necessidade além do setup()
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + 1001)
+                            .contentType(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isBadRequest())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O sabor consultado nao existe!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando o cliente inexistente se interessa por um sabor")
+        @Transactional
+        void quandoClienteInexistenteInteressaSabor() throws Exception {
+            // Arrange
+            // nenhuma necessidade além do setup()
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + 1001 + "/interesses/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isBadRequest())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O cliente consultado nao existe!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando o cliente se interessa por um sabor indisponivel")
+        @Transactional
+        void quandoClienteInteressaSaborIndisponivel() throws Exception {
+            // Arrange
+            sabor.setDisponivel(false);
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isBadRequest())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("Sabor indisponivel!", resultado.getMessage());
         }
     }
 }
