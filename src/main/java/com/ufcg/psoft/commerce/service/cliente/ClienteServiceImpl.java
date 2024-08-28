@@ -74,11 +74,11 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Override
     @Transactional
-    public void interessarSabor(Long id, Long saborId) {
+    public void demonstrarInteresseSabor(Long id, Long saborId) {
         Cliente cliente = clienteRepository.findById(id)
             .orElseThrow(ClienteNaoExisteException::new);
         
-        Sabor sabor = saborRepository.findById(id)
+        Sabor sabor = saborRepository.findById(saborId)
             .orElseThrow(SaborNaoExisteException::new);
 
         if(!sabor.isDisponivel()){

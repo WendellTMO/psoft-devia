@@ -64,10 +64,10 @@ public class ClienteController {
     }
 
     @PostMapping("/{id}/interesses/{saborId}")
-    public ResponseEntity<?> interessarSabor(
+    public ResponseEntity<?> demonstrarInteresseSabor(
             @PathVariable Long id,
             @PathVariable Long saborId) {
-        clienteService.interessarSabor(id, saborId);
+        clienteService.demonstrarInteresseSabor(id, saborId);
         return ResponseEntity
             .status(HttpStatus.OK)
             .body("");
