@@ -35,16 +35,16 @@ public class Pizza {
     private TamanhoPizzaEnum tamanho;
 
     @JsonProperty("sabor1")
-    @JoinColumn(nullable = false)
+    @JoinColumn(name = "sabor_um_id", nullable = false)
     @ManyToOne
     private Sabor saborUm;
 
     @JsonProperty("sabor2")
-    @JoinColumn(nullable = true)
+    @JoinColumn(name = "sabor_dois_id", nullable = true)
     @ManyToOne
     private Sabor saborDois;
 
-    public double precoPizza() {
+    public double calcularPrecoPizza() {
         if (saborDois == null) {
             return (tamanho.equals(TamanhoPizzaEnum.GRANDE)) ? saborUm.getValorG() : saborUm.getValorM();
         }
