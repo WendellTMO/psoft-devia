@@ -23,7 +23,6 @@ public class PizzaResponseDTO {
     private SaborResponseDTO saborUm;
 
     @JsonProperty("saborDois")
-    @Nullable
     private SaborResponseDTO saborDois;
 
 }
