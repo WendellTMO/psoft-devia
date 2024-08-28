@@ -1,4 +1,3 @@
-// E o get? Deveríamos ter um get da classe composta? Ou deveria também ser só delegações para os atributos?
 Cliente
 composes Endereco
 ---
@@ -95,36 +94,20 @@ directionalAssociation Cliente, TipoSaborEnum
 + toString(): String
 ---
 
-Pizza <<Abstract>>
+Pizza
 aggregates Sabor
+directionalAssociation TamanhoSaborEnum
 ---
 - sabor: Sabor
----
-+ Pizza(sabor: Sabor)
-+ getSabor(): Sabor
-+ setSabor(novoSabor: Sabor): void
-+ abstract calcularPreco(): double
----
-
-PizzaMedia
-extends Pizza <<Abstract>>
----
----
-+ PizzaMedia(sabor: Sabor)
-+ calcularPreco(): double
-+ hashCode(): int
-+ equals(obj: Object): boolean
-+ toString(): String
----
-
-PizzaGrande
-extends Pizza <<Abstract>>
----
 - sabor2: Sabor
+- tamanho: TamanhoPizzaEnum
 ---
-+ PizzaGrande(sabor: Sabor, sabor2: Sabor)
++ Pizza(sabor: Sabor, tamanho: TamanhoPizzaEnum)
++ Pizza(sabor: Sabor, sabor2: Sabor, tamanho: TamanhoPizzaEnum)
++ getSabor(): Sabor
 + getSabor2(): Sabor
 + setSabor2(novoSabor2: Sabor): void
++ setSabor(novoSabor: Sabor): void
 + calcularPreco(): double
 + hashCode(): int
 + equals(obj: Object): boolean
@@ -132,7 +115,7 @@ extends Pizza <<Abstract>>
 ---
 
 Pedido
-composes Endereco, Cliente, Pizza <<Abstract>>, Pagamento <<Interface>>
+composes Endereco, Cliente, Pizza, Pagamento
 ---
 - pizzas: Set<Pizza>
 - enderecoEntrega: Endereco
@@ -154,31 +137,15 @@ composes Endereco, Cliente, Pizza <<Abstract>>, Pagamento <<Interface>>
 + toString(): String
 ---
 
-Pagamento <<Interface>>
+Pagamento
 ---
+- realizado: Boolean
+- metodoPagamento: MetodoPagamentoEnum
 ---
-+ fazerPagamento(pedido: Pedido): void
----
-
-CartaoCredito
-implements Pagamento <<Interface>>
----
----
-+ fazerPagamento(pedido: Pedido): void
----
-
-CartaoDebito
-implements Pagamento <<Interface>>
----
----
-+ fazerPagamento(pedido: Pedido): void
----
-
-Pix
-implements Pagamento <<Interface>>
----
----
-+ fazerPagamento(pedido: Pedido): void
++ Pagamento(realizado: Boolean, metodoPagamento: MetodoPagamentoEnum)
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
 ---
 
 Associacao
