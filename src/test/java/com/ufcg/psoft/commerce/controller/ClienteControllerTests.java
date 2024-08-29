@@ -115,6 +115,7 @@ public class ClienteControllerTests {
                 .valorG(32.5)
                 .estabelecimento(estabelecimento)
                 .clientesInteressados(new ArrayList<>())
+                .disponivel(false)
                 .build());
     }
 
@@ -701,11 +702,11 @@ public class ClienteControllerTests {
         }
 
         @Test
-        @DisplayName("Quando o cliente se interessa por um sabor indisponivel")
+        @DisplayName("Quando o cliente se interessa por um sabor disponivel")
         @Transactional
         void quandoClienteInteressaSaborIndisponivel() throws Exception {
             // Arrange
-            sabor.setDisponivel(false);
+            sabor.setDisponivel(true);
 
             // Act
             String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
@@ -717,7 +718,7 @@ public class ClienteControllerTests {
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
             // Assert
-            assertEquals("Sabor indisponivel!\n", resultado.getMessage());
+            assertEquals("Sabor disponivel!\n", resultado.getMessage());
         }
     }
 }

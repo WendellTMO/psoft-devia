@@ -2,7 +2,7 @@ package com.ufcg.psoft.commerce.service.cliente;
 
 import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
-import com.ufcg.psoft.commerce.exception.SaborIndisponivelException;
+import com.ufcg.psoft.commerce.exception.SaborDisponivelException;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
 import com.ufcg.psoft.commerce.service.sabor.SaborService;
 
@@ -81,8 +81,8 @@ public class ClienteServiceImpl implements ClienteService {
         
         Sabor sabor = saborService.recuperarSabor(saborId);
 
-        if(!sabor.isDisponivel()){
-            throw new SaborIndisponivelException();
+        if(sabor.isDisponivel()){
+            throw new SaborDisponivelException();
         }
         
         cliente.getSaboresInteresse().add(sabor);
