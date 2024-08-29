@@ -2,10 +2,9 @@ package com.ufcg.psoft.commerce.service.cliente;
 
 import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
-import com.ufcg.psoft.commerce.exception.SaborDisponivelException;
-import com.ufcg.psoft.commerce.exception.SaborNaoExisteException;
+import com.ufcg.psoft.commerce.exception.SaborIndisponivelException;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
-import com.ufcg.psoft.commerce.repository.SaborRepository;
+import com.ufcg.psoft.commerce.service.sabor.SaborService;
 
 import jakarta.transaction.Transactional;
 
@@ -26,8 +25,10 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Autowired
     ClienteRepository clienteRepository;
+
     @Autowired
-    SaborRepository saborRepository;
+    SaborService saborService;
+
     @Autowired
     ModelMapper modelMapper;
 
@@ -78,17 +79,15 @@ public class ClienteServiceImpl implements ClienteService {
         Cliente cliente = clienteRepository.findById(id)
             .orElseThrow(ClienteNaoExisteException::new);
         
-        Sabor sabor = saborRepository.findById(saborId)
-            .orElseThrow(SaborNaoExisteException::new);
+        Sabor sabor = saborService.recuperarSabor(saborId);
 
         if(!sabor.isDisponivel()){
-            throw new SaborDisponivelException();
+            throw new SaborIndisponivelException();
         }
-
+        
         cliente.getSaboresInteresse().add(sabor);
-        sabor.getClientesInteresse().add(cliente);
-
         clienteRepository.save(cliente);
-        saborRepository.save(sabor);
+        
+        saborService.adicionarClienteInteressado(saborId, cliente);
     }
 }

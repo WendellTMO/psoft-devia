@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.service.sabor;
 
 import com.ufcg.psoft.commerce.repository.SaborRepository;
+import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
@@ -87,5 +88,20 @@ public class SaborServiceImpl implements SaborService {
     @Override
     public void removerPorEstabelecimento(Long id) {
         repository.deleteByEstabelecimentoId(id);
+    }
+
+    @Override
+    public Sabor recuperarSabor(Long id){
+        return repository.findById(id)
+            .orElseThrow(SaborNaoExisteException::new);
+    }
+
+    @Override
+    public void adicionarClienteInteressado(Long id, Cliente cliente){
+        Sabor sabor = repository.findById(id)
+            .orElseThrow(SaborNaoExisteException::new);
+
+        sabor.getClientesInteressados().add(cliente);
+        repository.save(sabor);
     }
 }
