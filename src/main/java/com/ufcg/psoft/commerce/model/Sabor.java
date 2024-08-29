@@ -1,7 +1,6 @@
 package com.ufcg.psoft.commerce.model;
 
 import java.util.List;
-import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -55,7 +54,7 @@ public class Sabor {
 
     @JsonIgnore
     @ManyToMany(mappedBy = "saboresInteresse")
-    private List<Cliente> clientesInteresse;
+    private List<Cliente> clientesInteressados;
 
     public Boolean isDisponivel() {
         return this.disponivel;
