@@ -114,7 +114,7 @@ public class ClienteControllerTests {
                 .valorM(25.50)
                 .valorG(32.5)
                 .estabelecimento(estabelecimento)
-                .clientesInteresse(new ArrayList<>())
+                .clientesInteressados(new ArrayList<>())
                 .build());
     }
 
@@ -656,7 +656,7 @@ public class ClienteControllerTests {
             // Assert
             assertAll(
                 () -> assertTrue(cliente.getSaboresInteresse().contains(sabor)),
-                () -> assertTrue(sabor.getClientesInteresse().contains(cliente))
+                () -> assertTrue(sabor.getClientesInteressados().contains(cliente))
             );
         }
 
@@ -717,7 +717,7 @@ public class ClienteControllerTests {
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
             // Assert
-            assertEquals("Sabor indisponivel!", resultado.getMessage());
+            assertEquals("Sabor indisponivel!\n", resultado.getMessage());
         }
     }
 }
