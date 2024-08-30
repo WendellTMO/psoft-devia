@@ -20,7 +20,7 @@ public class PagamentoServiceImpl implements PagamentoService {
 
     @Override
     public double calcularValorFinal(MetodoPagamentoEnum metodoPagamentoEnum, Pedido pedido) {
-        MetodoPagamento metodoPagamento = metodoPagamentoFactory.getMetodoPagamento(metodoPagamentoEnum);
+        MetodoPagamento metodoPagamento = metodoPagamentoFactory.get(metodoPagamentoEnum);
         double valorTotal = pedido.getValorTotal();
         return metodoPagamento.getDesconto(valorTotal);
     }
