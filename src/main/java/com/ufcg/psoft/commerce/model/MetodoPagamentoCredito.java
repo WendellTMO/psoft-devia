@@ -1,5 +1,8 @@
-package com.ufcg.psoft.commerce.service.pagamento;
+package com.ufcg.psoft.commerce.model;
 
+import org.springframework.stereotype.Component;
+
+@Component
 public class MetodoPagamentoCredito implements MetodoPagamento {
 
     @Override
