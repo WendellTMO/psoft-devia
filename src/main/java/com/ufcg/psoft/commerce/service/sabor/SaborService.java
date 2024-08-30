@@ -25,7 +25,5 @@ public interface SaborService {
 
     Set<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor);
 
-    Set<SaborResponseDTO> recuperar(Long estabelecimentoId, Boolean disponivel);
-
     SaborResponseDTO recuperar(Long id, Long estabelecimentoId);
 }

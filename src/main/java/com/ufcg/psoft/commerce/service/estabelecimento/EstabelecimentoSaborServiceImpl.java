@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,8 +74,8 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
 
         if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
+    
         }
-
         return saborService.recuperar(id)
                 .stream()
                 .toList();

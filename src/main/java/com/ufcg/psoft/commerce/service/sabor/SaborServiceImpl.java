@@ -67,14 +67,6 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public Set<SaborResponseDTO> recuperar(Long estabelecimentoId, Boolean disponivel) {
-        return repository.findAllByEstabelecimentoIdAndDisponivel(estabelecimentoId, disponivel)
-                        .stream()
-                        .map(SaborResponseDTO::new)
-                        .collect(Collectors.toSet());
-    }
-
-    @Override
     public SaborResponseDTO criar(Estabelecimento estabelecimento, SaborPostRequestDTO saborPostRequestDTO) {
         Sabor sabor = new Sabor();
         modelMapper.map(saborPostRequestDTO, sabor);
