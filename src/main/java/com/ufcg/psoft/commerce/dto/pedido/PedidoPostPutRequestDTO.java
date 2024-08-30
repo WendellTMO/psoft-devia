@@ -1,10 +1,14 @@
 package com.ufcg.psoft.commerce.dto.pedido;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufcg.psoft.commerce.dto.endereco.EnderecoResponseDTO;
+import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.pizza.PizzaPostPutRequestDTO;
 import com.ufcg.psoft.commerce.model.enums.MetodoPagamentoEnum;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,8 +25,9 @@ public class PedidoPostPutRequestDTO {
     private MetodoPagamentoEnum metodoPagamento;
 
     @JsonProperty("enderecoEntrega")
-    @NotNull(message = "Endereco obrigatorio")
-    private EnderecoResponseDTO enderecoEntrega;
+    private EnderecoPostPutRequestDTO enderecoEntrega;
 
-    //pizzas
+    @JsonProperty("pizzas")
+    @Size(min = 1, message = "O pedido deve conter ao menos uma pizza.")
+    private List<PizzaPostPutRequestDTO> pizzas;
 }

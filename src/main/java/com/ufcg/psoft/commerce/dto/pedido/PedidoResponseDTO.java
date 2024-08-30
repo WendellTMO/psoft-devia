@@ -1,12 +1,14 @@
 package com.ufcg.psoft.commerce.dto.pedido;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoResponseDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoListResponseDTO;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoResponseDTO;
+import com.ufcg.psoft.commerce.dto.pizza.PizzaResponseDTO;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,7 +23,8 @@ public class PedidoResponseDTO {
     @JsonProperty("id")
     private Long id;
 
-    //pizzas
+    @JsonProperty("pizzas")
+    private List<PizzaResponseDTO> pizzas;
 
     @JsonProperty("pagamento")
     private PagamentoResponseDTO pagamento;
@@ -38,8 +41,8 @@ public class PedidoResponseDTO {
     @JsonProperty("valorTotal")
     private Double valorTotal;
 
-    @JsonProperty("valorFinal")
-    private Double valorFinal;
+    @JsonProperty("valorPago")
+    private Double valorPago;
 
     @JsonProperty("dataPedido")
     private LocalDateTime dataPedido;

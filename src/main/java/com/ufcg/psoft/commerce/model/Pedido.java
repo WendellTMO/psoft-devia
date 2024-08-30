@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.model;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -23,7 +24,10 @@ public class Pedido {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
-    //pizzas
+    @JsonProperty("pizzas")
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "pedido_id", nullable = false)
+    private List<Pizza> pizzas;
 
     @JsonProperty("pagamento")
     @OneToOne(optional = false, cascade = CascadeType.ALL)
@@ -46,11 +50,25 @@ public class Pedido {
     private Endereco enderecoEntrega;
 
     @JsonProperty("valorTotal")
+    @Column(nullable = false)
     private Double valorTotal;
 
-    @JsonProperty("valorFinal")
-    private Double valorFinal;
+    @JsonProperty("valorPago")
+    private Double valorPago;
 
     @JsonProperty("dataPedido")
     private LocalDateTime dataPedido;
+
+    @PrePersist
+    private void onPrePersist() {
+        setDataPedido(LocalDateTime.now());
+        calcularValorTotal();
+    }
+
+    @PreUpdate
+    private void calcularValorTotal() {
+        valorTotal = pizzas
+                .stream()
+                .reduce(0.0, (subtotal, pizza) -> subtotal + pizza.calcularPrecoPizza(), Double::sum);
+    }
 }
