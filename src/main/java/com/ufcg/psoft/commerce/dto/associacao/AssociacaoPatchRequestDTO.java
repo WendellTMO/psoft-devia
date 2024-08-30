@@ -3,6 +3,8 @@ package com.ufcg.psoft.commerce.dto.associacao;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,7 +16,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AssociacaoPatchRequestDTO {
-    @JsonProperty("decisao")
-    @NotNull(message = "Codigo de acesso obrigatorio")
-    private AssociacaoStatusEnum decisao;
+    @JsonProperty("status")
+    @Enumerated(EnumType.STRING)
+    @NotNull(message = "Fornecer um novo status é obrigatorio")
+    private AssociacaoStatusEnum status;
 }

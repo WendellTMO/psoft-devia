@@ -6,7 +6,6 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
@@ -28,18 +27,6 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
 
     @Autowired
     private EntregadorService entregadorService;
-
-    @Override
-    public EntregadorResponseDTO recuperarEntregador(Long id, String codigoAcesso, Long entregadorId) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
-
-        return entregadorService.recuperar(entregadorId, id);
-    }
 
     @Override
     public List<EntregadorResponseDTO> listarEntregadores(Long id, String codigoAcesso) {
@@ -81,19 +68,6 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
 
         estabelecimento.removeEntregador(entregador);
         estabelecimentoRepository.save(estabelecimento);
-    }
-
-    @Override
-    public EntregadorResponseDTO alterarEntregador(Long id, String codigoAcesso, Long entregadorId,
-            EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
-
-        return entregadorService.alterar(entregadorId, entregadorPostPutRequestDTO);
     }
 
 }
