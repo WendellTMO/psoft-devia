@@ -12,6 +12,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -40,6 +43,8 @@ import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
 import com.ufcg.psoft.commerce.model.Associacao;
+import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.Endereco;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Sabor;
@@ -48,6 +53,7 @@ import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.model.enums.TipoVeiculoEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
+import com.ufcg.psoft.commerce.repository.ClienteRepository;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.repository.SaborRepository;
@@ -102,6 +108,11 @@ public class EstabelecimentoControllerTests {
 
     SaborPutRequestDTO outroSaborPutRequestDTO;
 
+    @Autowired
+    ClienteRepository clienteRepository;
+
+    Cliente cliente;
+
     @BeforeEach
     void setup() {
         // Object Mapper suporte para LocalDateTime
@@ -117,6 +128,8 @@ public class EstabelecimentoControllerTests {
                 .valorM(25.50)
                 .valorG(32.5)
                 .estabelecimento(estabelecimento)
+                .disponivel(false)
+                .clientesInteressados(new ArrayList<>())
                 .build());
         
         outroSaborPostRequestDTO = SaborPostRequestDTO.builder()
@@ -147,6 +160,22 @@ public class EstabelecimentoControllerTests {
                 .build()
         );
 
+        cliente = clienteRepository.save(Cliente.builder()
+                .nome("Cliente Um da Silva")
+                .endereco(
+                        Endereco.builder()
+                        .rua("Rua dos Testes")
+                        .numero("123")
+                        .complemento("Apt 1")
+                        .bairro("Centro")
+                        .cep("12345-678")
+                        .build()
+                )
+                .saboresInteresse(new ArrayList<>())
+                .codigoAcesso("123456")
+                .build()
+        );
+
         
        saborPostRequestDTO = modelMapper.map(sabor, SaborPostRequestDTO.class);
        saborPutRequestDTO = modelMapper.map(sabor, SaborPutRequestDTO.class);
@@ -160,6 +189,7 @@ public class EstabelecimentoControllerTests {
         saborRepository.deleteAll();
         entregadorRepository.deleteAll();
         estabelecimentoRepository.deleteAll();
+        clienteRepository.deleteAll();
     }
 
     @Nested
@@ -662,6 +692,44 @@ public class EstabelecimentoControllerTests {
                     () -> assertEquals(novoSaborPutRequestDTO.getTipo(), resultado.getTipo()),
                     () -> assertEquals(novoSaborPutRequestDTO.getValorM(), resultado.getValorM()),
                     () -> assertEquals(novoSaborPutRequestDTO.getValorG(), resultado.getValorG()),
+                    () -> assertEquals(novoSaborPutRequestDTO.getDisponivel(), resultado.isDisponivel())
+            );
+        }
+
+        @Test
+        @DisplayName("Quando disponibilizamos um sabor em um estabelecimento com dados válidos")
+        void quandoDisponibilizamosSaborValido() throws Exception {
+        //     Arrange
+            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+            System.setOut(new PrintStream(outputStream));
+
+            sabor.getClientesInteressados().add(cliente);
+
+            SaborPutRequestDTO novoSaborPutRequestDTO = SaborPutRequestDTO.builder()
+                .nome("Calabresa")
+                .tipo(TipoSaborEnum.SALGADA)
+                .valorM(25.50)
+                .valorG(32.5)
+                .disponivel(true)
+                .build();
+
+            // Act
+            String responseJsonString = driver.perform(put(URI_SABORES_ESTABELECIMENTO + "/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                            .content(objectMapper.writeValueAsString(novoSaborPutRequestDTO)))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            SaborResponseDTO resultado = objectMapper.readValue(responseJsonString, SaborResponseDTO.SaborResponseDTOBuilder.class).build();
+
+            // Assert
+            String notificacao = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
+            +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + sabor.getEstabelecimento() +"'!";
+            
+            assertAll(
+                    () -> assertTrue(outputStream.toString().contains(notificacao)),
                     () -> assertEquals(novoSaborPutRequestDTO.getDisponivel(), resultado.isDisponivel())
             );
         }
