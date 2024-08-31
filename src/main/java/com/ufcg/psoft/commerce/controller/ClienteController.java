@@ -63,7 +63,7 @@ public class ClienteController {
                 .body("");
     }
 
-    @PostMapping("/{id}/interesses/{saborId}")
+    @PatchMapping("/{id}/interesses/{saborId}")
     public ResponseEntity<?> demonstrarInteresseSabor(
             @PathVariable Long id,
             @PathVariable Long saborId) {
