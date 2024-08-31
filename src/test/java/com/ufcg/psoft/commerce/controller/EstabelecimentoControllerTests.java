@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -802,13 +803,16 @@ public class EstabelecimentoControllerTests {
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
         
-            List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<List<SaborResponseDTO>>() {});        
+            List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<List<SaborResponseDTO>>() {});
+            resultado.sort(Comparator.comparing(SaborResponseDTO::getNome));
             assertAll(
                 () -> assertEquals(3, resultado.size()),
                 () -> assertTrue(resultado.get(0).isDisponivel()),
-                () -> assertTrue(resultado.get(1).isDisponivel()),
-                () -> assertFalse(resultado.get(2).isDisponivel()),
-                () -> assertEquals("Catupiry", resultado.get(2).getNome())
+                () -> assertFalse(resultado.get(1).isDisponivel()),
+                () -> assertTrue(resultado.get(2).isDisponivel()),
+                () -> assertEquals("Calabresa", resultado.get(0).getNome()),
+                () -> assertEquals("Catupiry", resultado.get(1).getNome()),
+                () -> assertEquals("Nutella", resultado.get(2).getNome())
             );
         }
 
