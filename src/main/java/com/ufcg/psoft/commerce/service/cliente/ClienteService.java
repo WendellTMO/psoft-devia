@@ -17,5 +17,5 @@ public interface ClienteService {
 
     void remover(Long id, String codigoAcesso);
 
-    void demonstrarInteresseSabor(Long id, Long saborId);
+    void demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso);
 }

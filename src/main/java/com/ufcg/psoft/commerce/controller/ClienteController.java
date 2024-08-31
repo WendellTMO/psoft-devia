@@ -66,8 +66,9 @@ public class ClienteController {
     @PatchMapping("/{id}/interesses/{saborId}")
     public ResponseEntity<?> demonstrarInteresseSabor(
             @PathVariable Long id,
-            @PathVariable Long saborId) {
-        clienteService.demonstrarInteresseSabor(id, saborId);
+            @PathVariable Long saborId,
+            @RequestParam String codigoAcesso) {
+        clienteService.demonstrarInteresseSabor(id, saborId, codigoAcesso);
         return ResponseEntity
             .status(HttpStatus.OK)
             .body("");

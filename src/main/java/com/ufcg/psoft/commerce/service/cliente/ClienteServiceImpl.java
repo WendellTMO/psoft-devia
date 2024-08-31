@@ -75,9 +75,13 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Override
     @Transactional
-    public void demonstrarInteresseSabor(Long id, Long saborId) {
+    public void demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
         Cliente cliente = clienteRepository.findById(id)
             .orElseThrow(ClienteNaoExisteException::new);
+
+        if (cliente.getCodigoAcesso() != codigoAcesso){
+            throw new CodigoDeAcessoInvalidoException();
+        }
         
         Sabor sabor = saborService.recuperarSabor(saborId);
 
