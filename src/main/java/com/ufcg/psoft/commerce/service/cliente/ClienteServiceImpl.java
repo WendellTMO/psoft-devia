@@ -3,9 +3,14 @@ package com.ufcg.psoft.commerce.service.cliente;
 import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
+import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoSaborService;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +25,8 @@ public class ClienteServiceImpl implements ClienteService {
     ClienteRepository clienteRepository;
     @Autowired
     ModelMapper modelMapper;
+    @Autowired
+    EstabelecimentoSaborService estabelecimentoSaborService;
 
     @Override
     public ClienteResponseDTO alterar(Long id, String codigoAcesso, ClientePostPutRequestDTO clientePostPutRequestDTO) {
@@ -61,4 +68,27 @@ public class ClienteServiceImpl implements ClienteService {
         Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
         return modelMapper.map(cliente, ClienteResponseDTO.class);
     }
+
+    @Override
+    public List<SaborResponseDTO> listarSabores(Long id, String codigoAcesso) {
+        Cliente cliente = clienteRepository.findById(id)
+            .orElseThrow(ClienteNaoExisteException::new);
+
+        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+        return estabelecimentoSaborService.listarSabores(id);
+    }
+
+    @Override
+    public List<SaborResponseDTO> listarSaboresPorTipo(Long id, TipoSaborEnum tipo, String codigoAcesso) {
+        Cliente cliente = clienteRepository.findById(id)
+            .orElseThrow(ClienteNaoExisteException::new);
+
+        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+        return estabelecimentoSaborService.listarSaboresPorTipo(id, tipo);
+    }
+
 }
