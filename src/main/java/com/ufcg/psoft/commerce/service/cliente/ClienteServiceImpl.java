@@ -70,25 +70,25 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     @Override
-    public List<SaborResponseDTO> listarSabores(Long id, String codigoAcesso) {
+    public List<SaborResponseDTO> listarSabores(Long id, Long idEstabelecimento, String codigoAcesso) {
         Cliente cliente = clienteRepository.findById(id)
             .orElseThrow(ClienteNaoExisteException::new);
 
         if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
-        return estabelecimentoSaborService.listarSabores(id);
+        return estabelecimentoSaborService.listarSabores(idEstabelecimento);
     }
 
     @Override
-    public List<SaborResponseDTO> listarSaboresPorTipo(Long id, TipoSaborEnum tipo, String codigoAcesso) {
+    public List<SaborResponseDTO> listarSaboresPorTipo(Long id, Long idEstabelecimento, TipoSaborEnum tipo, String codigoAcesso) {
         Cliente cliente = clienteRepository.findById(id)
             .orElseThrow(ClienteNaoExisteException::new);
 
         if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
-        return estabelecimentoSaborService.listarSaboresPorTipo(id, tipo);
+        return estabelecimentoSaborService.listarSaboresPorTipo(idEstabelecimento, tipo);
     }
 
 }

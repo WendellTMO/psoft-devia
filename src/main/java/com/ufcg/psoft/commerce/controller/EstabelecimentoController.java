@@ -88,16 +88,6 @@ public class EstabelecimentoController {
                 .body(estabelecimentoSaborService.recuperarSabor(id, codigoAcesso, saborId));
     }
 
-    @GetMapping("/{id}/cardapio/tipo")
-    public ResponseEntity<?> listarCardapioPorTipoSabor(
-            @PathVariable Long id,
-            @RequestParam TipoSaborEnum tipo,
-            @RequestParam String codigoAcesso) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(estabelecimentoSaborService.listarSaboresPorTipo(id, tipo, codigoAcesso));
-    }
-
     @PostMapping("/{id}/cardapio")
     public ResponseEntity<?> adicionarSabor(
             @PathVariable Long id,

@@ -63,23 +63,25 @@ public class ClienteController {
                 .body("");
     }
 
-    @GetMapping("/{id}/cardapio")
+    @GetMapping("/{id}/cardapio/{idEstabelecimento}")
     public ResponseEntity<?> listarCardapio(
             @PathVariable Long id,
+            @PathVariable Long idEstabelecimento,
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.listarSabores(id, codigoAcesso));
+                .body(clienteService.listarSabores(id, idEstabelecimento, codigoAcesso));
     }
     
-    @GetMapping("/{id}/cardapio/tipo")
+    @GetMapping("/{id}/cardapio/tipo/{idEstabelecimento}")
     public ResponseEntity<?> listarCardapioPorTipoSabor(
             @PathVariable Long id,
+            @PathVariable Long idEstabelecimento,
             @RequestParam TipoSaborEnum tipo,
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.listarSaboresPorTipo(id, tipo, codigoAcesso));
+                .body(clienteService.listarSaboresPorTipo(id, idEstabelecimento, tipo, codigoAcesso));
     }
 
 }

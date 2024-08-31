@@ -19,7 +19,7 @@ public interface ClienteService {
 
     void remover(Long id, String codigoAcesso);
 
-    List<SaborResponseDTO> listarSabores(Long id, String codigoAcesso);
+    List<SaborResponseDTO> listarSabores(Long id, Long idEstabelecimento, String codigoAcesso);
 
-    List<SaborResponseDTO> listarSaboresPorTipo(Long id, TipoSaborEnum tipo, String codigoAcesso);
+    List<SaborResponseDTO> listarSaboresPorTipo(Long id, Long idEstabelecimento, TipoSaborEnum tipo, String codigoAcesso);
 }
