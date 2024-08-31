@@ -720,8 +720,7 @@ public class ClienteControllerTests {
                 .andReturn().getResponse().getContentAsString();
 
             String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/cardapio/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk()) 
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -748,8 +747,7 @@ public class ClienteControllerTests {
 
             String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/cardapio/tipo/" + estabelecimento.getId())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("tipo", saborPostRequestDTO.getTipo().toString())
-                    .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .param("tipo", saborPostRequestDTO.getTipo().toString()))
                     .andExpect(status().isOk()) 
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -775,8 +773,7 @@ public class ClienteControllerTests {
 
             String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/cardapio/tipo/" + estabelecimento.getId())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .param("tipo", outroSaborPostRequestDTO.getTipo().name())
-                    .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .param("tipo", outroSaborPostRequestDTO.getTipo().name()))
                     .andExpect(status().isOk()) 
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -833,7 +830,6 @@ public class ClienteControllerTests {
         // Act
         String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/cardapio/" + estabelecimento.getId())
                 .contentType(MediaType.APPLICATION_JSON)
-                .param("codigoAcesso", cliente.getCodigoAcesso())
                 .content(objectMapper.writeValueAsString(saborPostRequestDTO)))
                 .andExpect(status().isOk()) // Codigo 200
                 .andDo(print())
@@ -849,8 +845,7 @@ public class ClienteControllerTests {
     @DisplayName("Quando listamos por sabores de estabelecimento inválido")
     void quandoBuscamosPorEstabelecimentoInvalido() throws Exception {
         String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/cardapio/" + 999)
-                .contentType(MediaType.APPLICATION_JSON)
-                .param("codigoAcesso", cliente.getCodigoAcesso()))
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest()) 
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString(); 
