@@ -28,15 +28,33 @@ public class SaborServiceImpl implements SaborService {
     @Override
     public SaborResponseDTO alterar(Long id, SaborPutRequestDTO saborPostPutDTO) {
         Sabor sabor = repository.findById(id).orElseThrow(SaborNaoExisteException::new);
+        Boolean statusAnteriorSabor = sabor.isDisponivel();
         
         modelMapper.map(saborPostPutDTO, sabor);
-        
+
+        if(statusAnteriorSabor == false && sabor.isDisponivel()){
+            notificarClientesInteressados(sabor);
+        }
+
         repository.save(sabor);
         
         return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
     }
 
     @Override
+    public void notificarClientesInteressados(Sabor sabor){
+        for(Cliente cliente : sabor.getClientesInteressados()){
+            String notificacao = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
+            +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + sabor.getEstabelecimento() +"'!";
+            
+            System.out.println(notificacao);
+
+            sabor.getClientesInteressados().remove(cliente);
+            cliente.getSaboresInteresse().remove(sabor);
+        }
+    }
+
+    @Override 
     public void remover(Long id) {
         Sabor sabor = repository.findById(id).orElseThrow(SaborNaoExisteException::new);
 
