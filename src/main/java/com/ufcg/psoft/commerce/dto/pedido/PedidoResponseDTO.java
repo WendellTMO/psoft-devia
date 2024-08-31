@@ -41,8 +41,8 @@ public class PedidoResponseDTO {
     @JsonProperty("valorTotal")
     private Double valorTotal;
 
-    @JsonProperty("valorPago")
-    private Double valorPago;
+    @JsonProperty("valorFinal")
+    private Double valorFinal;
 
     @JsonProperty("dataPedido")
     private LocalDateTime dataPedido;

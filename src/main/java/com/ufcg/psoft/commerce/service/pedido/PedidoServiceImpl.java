@@ -1,7 +1,6 @@
 package com.ufcg.psoft.commerce.service.pedido;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +10,6 @@ import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.exception.PedidoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Cliente;
-import com.ufcg.psoft.commerce.model.Endereco;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Pedido;
 import com.ufcg.psoft.commerce.repository.PedidoRepository;
@@ -58,10 +56,6 @@ public class PedidoServiceImpl implements PedidoService {
             PedidoPostPutRequestDTO pedidoPostPutRequestDTO) {
         Pedido pedido = modelMapper.map(pedidoPostPutRequestDTO, Pedido.class);
 
-        Endereco enderecoEntrega = Optional.ofNullable(pedido.getEnderecoEntrega())
-                .orElse(cliente.getEndereco());
-
-        pedido.setEnderecoEntrega(enderecoEntrega);
         pedido.setEstabelecimento(estabelecimento);
         pedido.setCliente(cliente);
 

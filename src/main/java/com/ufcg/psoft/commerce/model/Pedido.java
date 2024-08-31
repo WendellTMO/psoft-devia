@@ -2,14 +2,19 @@ package com.ufcg.psoft.commerce.model;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+
+import org.hibernate.annotations.CreationTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Data
@@ -51,24 +56,32 @@ public class Pedido {
 
     @JsonProperty("valorTotal")
     @Column(nullable = false)
+    @Setter(value = AccessLevel.PRIVATE)
     private Double valorTotal;
 
-    @JsonProperty("valorPago")
-    private Double valorPago;
+    @JsonProperty("valorFinal")
+    @Column(nullable = false)
+    @Setter(value = AccessLevel.PRIVATE)
+    private Double valorFinal;
 
     @JsonProperty("dataPedido")
+    @Column(nullable = false, updatable = false)
+    @Setter(value = AccessLevel.PRIVATE)
+    @CreationTimestamp
     private LocalDateTime dataPedido;
 
     @PrePersist
     private void onPrePersist() {
-        setDataPedido(LocalDateTime.now());
-        calcularValorTotal();
+        setEnderecoEntrega(Optional.ofNullable(enderecoEntrega)
+                .orElse(cliente.getEndereco()));
+        calcularValoresPedido();
     }
 
     @PreUpdate
-    private void calcularValorTotal() {
-        valorTotal = pizzas
-                .stream()
+    private void calcularValoresPedido() {
+        valorTotal = pizzas.stream()
                 .reduce(0.0, (subtotal, pizza) -> subtotal + pizza.calcularPrecoPizza(), Double::sum);
+
+        valorFinal = pagamento.calcularValorFinal(valorTotal);
     }
 }
