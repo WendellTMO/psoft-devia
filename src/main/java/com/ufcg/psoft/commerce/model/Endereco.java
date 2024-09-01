@@ -29,7 +29,6 @@ public class Endereco {
     private String numero;
 
     @JsonProperty("complemento")
-    @Column(nullable = false)
     private String complemento;
 
     @JsonProperty("bairro")

@@ -21,13 +21,14 @@ import lombok.NoArgsConstructor;
 public class PedidoPostPutRequestDTO {
 
     @JsonProperty("metodoPagamento")
-    @NotNull(message = "Método de pagamento obrigatorio")
-    private MetodoPagamentoEnum metodoPagamento;
+    @Builder.Default
+    private MetodoPagamentoEnum metodoPagamento = MetodoPagamentoEnum.CREDITO;
 
     @JsonProperty("enderecoEntrega")
     private EnderecoPostPutRequestDTO enderecoEntrega;
 
     @JsonProperty("pizzas")
+    @NotNull(message = "O pedido deve conter ao menos uma pizza.")
     @Size(min = 1, message = "O pedido deve conter ao menos uma pizza.")
     private List<PizzaPostPutRequestDTO> pizzas;
 }

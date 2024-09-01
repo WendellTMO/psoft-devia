@@ -28,4 +28,6 @@ public interface SaborService {
     Set<SaborResponseDTO> recuperar(Long estabelecimentoId, Boolean disponivel);
 
     SaborResponseDTO recuperar(Long id, Long estabelecimentoId);
+
+    boolean existe(Long id, Long estabelecimentoId);
 }

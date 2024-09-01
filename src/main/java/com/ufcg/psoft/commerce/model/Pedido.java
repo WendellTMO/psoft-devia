@@ -2,7 +2,6 @@ package com.ufcg.psoft.commerce.model;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -72,8 +71,16 @@ public class Pedido {
 
     @PrePersist
     private void onPrePersist() {
-        setEnderecoEntrega(Optional.ofNullable(enderecoEntrega)
-                .orElse(cliente.getEndereco()));
+        if(enderecoEntrega == null){
+            Endereco endereco = Endereco.builder()
+                    .rua(cliente.getEndereco().getRua())
+                    .bairro(cliente.getEndereco().getBairro())
+                    .cep(cliente.getEndereco().getCep())
+                    .complemento(cliente.getEndereco().getComplemento())
+                    .numero(cliente.getEndereco().getNumero())
+                    .build();
+            setEnderecoEntrega(endereco);
+        }
         calcularValoresPedido();
     }
 

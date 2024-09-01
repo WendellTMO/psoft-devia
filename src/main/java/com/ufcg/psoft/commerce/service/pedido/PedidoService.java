@@ -18,4 +18,8 @@ public interface PedidoService {
     PedidoResponseDTO criar(Estabelecimento estabelecimento, Cliente cliente, PedidoPostPutRequestDTO pedidoPostPutRequestDTO);
 
     void remover(Long id);
+
+    void removerTodosPorEstabelecimento(Long estabelecimentoId);
+
+    void removerTodosPorCliente(Long clienteId);
 }

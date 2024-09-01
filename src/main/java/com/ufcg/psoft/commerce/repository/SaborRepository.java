@@ -18,4 +18,6 @@ public interface SaborRepository extends JpaRepository<Sabor, Long> {
     Set<Sabor> findAllByEstabelecimentoIdAndDisponivel(Long estabelecimentoId, Boolean disponivel);
 
     void deleteByEstabelecimentoId(Long estabelecimentoId);
+
+    boolean existsByIdAndEstabelecimentoId(Long id, Long estabelecimentoId);
 }

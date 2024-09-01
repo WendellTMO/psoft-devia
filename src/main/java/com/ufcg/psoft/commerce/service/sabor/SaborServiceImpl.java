@@ -88,4 +88,9 @@ public class SaborServiceImpl implements SaborService {
     public void removerPorEstabelecimento(Long id) {
         repository.deleteByEstabelecimentoId(id);
     }
+
+    @Override
+    public boolean existe(Long id, Long estabelecimentoId){
+        return repository.existsByIdAndEstabelecimentoId(id, estabelecimentoId);
+    }
 }

@@ -13,6 +13,7 @@ import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
+import com.ufcg.psoft.commerce.service.pedido.PedidoService;
 import com.ufcg.psoft.commerce.service.sabor.SaborService;
 
 import jakarta.transaction.Transactional;
@@ -31,6 +32,9 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
 
     @Autowired
     private SaborService saborService;
+
+    @Autowired
+    private PedidoService pedidoService;
 
     @Override
     public EstabelecimentoDetailResponseDTO alterar(Long id, String codigoAcesso,
@@ -70,6 +74,8 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
 
         associacaoService.remover(estabelecimento.getId());
 
+        pedidoService.removerTodosPorEstabelecimento(id);
+        
         estabelecimentoRepository.delete(estabelecimento);
     }
 

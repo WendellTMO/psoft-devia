@@ -4,6 +4,10 @@ import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoPedidoService;
+import com.ufcg.psoft.commerce.service.pedido.PedidoService;
+
+import jakarta.transaction.Transactional;
+
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
@@ -25,6 +29,8 @@ public class ClienteServiceImpl implements ClienteService {
     ModelMapper modelMapper;
     @Autowired
     private EstabelecimentoPedidoService estabelecimentoService;
+    @Autowired
+    private PedidoService pedidoService;
 
     @Override
     public ClienteResponseDTO alterar(Long id, String codigoAcesso, ClientePostPutRequestDTO clientePostPutRequestDTO) {
@@ -45,11 +51,14 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     @Override
+    @Transactional
     public void remover(Long id, String codigoAcesso) {
         Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
         if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
+
+        pedidoService.removerTodosPorCliente(id);
         clienteRepository.delete(cliente);
     }
 

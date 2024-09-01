@@ -7,8 +7,24 @@ import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
+import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
+import com.ufcg.psoft.commerce.repository.PedidoRepository;
+import com.ufcg.psoft.commerce.repository.SaborRepository;
 import com.ufcg.psoft.commerce.model.Endereco;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.Pagamento;
+import com.ufcg.psoft.commerce.model.Pedido;
+import com.ufcg.psoft.commerce.model.Pizza;
+import com.ufcg.psoft.commerce.model.Sabor;
+import com.ufcg.psoft.commerce.model.enums.MetodoPagamentoEnum;
+import com.ufcg.psoft.commerce.model.enums.TamanhoPizzaEnum;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
+import com.ufcg.psoft.commerce.dto.pizza.PizzaPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
 import org.junit.jupiter.api.*;
 import org.modelmapper.ModelMapper;
@@ -46,38 +62,32 @@ public class ClienteControllerTests {
 
     ClientePostPutRequestDTO clientePostPutRequestDTO;
 
+    EnderecoPostPutRequestDTO enderecoPostPutRequestDTO;
+
     @BeforeEach
     void setup() {
         // Object Mapper suporte para LocalDateTime
         objectMapper.registerModule(new JavaTimeModule());
 
-        cliente = clienteRepository.save(Cliente.builder()
-                .nome("Cliente Um da Silva")
-                .endereco(
-                        Endereco.builder()
+        enderecoPostPutRequestDTO = EnderecoPostPutRequestDTO.builder()
                         .rua("Rua dos Testes")
                         .numero("123")
                         .complemento("Apt 1")
                         .bairro("Centro")
                         .cep("12345-678")
-                        .build()
-                )
+                        .build();
+
+        Endereco endereco = modelMapper.map(enderecoPostPutRequestDTO, Endereco.class);
+
+        cliente = clienteRepository.save(Cliente.builder()
+                .nome("Cliente Um da Silva")
+                .endereco(endereco)
                 .codigoAcesso("123456")
                 .build()
         );
-        clientePostPutRequestDTO = ClientePostPutRequestDTO.builder()
-                .nome(cliente.getNome())
-                .endereco(
-                        EnderecoPostPutRequestDTO.builder()
-                        .rua(cliente.getEndereco().getRua())
-                        .numero(cliente.getEndereco().getNumero())
-                        .complemento(cliente.getEndereco().getComplemento())
-                        .bairro(cliente.getEndereco().getBairro())
-                        .cep(cliente.getEndereco().getCep())
-                        .build()
-                )
-                .codigoAcesso(cliente.getCodigoAcesso())
-                .build();
+
+        
+        clientePostPutRequestDTO = modelMapper.map(cliente, ClientePostPutRequestDTO.class);
     }
 
     @AfterEach
@@ -593,6 +603,441 @@ public class ClienteControllerTests {
 
             // Assert
             assertEquals("Codigo de acesso invalido!", resultado.getMessage());
+        }
+    }
+
+    @Nested
+    @DisplayName("Conjunto de casos de verificação dos pedidos feitos por um cliente")
+    class ClienteVerificacaoPedidos {
+
+        Estabelecimento estabelecimento;
+
+        EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO;
+
+        SaborResponseDTO saborResponseDTO;
+
+        SaborResponseDTO saborResponseDTO2;
+
+        SaborResponseDTO saborResponseDTO3;
+
+        Pedido pedido;
+
+        List<Pizza> pizzasPedido;
+
+        @Autowired
+        EstabelecimentoRepository estabelecimentoRepository;
+
+        @Autowired
+        SaborRepository saborRepository;
+
+        @Autowired
+        PedidoRepository pedidoRepository;
+
+        PizzaPostPutRequestDTO pizzaPostPutRequestDTO;
+
+        PizzaPostPutRequestDTO pizzaPostPutRequestDTO2;
+
+        @BeforeEach
+        void setupPedido() {
+                estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
+                                .codigoAcesso("123456")
+                                .nome("O melhor estabelecimento")
+                                .build());
+
+                Estabelecimento estabelecimento2 = estabelecimentoRepository.save(Estabelecimento.builder()
+                                .codigoAcesso("654321")
+                                .nome("O outro estabelecimento")
+                                .build());
+                
+                estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class);
+                
+
+                Sabor sabor = saborRepository.save(Sabor.builder()
+                                .nome("Calabresa")
+                                .tipo(TipoSaborEnum.SALGADA)
+                                .valorM(25.50)
+                                .valorG(32.5)
+                                .estabelecimento(estabelecimento)
+                                .build());
+                
+                saborResponseDTO = modelMapper.map(sabor, SaborResponseDTO.class);
+                
+                Sabor sabor2 = saborRepository.save(Sabor.builder()
+                                .nome("Nutella")
+                                .tipo(TipoSaborEnum.DOCE)
+                                .valorM(24.50)
+                                .valorG(31.5)
+                                .estabelecimento(estabelecimento)
+                                .build());
+
+                saborResponseDTO2 = modelMapper.map(sabor2, SaborResponseDTO.class);
+
+                Sabor sabor3 = saborRepository.save(Sabor.builder()
+                                .nome("Banoffe")
+                                .tipo(TipoSaborEnum.DOCE)
+                                .valorM(35.50)
+                                .valorG(40)
+                                .estabelecimento(estabelecimento2)
+                                .build());
+
+                saborResponseDTO3 = modelMapper.map(sabor3, SaborResponseDTO.class);
+
+                Pizza pizza = Pizza.builder()
+                        .tamanho(TamanhoPizzaEnum.GRANDE)
+                        .saborUm(sabor)
+                        .build();
+
+                pedido = pedidoRepository.save(Pedido.builder()
+                        .pizzas(List.of(pizza))
+                        .cliente(cliente)
+                        .estabelecimento(estabelecimento)
+                        .pagamento(Pagamento.builder().build())
+                        .build());
+                
+                pizzaPostPutRequestDTO = PizzaPostPutRequestDTO.builder()
+                        .tamanho(TamanhoPizzaEnum.MEDIA)
+                        .saborUm(saborResponseDTO)
+                        .build();
+
+                pizzaPostPutRequestDTO2 = PizzaPostPutRequestDTO.builder()
+                        .tamanho(TamanhoPizzaEnum.GRANDE)
+                        .saborUm(saborResponseDTO)
+                        .saborDois(saborResponseDTO2)
+                        .build();
+        }
+
+        @AfterEach
+        void tearDownPedido() {
+                pedidoRepository.deleteAll();
+        }
+
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido com dados válidos usando PIX como método de pagamento")
+        void quandoRealizamosPedidoValidoNoPix() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .metodoPagamento(MetodoPagamentoEnum.PIX)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isCreated()) // Codigo 201
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+            ClienteResponseDTO clienteResponse = modelMapper.map(cliente, ClienteResponseDTO.class);
+
+            EnderecoPostPutRequestDTO enderecoResponseSemId = modelMapper.map(resultado.getEnderecoEntrega(), EnderecoPostPutRequestDTO.class);
+
+            // Assert
+            assertAll(
+                    () -> assertNotNull(resultado.getId()),
+                    () -> assertEquals(clienteResponse, resultado.getCliente()),
+                    () -> assertEquals(enderecoPostPutRequestDTO, enderecoResponseSemId),
+                    () -> assertEquals(57.5, resultado.getValorTotal()),
+                    () -> assertEquals(54.625, resultado.getValorFinal())
+            );
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido com dados válidos usando cartão de crédito como método de pagamento")
+        void quandoRealizamosPedidoValidoNoCredito() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .metodoPagamento(MetodoPagamentoEnum.CREDITO)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isCreated()) // Codigo 201
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(57.5, resultado.getValorTotal()),
+                    () -> assertEquals(resultado.getValorTotal(), resultado.getValorFinal())
+            );
+
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido com dados válidos usando cartão de débito como método de pagamento")
+        void quandoRealizamosPedidoValidoNoDebito() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .metodoPagamento(MetodoPagamentoEnum.DEBITO)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isCreated()) // Codigo 201
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(57.5, resultado.getValorTotal()),
+                    () -> assertEquals(57.5 * 0.975, resultado.getValorFinal())
+            );
+
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido com dados válidos sem passar método de pagamento (usa o padrão CREDITO)")
+        void quandoRealizamosPedidoValidoComMetodoPagamentoPadrao() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isCreated()) // Codigo 201
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(57.5, resultado.getValorTotal()),
+                    () -> assertEquals(resultado.getValorTotal(), resultado.getValorFinal())
+            );
+
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido com dados válidos sem passar um endereço de entrega")
+        void quandoRealizamosPedidoValidoSemEnderecoEntrega() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                        .metodoPagamento(MetodoPagamentoEnum.PIX)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isCreated()) // Codigo 201
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+            ClienteResponseDTO clienteResponse = modelMapper.map(cliente, ClienteResponseDTO.class);
+
+            EnderecoPostPutRequestDTO enderecoResponseSemId = modelMapper.map(resultado.getEnderecoEntrega(), EnderecoPostPutRequestDTO.class);
+            EnderecoPostPutRequestDTO enderecoClienteSemId = modelMapper.map(clienteResponse.getEndereco(), EnderecoPostPutRequestDTO.class); 
+
+            // Assert
+            assertAll(
+                    () -> assertNotNull(resultado.getId()),
+                    () -> assertEquals(clienteResponse, resultado.getCliente()),
+                    () -> assertEquals(57.5, resultado.getValorTotal()),
+                    () -> assertEquals(54.625, resultado.getValorFinal()),
+                    () -> assertEquals(enderecoClienteSemId, enderecoResponseSemId)
+            );
+
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido com código de acesso do cliente inválido")
+        void quandoRealizamosPedidoComCodigoAcessoInvalido() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .metodoPagamento(MetodoPagamentoEnum.PIX)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", "invalido")
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("Codigo de acesso invalido!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido para um estabelecimento inexistente")
+        void quandoRealizamosPedidoParaUmEstabelecimentoInexistente() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .metodoPagamento(MetodoPagamentoEnum.PIX)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", "99999999")
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O estabelecimento consultado nao existe!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido com um sabor de pizza inexistente")
+        void quandoRealizamosPedidoComSaborInexistente() throws Exception {
+            // Arrange
+            pizzaPostPutRequestDTO.setSaborUm(SaborResponseDTO.builder()
+                        .id(39L)
+                        .nome("Sabor Inexistente")
+                        .tipo(TipoSaborEnum.DOCE)
+                        .valorG(50)
+                        .valorM(10)
+                        .disponivel(true)
+                        .build());
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .metodoPagamento(MetodoPagamentoEnum.PIX)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O sabor consultado nao existe!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido para um estabelecimento com um sabor que só existe em outro estabelecimento")
+        void quandoRealizamosPedidoComSaborDeOutroEstabelecimento() throws Exception {
+            // Arrange
+            pizzaPostPutRequestDTO.setSaborUm(saborResponseDTO3);
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .metodoPagamento(MetodoPagamentoEnum.PIX)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O sabor consultado nao existe!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido sem montar nenhuma pizza")
+        void quandoRealizamosPedidoSemMontarPizzas() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .metodoPagamento(MetodoPagamentoEnum.PIX)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+            // Assert
+            assertAll(
+                    () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
+                    () -> assertEquals("O pedido deve conter ao menos uma pizza.", resultado.getErrors().get(0))
+            );
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido passando uma lista de pizzas vazia")
+        void quandoRealizamosPedidoListaPizzasVazia() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of())
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .metodoPagamento(MetodoPagamentoEnum.PIX)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+            // Assert
+            assertAll(
+                    () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
+                    () -> assertEquals("O pedido deve conter ao menos uma pizza.", resultado.getErrors().get(0))
+            );
         }
     }
 }
