@@ -53,8 +53,6 @@ public class AdministradorControllerTests {
                 .build());
 
         estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class);
-
-        estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class);
     }
 
     @AfterEach
