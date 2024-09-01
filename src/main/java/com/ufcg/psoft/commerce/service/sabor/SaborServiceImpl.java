@@ -52,7 +52,7 @@ public class SaborServiceImpl implements SaborService {
 
     @Override
     public Set<SaborResponseDTO> recuperar(Long estabelecimentoId) {
-        return repository.findAllByEstabelecimentoId(estabelecimentoId)
+        return repository.findByEstabelecimentoIdOrderByDisponivelDesc(estabelecimentoId)
                         .stream()
                         .map(SaborResponseDTO::new)
                         .collect(Collectors.toSet());
