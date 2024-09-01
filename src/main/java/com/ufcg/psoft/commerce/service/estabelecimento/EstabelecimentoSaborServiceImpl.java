@@ -76,6 +76,16 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
                 .stream()
                 .toList();
     }
+    
+    @Override
+    public List<SaborResponseDTO> listarSabores(Long id, TipoSaborEnum tipo) {
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+            .orElseThrow(EstabelecimentoNaoExisteException::new);
+
+        return saborService.recuperar(id, tipo)
+                .stream()
+                .toList();
+    }
 
     @Override
     public SaborResponseDTO recuperarSabor(Long id, String codigoAcesso, Long saborId) {
@@ -89,14 +99,5 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
         return saborService.recuperar(saborId, id);
     }
 
-    @Override
-    public List<SaborResponseDTO> listarSaboresPorTipo(Long id, TipoSaborEnum tipo) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-            .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        return saborService.recuperar(id, tipo)
-                .stream()
-                .toList();
-    }
 
 }

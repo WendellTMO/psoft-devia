@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.Optional;
 
 @RestController
 @RequestMapping(
@@ -62,24 +63,14 @@ public class ClienteController {
                 .status(HttpStatus.NO_CONTENT)
                 .body("");
     }
-
-    @GetMapping("/{id}/cardapio/{idEstabelecimento}")
-    public ResponseEntity<?> listarCardapio(
-            @PathVariable Long id,
-            @PathVariable Long idEstabelecimento) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(clienteService.listarSabores(id, idEstabelecimento));
-    }
     
-    @GetMapping("/{id}/cardapio/tipo/{idEstabelecimento}")
-    public ResponseEntity<?> listarCardapioPorTipoSabor(
-            @PathVariable Long id,
+    @GetMapping("/visualizar-cardapio/{idEstabelecimento}")
+    public ResponseEntity<?> visualizarCardapio(
             @PathVariable Long idEstabelecimento,
-            @RequestParam TipoSaborEnum tipo) {
+            @RequestParam Optional<TipoSaborEnum> tipo) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.listarSaboresPorTipo(id, idEstabelecimento, tipo));
+                .body(clienteService.visualizarCardapio(idEstabelecimento, tipo));
     }
 
 }

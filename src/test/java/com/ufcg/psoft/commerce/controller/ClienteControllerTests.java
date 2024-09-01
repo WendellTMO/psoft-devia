@@ -719,7 +719,7 @@ public class ClienteControllerTests {
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
-            String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/cardapio/" + estabelecimento.getId())
+            String responseJsonString = driver.perform(get(URI_CLIENTES + "/visualizar-cardapio/" + estabelecimento.getId())
                     .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk()) 
                     .andDo(print())
@@ -745,7 +745,7 @@ public class ClienteControllerTests {
 
                 adicionaSabores();
 
-            String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/cardapio/tipo/" + estabelecimento.getId())
+            String responseJsonString = driver.perform(get(URI_CLIENTES + "/visualizar-cardapio/" + estabelecimento.getId())
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("tipo", saborPostRequestDTO.getTipo().toString()))
                     .andExpect(status().isOk()) 
@@ -771,7 +771,7 @@ public class ClienteControllerTests {
 
                 adicionaSabores();
 
-            String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/cardapio/tipo/" + estabelecimento.getId())
+            String responseJsonString = driver.perform(get(URI_CLIENTES + "/visualizar-cardapio/" + estabelecimento.getId())
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("tipo", outroSaborPostRequestDTO.getTipo().name()))
                     .andExpect(status().isOk()) 
@@ -828,7 +828,7 @@ public class ClienteControllerTests {
 
         
         // Act
-        String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/cardapio/" + estabelecimento.getId())
+        String responseJsonString = driver.perform(get(URI_CLIENTES + "/visualizar-cardapio/" + estabelecimento.getId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(saborPostRequestDTO)))
                 .andExpect(status().isOk()) // Codigo 200
@@ -844,7 +844,7 @@ public class ClienteControllerTests {
     @Transactional
     @DisplayName("Quando listamos por sabores de estabelecimento inválido")
     void quandoBuscamosPorEstabelecimentoInvalido() throws Exception {
-        String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/cardapio/" + 999)
+        String responseJsonString = driver.perform(get(URI_CLIENTES + "/visualizar-cardapio/" + 999)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest()) 
                 .andDo(print())

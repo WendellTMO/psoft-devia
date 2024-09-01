@@ -13,7 +13,7 @@ public interface EstabelecimentoSaborService {
 
     List<SaborResponseDTO> listarSabores(Long id);
 
-    List<SaborResponseDTO> listarSaboresPorTipo(Long id, TipoSaborEnum tipo);
+    List<SaborResponseDTO> listarSabores(Long id, TipoSaborEnum tipo);
 
     SaborResponseDTO adicionarSabor(Long id, String codigoAcesso, SaborPostRequestDTO saborPostRequestDTO);
 
