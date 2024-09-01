@@ -288,10 +288,8 @@ public class EstabelecimentoControllerTests {
 
             
             // Act
-            String responseJsonString = driver.perform(get(URI_SABORES_ESTABELECIMENTO)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(saborPostRequestDTO)))
+            String responseJsonString = driver.perform(get("/cliente/visualizar-cardapio/" + estabelecimento.getId())
+                    .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk()) // Codigo 200
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
