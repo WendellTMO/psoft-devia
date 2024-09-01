@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.service.sabor;
 
+import java.util.List;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
@@ -21,9 +22,9 @@ public interface SaborService {
 
     void removerPorEstabelecimento(Long estabelecimentoId);
 
-    Set<SaborResponseDTO> recuperar(Long estabelecimentoId);
+    List<SaborResponseDTO> recuperar(Long estabelecimentoId);
 
-    Set<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor);
+    List<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor);
 
     SaborResponseDTO recuperar(Long id, Long estabelecimentoId);
 }
