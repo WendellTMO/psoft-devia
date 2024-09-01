@@ -11,9 +11,9 @@ public interface EstabelecimentoSaborService {
 
     SaborResponseDTO recuperarSabor(Long id, String codigoAcesso, Long saborId);
 
-    List<SaborResponseDTO> listarSabores(Long id, String codigoAcesso);
+    List<SaborResponseDTO> listarSabores(Long id);
 
-    List<SaborResponseDTO> listarSaboresPorTipo(Long id, TipoSaborEnum tipo, String codigoAcesso);
+    List<SaborResponseDTO> listarSabores(Long id, TipoSaborEnum tipo);
 
     SaborResponseDTO adicionarSabor(Long id, String codigoAcesso, SaborPostRequestDTO saborPostRequestDTO);
 
