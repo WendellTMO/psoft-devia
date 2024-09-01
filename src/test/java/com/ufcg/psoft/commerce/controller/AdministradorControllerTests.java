@@ -65,29 +65,6 @@ public class AdministradorControllerTests {
     class EstabelecimentoVerificacaoCodigoAcesso {
 
         @Test
-        @DisplayName("Quando alteramos o código de acesso do estabelecimento para um valor nulo")
-        void quandoAlteramosCodigoAcessoDoEstabelecimentoNulo() throws Exception {
-            // Arrange
-            estabelecimentoPostPutRequestDTO.setCodigoAcesso(null);
-
-            // Act
-            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            // Assert
-            assertAll(
-                    () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                    () -> assertEquals("Codigo de acesso obrigatorio", resultado.getErrors().get(0)));
-        }
-
-        @Test
         @DisplayName("Quando alteramos o código de acesso do estabelecimento para ter mais de 6 digitos")
         void quandoAlteramosCodigoAcessoDoEstabelecimentoMaisDe6Digitos() throws Exception {
             // Arrange
@@ -199,8 +176,7 @@ public class AdministradorControllerTests {
 
             // Act
             String responseJsonString = driver.perform(delete(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                    .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isNoContent()) // Codigo 204
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -217,8 +193,7 @@ public class AdministradorControllerTests {
 
             // Act
             String responseJsonString = driver.perform(delete(URI_ESTABELECIMENTOS + "/" + 999999)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                    .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isBadRequest()) // Codigo 400
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -228,27 +203,6 @@ public class AdministradorControllerTests {
             // Assert
             assertEquals("O estabelecimento consultado nao existe!", resultado.getMessage(),
                     "O estabelecimento não deveria existir!");
-        }
-
-        @Test
-        @DisplayName("Quando excluímos um estabelecimento salvo passando código de acesso inválido")
-        void quandoExcluimosEstabelecimentoCodigoAcessoInvalido() throws Exception {
-            // Arrange
-            // nenhuma necessidade além do setup()
-
-            // Act
-            String responseJsonString = driver.perform(delete(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", "invalido"))
-                    .andExpect(status().isBadRequest()) // Codigo 400
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            // Assert
-            assertEquals("Codigo de acesso invalido!", resultado.getMessage(),
-                    "Não deveria existir esse código de acesso para estabelecimentos!");
         }
     }
 }

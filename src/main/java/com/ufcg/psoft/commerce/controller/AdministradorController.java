@@ -31,18 +31,16 @@ public class AdministradorController {
         @PutMapping("/estabelecimento/{id}")
         public ResponseEntity<?> atualizarEstabelecimento(
                 @PathVariable Long id,
-                @RequestParam String codigoAcesso,
                 @RequestBody @Valid EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
             return ResponseEntity
                     .status(HttpStatus.OK)
-                    .body(estabelecimentoCRUDService.alterar(id, codigoAcesso, estabelecimentoPostPutRequestDTO));
+                    .body(estabelecimentoCRUDService.alterar(id, estabelecimentoPostPutRequestDTO));
         }
     
         @DeleteMapping("/estabelecimento/{id}")
         public ResponseEntity<?> excluirEstabelecimento(
-                @PathVariable Long id,
-                @RequestParam String codigoAcesso) {
-            estabelecimentoCRUDService.remover(id, codigoAcesso);
+                @PathVariable Long id) {
+            estabelecimentoCRUDService.remover(id);
             return ResponseEntity
                     .status(HttpStatus.NO_CONTENT)
                     .body("");

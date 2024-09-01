@@ -7,8 +7,7 @@ import java.util.List;
 
 public interface EstabelecimentoCRUDService {
 
-    EstabelecimentoResponseDTO alterar(Long id, String codigoAcesso,
-            EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO);
+    EstabelecimentoResponseDTO alterar(Long id, EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO);
 
     List<EstabelecimentoResponseDTO> listar();
 
@@ -16,5 +15,5 @@ public interface EstabelecimentoCRUDService {
 
     EstabelecimentoResponseDTO criar(EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO);
 
-    void remover(Long id, String codigoAcesso);
+    void remover(Long id);
 }
