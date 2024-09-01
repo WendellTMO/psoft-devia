@@ -92,12 +92,12 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     public void removerTodosPorEstabelecimento(Long estabelecimentoId) {
-        pedidoRepository.deleteByEstabelecimentoId(estabelecimentoId);
+        pedidoRepository.deleteAllByEstabelecimentoId(estabelecimentoId);
     }
 
     @Override
     public void removerTodosPorCliente(Long clienteId) {
-        pedidoRepository.deleteByClienteId(clienteId);
+        pedidoRepository.deleteAllByClienteId(clienteId);
     }
 
 }
