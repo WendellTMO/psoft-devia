@@ -10,6 +10,7 @@ import jakarta.transaction.Transactional;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborInteresseClienteResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Sabor;
 
@@ -75,7 +76,7 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Override
     @Transactional
-    public void demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
+    public SaborInteresseClienteResponseDTO demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
         Cliente cliente = clienteRepository.findById(id)
             .orElseThrow(ClienteNaoExisteException::new);
 
@@ -84,5 +85,6 @@ public class ClienteServiceImpl implements ClienteService {
         }
 
         saborService.adicionarClienteInteressado(saborId, cliente);
+        return modelMapper.map(cliente.getSaboresInteresse(), SaborInteresseClienteResponseDTO.class);
     }
 }
