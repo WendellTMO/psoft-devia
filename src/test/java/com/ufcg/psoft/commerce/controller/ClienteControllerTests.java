@@ -654,15 +654,18 @@ public class ClienteControllerTests {
             // nenhuma necessidade além do setup()
 
             // Act
-            driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+            String responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
                             .contentType(MediaType.APPLICATION_JSON)
                             .param("codigoAcesso", cliente.getCodigoAcesso()))
                     .andExpect(status().isOk())
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
+            SaborInteresseClienteResponseDTO resultado = objectMapper.readValue(responseJsonString, SaborInteresseClienteResponseDTO.SaborInteresseClienteResponseDTOBuilder.class).build();
+
             // Assert
             assertAll(
+                () -> assertEquals(cliente.getSaboresInteresse(), resultado.getSaboresInteressados()),
                 () -> assertTrue(cliente.getSaboresInteresse().contains(sabor)),
                 () -> assertTrue(sabor.getClientesInteressados().contains(cliente))
             );
