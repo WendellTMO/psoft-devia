@@ -19,8 +19,6 @@ public interface SaborService {
 
     SaborResponseDTO alterar(Long id, SaborPutRequestDTO saborPutRequestDTO);
 
-    void notificarClientesInteressados(Sabor sabor);
-
     void remover(Long id);
 
     void removerPorEstabelecimento(Long estabelecimentoId);
