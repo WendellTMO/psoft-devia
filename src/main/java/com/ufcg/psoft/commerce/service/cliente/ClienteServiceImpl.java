@@ -85,6 +85,9 @@ public class ClienteServiceImpl implements ClienteService {
         }
 
         saborService.adicionarClienteInteressado(saborId, cliente);
-        return modelMapper.map(cliente.getSaboresInteresse(), SaborInteresseClienteResponseDTO.class);
+        modelMapper.typeMap(Cliente.class, SaborInteresseClienteResponseDTO.class)
+            .addMapping(Cliente::getSaboresInteresse, SaborInteresseClienteResponseDTO::setSaboresInteressados);
+        
+        return modelMapper.map(cliente, SaborInteresseClienteResponseDTO.class);
     }
 }

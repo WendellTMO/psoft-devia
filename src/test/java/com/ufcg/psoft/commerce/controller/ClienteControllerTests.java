@@ -661,8 +661,9 @@ public class ClienteControllerTests {
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
-            SaborInteresseClienteResponseDTO resultado = objectMapper.readValue(responseJsonString, SaborInteresseClienteResponseDTO.SaborInteresseClienteResponseDTOBuilder.class).build();
-
+            SaborInteresseClienteResponseDTO resultado = objectMapper.readValue(responseJsonString,
+                SaborInteresseClienteResponseDTO.SaborInteresseClienteResponseDTOBuilder.class).build();
+            
             // Assert
             assertAll(
                 () -> assertEquals(cliente.getSaboresInteresse(), resultado.getSaboresInteressados()),
