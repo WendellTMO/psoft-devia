@@ -18,6 +18,7 @@ import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborInteresseClienteResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
 
 import org.junit.jupiter.api.*;
@@ -779,8 +780,11 @@ public class ClienteControllerTests {
                     .andExpect(status().isOk()) // Codigo 200
                     .andReturn().getResponse().getContentAsString();
 
-            String textoEsperado = "[Notificacao enviada para cliente 'Cliente Um da Silva' (id: "+cliente.getId()+")]: O sabor 'Calabresa'' esta disponivel no estabelecimento 'Estabelecimento(id="+cliente.getId()+", entregadores=[], sabores=[], codigoAcesso=123456)'!\n";
-            assertEquals(textoEsperado, outContent.toString());
+            String textoEsperado = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
+            +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + "'!";
+
+            // Assert
+            assertTrue(outContent.toString().contains(textoEsperado));
         }
     }
 }

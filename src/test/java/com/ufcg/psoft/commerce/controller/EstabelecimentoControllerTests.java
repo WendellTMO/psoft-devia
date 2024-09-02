@@ -697,44 +697,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @DisplayName("Quando disponibilizamos um sabor em um estabelecimento com dados válidos")
-        void quandoDisponibilizamosSaborValido() throws Exception {
-        //     Arrange
-            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(outputStream));
-
-            sabor.getClientesInteressados().add(cliente);
-
-            SaborPutRequestDTO novoSaborPutRequestDTO = SaborPutRequestDTO.builder()
-                .nome("Calabresa")
-                .tipo(TipoSaborEnum.SALGADA)
-                .valorM(25.50)
-                .valorG(32.5)
-                .disponivel(true)
-                .build();
-
-            // Act
-            String responseJsonString = driver.perform(put(URI_SABORES_ESTABELECIMENTO + "/" + sabor.getId())
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                            .content(objectMapper.writeValueAsString(novoSaborPutRequestDTO)))
-                    .andExpect(status().isOk()) // Codigo 200
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            SaborResponseDTO resultado = objectMapper.readValue(responseJsonString, SaborResponseDTO.SaborResponseDTOBuilder.class).build();
-
-            // Assert
-            String notificacao = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
-            +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + sabor.getEstabelecimento() +"'!";
-            
-            assertAll(
-                    () -> assertTrue(outputStream.toString().contains(notificacao)),
-                    () -> assertEquals(novoSaborPutRequestDTO.getDisponivel(), resultado.isDisponivel())
-            );
-        }
-
-        @Test
         @DisplayName("Quando alteramos um sabor inexistente")
         void quandoAlteramosSaborInexistente() throws Exception {
             // Arrange

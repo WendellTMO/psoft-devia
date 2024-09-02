@@ -51,7 +51,7 @@ public class SaborServiceImpl implements SaborService {
     public void notificarClientesInteressados(Sabor sabor){
         for(Cliente cliente : sabor.getClientesInteressados()){
             String notificacao = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
-            +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + sabor.getEstabelecimento() +"'!";
+            +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + "'!";
             
             System.out.println(notificacao);
 
