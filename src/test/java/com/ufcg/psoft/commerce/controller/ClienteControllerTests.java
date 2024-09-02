@@ -779,7 +779,7 @@ public class ClienteControllerTests {
                     .andExpect(status().isOk()) // Codigo 200
                     .andReturn().getResponse().getContentAsString();
 
-            String textoEsperado = "[Notificacao enviada para cliente 'Cliente Um da Silva' (id: 3)]: O sabor 'Calabresa'' esta disponivel no estabelecimento 'Estabelecimento(id=3, entregadores=[], sabores=[], codigoAcesso=123456)'!\n";
+            String textoEsperado = "[Notificacao enviada para cliente 'Cliente Um da Silva' (id: "+cliente.getId()+")]: O sabor 'Calabresa'' esta disponivel no estabelecimento 'Estabelecimento(id="+cliente.getId()+", entregadores=[], sabores=[], codigoAcesso=123456)'!\n";
             assertEquals(textoEsperado, outContent.toString());
         }
     }
