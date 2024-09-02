@@ -15,12 +15,11 @@ import jakarta.transaction.Transactional;
 import com.ufcg.psoft.commerce.model.Endereco;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Sabor;
-import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
 
-import org.h2.command.dml.Set;
 import org.junit.jupiter.api.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,8 +28,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -68,6 +68,9 @@ public class ClienteControllerTests {
     Sabor sabor;
 
     ClientePostPutRequestDTO clientePostPutRequestDTO;
+
+    private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+    private final PrintStream originalOut = System.out;
 
     @BeforeEach
     void setup() {
@@ -117,6 +120,7 @@ public class ClienteControllerTests {
                 .clientesInteressados(new ArrayList<>())
                 .disponivel(false)
                 .build());
+        System.setOut(new PrintStream(outContent));
     }
 
     @AfterEach
@@ -124,6 +128,7 @@ public class ClienteControllerTests {
         clienteRepository.deleteAll();
         saborRepository.deleteAll();
         estabelecimentoRepository.deleteAll();
+        System.setOut(originalOut);
     }
 
     @Nested
@@ -648,7 +653,7 @@ public class ClienteControllerTests {
             // nenhuma necessidade além do setup()
 
             // Act
-            String responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+            driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
                             .contentType(MediaType.APPLICATION_JSON)
                             .param("codigoAcesso", cliente.getCodigoAcesso()))
                     .andExpect(status().isOk())
@@ -744,6 +749,38 @@ public class ClienteControllerTests {
 
             // Assert
             assertEquals("Sabor disponivel!\n", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando o sabor fica disponivel")
+        @Transactional
+        void quandoSaborInteressadoFicaDisponivel() throws Exception {
+            // Arrange
+
+            // Act
+            driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+
+            SaborPutRequestDTO novoSaborPutRequestDTO = SaborPutRequestDTO.builder()
+                .nome("Calabresa")
+                .tipo(TipoSaborEnum.SALGADA)
+                .valorM(25.50)
+                .valorG(32.5)
+                .disponivel(true)
+                .build();
+
+            driver.perform(put("/estabelecimento" + "/" + estabelecimento.getId() + "/cardapio" + "/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                            .content(objectMapper.writeValueAsString(novoSaborPutRequestDTO)))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andReturn().getResponse().getContentAsString();
+
+            String textoEsperado = "[Notificacao enviada para cliente 'Cliente Um da Silva' (id: 3)]: O sabor 'Calabresa'' esta disponivel no estabelecimento 'Estabelecimento(id=3, entregadores=[], sabores=[], codigoAcesso=123456)'!\n";
+            assertEquals(textoEsperado, outContent.toString());
         }
     }
 }
