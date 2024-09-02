@@ -14,6 +14,8 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -49,9 +51,9 @@ public class SaborServiceImpl implements SaborService {
             
             System.out.println(notificacao);
 
-            sabor.getClientesInteressados().remove(cliente);
             cliente.getSaboresInteresse().remove(sabor);
         }
+        sabor.setClientesInteressados(new ArrayList<>());
     }
 
     @Override 
