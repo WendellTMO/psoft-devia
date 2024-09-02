@@ -1,6 +1,9 @@
 package com.ufcg.psoft.commerce.service.sabor;
 
 import com.ufcg.psoft.commerce.repository.SaborRepository;
+
+import jakarta.transaction.Transactional;
+
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Sabor;
@@ -9,6 +12,7 @@ import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.SaborNaoExisteException;
+import com.ufcg.psoft.commerce.exception.SaborDisponivelException;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -111,17 +115,16 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public Sabor recuperarSabor(Long id){
-        return repository.findById(id)
-            .orElseThrow(SaborNaoExisteException::new);
-    }
-
-    @Override
+    @Transactional
     public void adicionarClienteInteressado(Long id, Cliente cliente){
         Sabor sabor = repository.findById(id)
             .orElseThrow(SaborNaoExisteException::new);
 
+        if(sabor.isDisponivel()){
+            throw new SaborDisponivelException();
+        }
+        
         sabor.getClientesInteressados().add(cliente);
-        repository.save(sabor);
+        cliente.getSaboresInteresse().add(sabor);
     }
 }

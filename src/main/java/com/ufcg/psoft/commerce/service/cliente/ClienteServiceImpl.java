@@ -82,16 +82,7 @@ public class ClienteServiceImpl implements ClienteService {
         if (cliente.getCodigoAcesso() != codigoAcesso){
             throw new CodigoDeAcessoInvalidoException();
         }
-        
-        Sabor sabor = saborService.recuperarSabor(saborId);
 
-        if(sabor.isDisponivel()){
-            throw new SaborDisponivelException();
-        }
-        
-        cliente.getSaboresInteresse().add(sabor);
-        clienteRepository.save(cliente);
-        
         saborService.adicionarClienteInteressado(saborId, cliente);
     }
 }
