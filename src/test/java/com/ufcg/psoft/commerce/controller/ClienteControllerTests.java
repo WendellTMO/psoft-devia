@@ -733,7 +733,7 @@ public class ClienteControllerTests {
         @Test
         @DisplayName("Quando o cliente se interessa por um sabor disponivel")
         @Transactional
-        void quandoClienteInteressaSaborIndisponivel() throws Exception {
+        void quandoClienteInteressaSaborDisponivel() throws Exception {
             // Arrange
             sabor.setDisponivel(true);
 
