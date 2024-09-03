@@ -896,15 +896,12 @@ public class ClienteControllerTests {
                     .andReturn().getResponse().getContentAsString();
         
             List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<List<SaborResponseDTO>>() {});
-            resultado.sort(Comparator.comparing(SaborResponseDTO::getNome));
             assertAll(
                 () -> assertEquals(3, resultado.size()),
                 () -> assertTrue(resultado.get(0).isDisponivel()),
-                () -> assertFalse(resultado.get(1).isDisponivel()),
-                () -> assertTrue(resultado.get(2).isDisponivel()),
-                () -> assertEquals("Calabresa", resultado.get(0).getNome()),
-                () -> assertEquals("Catupiry", resultado.get(1).getNome()),
-                () -> assertEquals("Nutella", resultado.get(2).getNome())
+                () -> assertTrue(resultado.get(1).isDisponivel()),
+                () -> assertFalse(resultado.get(2).isDisponivel()),
+                () -> assertEquals("Catupiry", resultado.get(2).getNome())
             );
         }
 

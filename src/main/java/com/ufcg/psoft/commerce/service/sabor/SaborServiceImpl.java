@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -66,19 +67,20 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public Set<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor) {
-        return repository.findAllByEstabelecimentoIdAndTipo(estabelecimentoId, tipoSabor)
+    public List<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor) {
+        return repository.findAllByEstabelecimentoIdAndTipoOrderByDisponivelDesc(estabelecimentoId, tipoSabor)
                         .stream()
                         .map(SaborResponseDTO::new)
-                        .collect(Collectors.toSet());
+                        .collect(Collectors.toList());
     }
 
     @Override
-    public Set<SaborResponseDTO> recuperar(Long estabelecimentoId) {
-        return repository.findAllByEstabelecimentoId(estabelecimentoId)
+    public List<SaborResponseDTO> recuperar(Long estabelecimentoId) {
+
+        return repository.findByEstabelecimentoIdOrderByDisponivelDesc(estabelecimentoId)
                         .stream()
                         .map(SaborResponseDTO::new)
-                        .collect(Collectors.toSet());
+                        .collect(Collectors.toList());
     }
 
     @Override
