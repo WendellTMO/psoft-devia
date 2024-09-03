@@ -62,6 +62,10 @@ public class SaborServiceImpl implements SaborService {
     @Override 
     public void remover(Long id) {
         Sabor sabor = repository.findById(id).orElseThrow(SaborNaoExisteException::new);
+        
+        for(Cliente cliente : sabor.getClientesInteressados()){
+            cliente.getSaboresInteresse().remove(sabor);
+        }
 
         repository.delete(sabor);
     }
