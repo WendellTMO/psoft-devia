@@ -2,7 +2,6 @@ package com.ufcg.psoft.commerce.service.cliente;
 
 import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
-import com.ufcg.psoft.commerce.exception.SaborDisponivelException;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
 import com.ufcg.psoft.commerce.service.sabor.SaborService;
 
@@ -10,9 +9,7 @@ import jakarta.transaction.Transactional;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
-import com.ufcg.psoft.commerce.dto.sabor.SaborInteresseClienteResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
-import com.ufcg.psoft.commerce.model.Sabor;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,18 +73,13 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Override
     @Transactional
-    public SaborInteresseClienteResponseDTO demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
+    public void demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
         Cliente cliente = clienteRepository.findById(id)
             .orElseThrow(ClienteNaoExisteException::new);
 
         if (cliente.getCodigoAcesso() != codigoAcesso){
             throw new CodigoDeAcessoInvalidoException();
         }
-
         saborService.adicionarClienteInteressado(saborId, cliente);
-        modelMapper.typeMap(Cliente.class, SaborInteresseClienteResponseDTO.class)
-            .addMapping(Cliente::getSaboresInteresse, SaborInteresseClienteResponseDTO::setSaboresInteressados);
-        
-        return modelMapper.map(cliente, SaborInteresseClienteResponseDTO.class);
     }
 }
