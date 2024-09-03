@@ -723,6 +723,36 @@ public class ClienteControllerTests {
                 () -> assertTrue(sabor.getClientesInteressados().contains(cliente))
             );
         }
+
+        @Test
+        @DisplayName("Quando o cliente se interessa por um sabor e sabor é apagado")
+        @Transactional
+        void quandoClienteInteressaSaborQuePosteriormenteEapagado() throws Exception {
+            // Arrange
+            // nenhuma necessidade além do setup()
+
+            // Act
+            String response1JsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .andExpect(status().isOk())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+            System.err.println(estabelecimento.getCodigoAcesso());
+
+            String response2JsonString = driver.perform(delete("/estabelecimento/" + estabelecimento.getId() + "/cardapio/" + sabor.getId())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+            .andExpect(status().isNoContent()) // Codigo 204
+            .andDo(print())
+            .andReturn().getResponse().getContentAsString();
+            
+            // Assert
+            assertAll(
+                () -> assertFalse(cliente.getSaboresInteresse().contains(sabor))
+            );
+        }
+
         @Test
         @DisplayName("Quando o cliente se interessa por um sabor inexistente")
         // @Transactional
