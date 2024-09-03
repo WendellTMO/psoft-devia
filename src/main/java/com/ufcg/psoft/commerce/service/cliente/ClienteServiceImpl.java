@@ -7,14 +7,20 @@ import com.ufcg.psoft.commerce.service.sabor.SaborService;
 
 import jakarta.transaction.Transactional;
 
+import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoSaborService;
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import java.util.Optional;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,6 +35,8 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Autowired
     ModelMapper modelMapper;
+    @Autowired
+    EstabelecimentoSaborService estabelecimentoSaborService;
 
     @Override
     public ClienteResponseDTO alterar(Long id, String codigoAcesso, ClientePostPutRequestDTO clientePostPutRequestDTO) {
@@ -81,5 +89,12 @@ public class ClienteServiceImpl implements ClienteService {
             throw new CodigoDeAcessoInvalidoException();
         }
         saborService.adicionarClienteInteressado(saborId, cliente);
+    }
+    
+    @Override
+    public List<SaborResponseDTO> visualizarCardapio(Long idEstabecimento,
+            Optional<TipoSaborEnum> tipo) {
+        return tipo.map(actualTipo -> estabelecimentoSaborService.listarSabores(idEstabecimento, actualTipo))
+                .orElseGet(() -> estabelecimentoSaborService.listarSabores(idEstabecimento));
     }
 }

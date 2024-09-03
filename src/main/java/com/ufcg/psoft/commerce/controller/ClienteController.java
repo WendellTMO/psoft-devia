@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.controller;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.service.cliente.ClienteService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.Optional;
 
 @RestController
 @RequestMapping(
@@ -71,4 +73,14 @@ public class ClienteController {
             .status(HttpStatus.OK)
             .body("");
     } 
+    
+    @GetMapping("/visualizar-cardapio/{idEstabelecimento}")
+    public ResponseEntity<?> visualizarCardapio(
+            @PathVariable Long idEstabelecimento,
+            @RequestParam Optional<TipoSaborEnum> tipo) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(clienteService.visualizarCardapio(idEstabelecimento, tipo));
+    }
+
 }

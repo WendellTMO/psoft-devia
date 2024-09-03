@@ -3,7 +3,6 @@ package com.ufcg.psoft.commerce.controller;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoAssociacaoService;
@@ -50,34 +49,6 @@ public class EstabelecimentoController {
                 .body(estabelecimentoCRUDService.listar());
     }
 
-    @PostMapping()
-    public ResponseEntity<?> criarEstabelecimento(
-            @RequestBody @Valid EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(estabelecimentoCRUDService.criar(estabelecimentoPostPutRequestDTO));
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<?> atualizarEstabelecimento(
-            @PathVariable Long id,
-            @RequestParam String codigoAcesso,
-            @RequestBody @Valid EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(estabelecimentoCRUDService.alterar(id, codigoAcesso, estabelecimentoPostPutRequestDTO));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<?> excluirEstabelecimento(
-            @PathVariable Long id,
-            @RequestParam String codigoAcesso) {
-        estabelecimentoCRUDService.remover(id, codigoAcesso);
-        return ResponseEntity
-                .status(HttpStatus.NO_CONTENT)
-                .body("");
-    }
-
     @GetMapping("/{id}/cardapio/{saborId}")
     public ResponseEntity<?> recuperarSabor(
             @PathVariable Long id,
@@ -86,25 +57,6 @@ public class EstabelecimentoController {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(estabelecimentoSaborService.recuperarSabor(id, codigoAcesso, saborId));
-    }
-
-    @GetMapping("/{id}/cardapio")
-    public ResponseEntity<?> listarCardapio(
-            @PathVariable Long id,
-            @RequestParam String codigoAcesso) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(estabelecimentoSaborService.listarSabores(id, codigoAcesso));
-    }
-
-    @GetMapping("/{id}/cardapio/tipo")
-    public ResponseEntity<?> listarCardapioPorTipoSabor(
-            @PathVariable Long id,
-            @RequestParam TipoSaborEnum tipo,
-            @RequestParam String codigoAcesso) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(estabelecimentoSaborService.listarSaboresPorTipo(id, tipo, codigoAcesso));
     }
 
     @PostMapping("/{id}/cardapio")

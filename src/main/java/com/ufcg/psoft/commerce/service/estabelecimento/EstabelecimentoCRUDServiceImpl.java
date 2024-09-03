@@ -33,13 +33,10 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     private SaborService saborService;
 
     @Override
-    public EstabelecimentoResponseDTO alterar(Long id, String codigoAcesso,
+    public EstabelecimentoResponseDTO alterar(Long id,
             EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso))
-            throw new CodigoDeAcessoInvalidoException();
 
         modelMapper.map(estabelecimentoPostPutRequestDTO, estabelecimento);
         estabelecimentoRepository.save(estabelecimento);
@@ -58,13 +55,9 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
 
     @Override
     @Transactional
-    public void remover(Long id, String codigoAcesso) {
+    public void remover(Long id) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
 
         saborService.removerPorEstabelecimento(estabelecimento.getId());
 
