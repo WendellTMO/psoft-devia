@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.controller;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.service.cliente.ClienteService;
 import jakarta.validation.Valid;
@@ -72,5 +73,16 @@ public class ClienteController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(clienteService.fazerPedido(id, codigoAcesso, estabelecimentoId, pedidoPostPutRequestDTO));
+    }
+
+    @PatchMapping("/{id}/pedidos/{pedidoId}")
+    public ResponseEntity<?> confirmarPagamento(
+            @PathVariable Long id,
+            @PathVariable Long pedidoId,
+            @RequestParam String codigoAcesso,
+            @RequestBody @Valid PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(clienteService.confirmarPagamento(id, pedidoId, codigoAcesso, pagamentoPatchRequestDTO));
     }
 }

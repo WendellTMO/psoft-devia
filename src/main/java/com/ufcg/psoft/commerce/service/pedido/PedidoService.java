@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.service.pedido;
 
+import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
@@ -22,4 +23,6 @@ public interface PedidoService {
     void removerTodosPorEstabelecimento(Long estabelecimentoId);
 
     void removerTodosPorCliente(Long clienteId);
+
+    PedidoResponseDTO processarPagamento(Long pedidoId, Long clienteId, PagamentoPatchRequestDTO pagamentoPatchRequestDTO);
 }

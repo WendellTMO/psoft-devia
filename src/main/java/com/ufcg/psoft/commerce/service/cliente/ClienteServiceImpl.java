@@ -10,6 +10,7 @@ import jakarta.transaction.Transactional;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
+import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
@@ -86,5 +87,17 @@ public class ClienteServiceImpl implements ClienteService {
         }
 
         return estabelecimentoService.processarPedido(estabelecimentoId, cliente, pedidoPostPutRequestDTO);
+    }
+
+    @Override
+    public PedidoResponseDTO confirmarPagamento(Long id, Long pedidoId, String codigoAcesso,
+            PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
+        Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
+
+        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        return pedidoService.processarPagamento(pedidoId, id, pagamentoPatchRequestDTO);
     }
 }

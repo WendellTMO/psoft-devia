@@ -10,6 +10,9 @@ import com.ufcg.psoft.commerce.repository.ClienteRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.repository.PedidoRepository;
 import com.ufcg.psoft.commerce.repository.SaborRepository;
+
+import jakarta.transaction.Transactional;
+
 import com.ufcg.psoft.commerce.model.Endereco;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Pagamento;
@@ -21,6 +24,8 @@ import com.ufcg.psoft.commerce.model.enums.TamanhoPizzaEnum;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
+import com.ufcg.psoft.commerce.dto.pagamento.PagamentoResponseDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.dto.pizza.PizzaPostPutRequestDTO;
@@ -691,7 +696,6 @@ public class ClienteControllerTests {
                         .pizzas(List.of(pizza))
                         .cliente(cliente)
                         .estabelecimento(estabelecimento)
-                        .pagamento(Pagamento.builder().build())
                         .build());
                 
                 pizzaPostPutRequestDTO = PizzaPostPutRequestDTO.builder()
@@ -719,7 +723,6 @@ public class ClienteControllerTests {
             PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
                         .build();
 
             // Act
@@ -743,7 +746,29 @@ public class ClienteControllerTests {
                     () -> assertEquals(clienteResponse, resultado.getCliente()),
                     () -> assertEquals(enderecoPostPutRequestDTO, enderecoResponseSemId),
                     () -> assertEquals(57.5, resultado.getValorTotal()),
-                    () -> assertEquals(54.625, resultado.getValorFinal())
+                    () -> assertEquals(null, resultado.getValorFinal())
+            );
+
+            PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                        .metodoPagamento(MetodoPagamentoEnum.PIX)
+                        .build();
+
+            // Act
+            String confirmarPagamentoResponse = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            PedidoResponseDTO resultadoConfirmacaoPagamento = objectMapper.readValue(confirmarPagamentoResponse, PedidoResponseDTO.class);
+        
+            assertAll(
+                    () -> assertTrue(resultadoConfirmacaoPagamento.getPagamento().isRealizado()),
+                    () -> assertEquals(resultado.getId(), resultadoConfirmacaoPagamento.getId()),
+                    () -> assertEquals(57.5, resultadoConfirmacaoPagamento.getValorTotal()),
+                    () -> assertEquals(57.5 * 0.95, resultadoConfirmacaoPagamento.getValorFinal())
             );
         }
 
@@ -754,7 +779,6 @@ public class ClienteControllerTests {
             PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .metodoPagamento(MetodoPagamentoEnum.CREDITO)
                         .build();
 
             // Act
@@ -772,7 +796,29 @@ public class ClienteControllerTests {
             // Assert
             assertAll(
                     () -> assertEquals(57.5, resultado.getValorTotal()),
-                    () -> assertEquals(resultado.getValorTotal(), resultado.getValorFinal())
+                    () -> assertEquals(null, resultado.getValorFinal())
+            );
+
+            PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                        .metodoPagamento(MetodoPagamentoEnum.CREDITO)
+                        .build();
+
+            // Act
+            String confirmarPagamentoResponse = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            PedidoResponseDTO resultadoConfirmacaoPagamento = objectMapper.readValue(confirmarPagamentoResponse, PedidoResponseDTO.class);
+        
+            assertAll(
+                    () -> assertTrue(resultadoConfirmacaoPagamento.getPagamento().isRealizado()),
+                    () -> assertEquals(resultado.getId(), resultadoConfirmacaoPagamento.getId()),
+                    () -> assertEquals(57.5, resultadoConfirmacaoPagamento.getValorTotal()),
+                    () -> assertEquals(resultadoConfirmacaoPagamento.getValorTotal(), resultadoConfirmacaoPagamento.getValorFinal())
             );
 
         }
@@ -784,7 +830,6 @@ public class ClienteControllerTests {
             PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .metodoPagamento(MetodoPagamentoEnum.DEBITO)
                         .build();
 
             // Act
@@ -802,37 +847,65 @@ public class ClienteControllerTests {
             // Assert
             assertAll(
                     () -> assertEquals(57.5, resultado.getValorTotal()),
-                    () -> assertEquals(57.5 * 0.975, resultado.getValorFinal())
+                    () -> assertEquals(null, resultado.getValorFinal())
+            );
+
+            PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                        .metodoPagamento(MetodoPagamentoEnum.DEBITO)
+                        .build();
+
+            // Act
+            String confirmarPagamentoResponse = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            PedidoResponseDTO resultadoConfirmacaoPagamento = objectMapper.readValue(confirmarPagamentoResponse, PedidoResponseDTO.class);
+        
+            assertAll(
+                    () -> assertTrue(resultadoConfirmacaoPagamento.getPagamento().isRealizado()),
+                    () -> assertEquals(resultado.getId(), resultadoConfirmacaoPagamento.getId()),
+                    () -> assertEquals(57.5, resultadoConfirmacaoPagamento.getValorTotal()),
+                    () -> assertEquals(57.5 * 0.975, resultadoConfirmacaoPagamento.getValorFinal())
             );
 
         }
 
         @Test
-        @DisplayName("Quando fazemos um novo pedido com dados válidos sem passar método de pagamento (usa o padrão CREDITO)")
-        void quandoRealizamosPedidoValidoComMetodoPagamentoPadrao() throws Exception {
+        @DisplayName("Quando o cliente tenta confirmar pagamento de um pedido de outro cliente")
+        void quandoTentamosConfirmarPagamentoDeOutroCliente() throws Exception {
             // Arrange
-            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
+            Endereco endereco = modelMapper.map(enderecoPostPutRequestDTO, Endereco.class);
+            Cliente cliente2 = clienteRepository.save(Cliente.builder()
+                .nome("Cliente Dois da Silva")
+                .endereco(endereco)
+                .codigoAcesso("123456")
+                .build()
+            );
+
+            // Act
+            PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                        .metodoPagamento(MetodoPagamentoEnum.DEBITO)
                         .build();
 
             // Act
-            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+            String confirmarPagamentoResponse = driver.perform(patch(URI_CLIENTES + "/" + cliente2.getId() + "/pedidos/" + pedido.getId())
                             .contentType(MediaType.APPLICATION_JSON)
                             .param("codigoAcesso", cliente.getCodigoAcesso())
-                            .param("estabelecimentoId", estabelecimento.getId().toString())
-                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                    .andExpect(status().isCreated()) // Codigo 201
+                            .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
-            PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+            
 
-            // Assert
-            assertAll(
-                    () -> assertEquals(57.5, resultado.getValorTotal()),
-                    () -> assertEquals(resultado.getValorTotal(), resultado.getValorFinal())
-            );
+            CustomErrorType resultado = objectMapper.readValue(confirmarPagamentoResponse, CustomErrorType.class);
+
+             // Assert
+            assertEquals("Nao foi encontrado registro do pedido consultado para este cliente!", resultado.getMessage());
 
         }
 
@@ -842,7 +915,6 @@ public class ClienteControllerTests {
             // Arrange
             PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
                         .build();
 
             // Act
@@ -866,7 +938,7 @@ public class ClienteControllerTests {
                     () -> assertNotNull(resultado.getId()),
                     () -> assertEquals(clienteResponse, resultado.getCliente()),
                     () -> assertEquals(57.5, resultado.getValorTotal()),
-                    () -> assertEquals(54.625, resultado.getValorFinal()),
+                    () -> assertEquals(null, resultado.getValorFinal()),
                     () -> assertEquals(enderecoClienteSemId, enderecoResponseSemId)
             );
 
@@ -879,7 +951,6 @@ public class ClienteControllerTests {
             PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
                         .build();
 
             // Act
@@ -905,7 +976,6 @@ public class ClienteControllerTests {
             PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
                         .build();
 
             // Act
@@ -939,7 +1009,6 @@ public class ClienteControllerTests {
             PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
                         .build();
 
             // Act
@@ -955,7 +1024,8 @@ public class ClienteControllerTests {
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
             // Assert
-            assertEquals("O sabor consultado nao existe!", resultado.getMessage());
+            assertEquals("O sabor 'Sabor Inexistente' com id 39"
+                        + " nao eh oferecido pelo estabelecimento com id " + estabelecimento.getId() + ".", resultado.getMessage());
         }
 
         @Test
@@ -966,7 +1036,6 @@ public class ClienteControllerTests {
             PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
                         .build();
 
             // Act
@@ -982,7 +1051,8 @@ public class ClienteControllerTests {
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
             // Assert
-            assertEquals("O sabor consultado nao existe!", resultado.getMessage());
+            assertEquals("O sabor '" + saborResponseDTO3.getNome() + "' com id " + saborResponseDTO3.getId()
+                                + " nao eh oferecido pelo estabelecimento com id " + estabelecimento.getId() + ".", resultado.getMessage());
         }
 
         @Test
@@ -991,7 +1061,6 @@ public class ClienteControllerTests {
             // Arrange
             PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
                         .build();
 
             // Act
@@ -1019,7 +1088,6 @@ public class ClienteControllerTests {
             PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of())
                         .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
                         .build();
 
             // Act

@@ -34,8 +34,8 @@ public class Pedido {
     private List<Pizza> pizzas;
 
     @JsonProperty("pagamento")
-    @OneToOne(optional = false, cascade = CascadeType.ALL)
-    @JoinColumn(name = "pagamento_id", nullable = false)
+    @OneToOne(optional = true, cascade = CascadeType.ALL)
+    @JoinColumn(name = "pagamento_id")
     private Pagamento pagamento;
 
     @JsonProperty("estabelecimento")
@@ -49,18 +49,16 @@ public class Pedido {
     private Cliente cliente;
 
     @JsonProperty("enderecoEntrega")
-    @OneToOne(optional = false, cascade = CascadeType.ALL)
-    @JoinColumn(name = "endereco_id", nullable = false)
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "endereco_id")
     private Endereco enderecoEntrega;
 
     @JsonProperty("valorTotal")
-    @Column(nullable = false)
-    @Setter(value = AccessLevel.PRIVATE)
+    @Column(nullable = true)
     private Double valorTotal;
 
     @JsonProperty("valorFinal")
-    @Column(nullable = false)
-    @Setter(value = AccessLevel.PRIVATE)
+    @Column(nullable = true)
     private Double valorFinal;
 
     @JsonProperty("dataPedido")
@@ -69,26 +67,4 @@ public class Pedido {
     @CreationTimestamp
     private LocalDateTime dataPedido;
 
-    @PrePersist
-    private void onPrePersist() {
-        if(enderecoEntrega == null){
-            Endereco endereco = Endereco.builder()
-                    .rua(cliente.getEndereco().getRua())
-                    .bairro(cliente.getEndereco().getBairro())
-                    .cep(cliente.getEndereco().getCep())
-                    .complemento(cliente.getEndereco().getComplemento())
-                    .numero(cliente.getEndereco().getNumero())
-                    .build();
-            setEnderecoEntrega(endereco);
-        }
-        calcularValoresPedido();
-    }
-
-    @PreUpdate
-    private void calcularValoresPedido() {
-        valorTotal = pizzas.stream()
-                .reduce(0.0, (subtotal, pizza) -> subtotal + pizza.calcularPrecoPizza(), Double::sum);
-
-        valorFinal = pagamento.calcularValorFinal(valorTotal);
-    }
 }

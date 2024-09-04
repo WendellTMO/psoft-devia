@@ -5,8 +5,6 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pizza.PizzaPostPutRequestDTO;
-import com.ufcg.psoft.commerce.model.enums.MetodoPagamentoEnum;
-
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -19,11 +17,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PedidoPostPutRequestDTO {
-
-    @JsonProperty("metodoPagamento")
-    @Builder.Default
-    private MetodoPagamentoEnum metodoPagamento = MetodoPagamentoEnum.CREDITO;
-
     @JsonProperty("enderecoEntrega")
     private EnderecoPostPutRequestDTO enderecoEntrega;
 
