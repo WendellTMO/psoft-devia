@@ -16,18 +16,19 @@ import com.ufcg.psoft.commerce.repository.SaborRepository;
 import jakarta.transaction.Transactional;
 
 import com.ufcg.psoft.commerce.model.Endereco;
-import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Sabor;
-import com.ufcg.psoft.commerce.model.Veiculo;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
-import com.ufcg.psoft.commerce.model.enums.TipoVeiculoEnum;
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
+import com.ufcg.psoft.commerce.model.Entregador;
+import com.ufcg.psoft.commerce.model.Veiculo;
+import com.ufcg.psoft.commerce.model.enums.TipoVeiculoEnum;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
-import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
+
 import org.junit.jupiter.api.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +37,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -52,6 +56,9 @@ public class ClienteControllerTests {
     final String URI_CLIENTES = "/cliente";
     final String URI_ESTABELECIMENTOS = "/estabelecimento";
 
+    private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+    private final PrintStream originalOut = System.out;
+
     String URI_SABORES_ESTABELECIMENTO;
 
     @Autowired
@@ -60,21 +67,23 @@ public class ClienteControllerTests {
     @Autowired
     ClienteRepository clienteRepository;
 
+    @Autowired
+    EstabelecimentoRepository estabelecimentoRepository;
+
+    @Autowired
+    SaborRepository saborRepository;
+
     ModelMapper modelMapper = new ModelMapper();
 
     ObjectMapper objectMapper = new ObjectMapper();
 
     Cliente cliente;
 
-    ClientePostPutRequestDTO clientePostPutRequestDTO;
-
-    @Autowired
-    EstabelecimentoRepository estabelecimentoRepository;
-    
-    @Autowired
-    SaborRepository saborRepository;
-
     Estabelecimento estabelecimento;
+
+    Sabor sabor;
+
+    ClientePostPutRequestDTO clientePostPutRequestDTO;
 
     EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO;
 
@@ -86,14 +95,17 @@ public class ClienteControllerTests {
     
     SaborPutRequestDTO outroSaborPutRequestDTO;
     
-    Sabor sabor;
     Sabor outroSabor;
     
     @BeforeEach
     void setup() {
         // Object Mapper suporte para LocalDateTime
         objectMapper.registerModule(new JavaTimeModule());
-
+    
+        estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
+                .codigoAcesso("123456")
+                .build());
+    
         cliente = clienteRepository.save(Cliente.builder()
                 .nome("Cliente Um da Silva")
                 .endereco(
@@ -105,9 +117,11 @@ public class ClienteControllerTests {
                         .cep("12345-678")
                         .build()
                 )
+                .saboresInteresse(new ArrayList<>())
                 .codigoAcesso("123456")
                 .build()
         );
+    
         clientePostPutRequestDTO = ClientePostPutRequestDTO.builder()
                 .nome(cliente.getNome())
                 .endereco(
@@ -121,6 +135,17 @@ public class ClienteControllerTests {
                 )
                 .codigoAcesso(cliente.getCodigoAcesso())
                 .build();
+    
+        sabor = saborRepository.save(Sabor.builder()
+                .nome("Calabresa")
+                .tipo(TipoSaborEnum.SALGADA)
+                .valorM(25.50)
+                .valorG(32.5)
+                .estabelecimento(estabelecimento)
+                .clientesInteressados(new ArrayList<>())
+                .disponivel(false)
+                .build());
+        System.setOut(new PrintStream(outContent));
     }
     
     @BeforeEach
@@ -160,6 +185,7 @@ public class ClienteControllerTests {
         clienteRepository.deleteAll();
         saborRepository.deleteAll();
         estabelecimentoRepository.deleteAll();
+        System.setOut(originalOut);
     }
 
     @Nested
@@ -673,6 +699,180 @@ public class ClienteControllerTests {
         }
     }
     @Nested
+    @DisplayName("Conjunto de casos de verificação de interesse")
+    class ClienteVerificacaoInteresse {
+
+        @Test
+        @DisplayName("Quando o cliente se interessa por um sabor")
+        @Transactional
+        void quandoClienteInteressaSabor() throws Exception {
+            // Arrange
+            // nenhuma necessidade além do setup()
+
+            // Act
+            String responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .andExpect(status().isOk())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+            
+            // Assert
+            assertAll(
+                () -> assertTrue(cliente.getSaboresInteresse().contains(sabor)),
+                () -> assertTrue(sabor.getClientesInteressados().contains(cliente))
+            );
+        }
+
+        @Test
+        @DisplayName("Quando o cliente se interessa por um sabor e sabor é apagado")
+        @Transactional
+        void quandoClienteInteressaSaborQuePosteriormenteEapagado() throws Exception {
+            // Arrange
+            // nenhuma necessidade além do setup()
+
+            // Act
+            String response1JsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .andExpect(status().isOk())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+            System.err.println(estabelecimento.getCodigoAcesso());
+
+            String response2JsonString = driver.perform(delete("/estabelecimento/" + estabelecimento.getId() + "/cardapio/" + sabor.getId())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+            .andExpect(status().isNoContent()) // Codigo 204
+            .andDo(print())
+            .andReturn().getResponse().getContentAsString();
+            
+            // Assert
+            assertAll(
+                () -> assertFalse(cliente.getSaboresInteresse().contains(sabor))
+            );
+        }
+
+        @Test
+        @DisplayName("Quando o cliente se interessa por um sabor inexistente")
+        // @Transactional
+        void quandoClienteInteressaSaborInexistente() throws Exception {
+            // Arrange
+            // nenhuma necessidade além do setup()
+
+            // Act
+            String responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + 1001)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .andExpect(status().isBadRequest())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O sabor consultado nao existe!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando o cliente inexistente se interessa por um sabor")
+        @Transactional
+        void quandoClienteInexistenteInteressaSabor() throws Exception {
+            // Arrange
+            // nenhuma necessidade além do setup()
+
+            // Act
+            String responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + 1001 + "/interesses/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .andExpect(status().isBadRequest())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O cliente consultado nao existe!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando o cliente com codigo de acesso invalido se interessa por um sabor")
+        @Transactional
+        void quandoClienteCodigoInvalidoInteressaSabor() throws Exception {
+            // Arrange
+            // nenhuma necessidade além do setup()
+
+            // Act
+            String responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", "codigoInvalido"))
+                    .andExpect(status().isBadRequest())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("Codigo de acesso invalido!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando o cliente se interessa por um sabor disponivel")
+        @Transactional
+        void quandoClienteInteressaSaborDisponivel() throws Exception {
+            // Arrange
+            sabor.setDisponivel(true);
+
+            // Act
+            String responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .andExpect(status().isBadRequest())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("Sabor disponivel!\n", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando o sabor fica disponivel")
+        @Transactional
+        void quandoSaborInteressadoFicaDisponivel() throws Exception {
+            // Arrange
+
+            // Act
+            driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+
+            SaborPutRequestDTO novoSaborPutRequestDTO = SaborPutRequestDTO.builder()
+                .nome("Calabresa")
+                .tipo(TipoSaborEnum.SALGADA)
+                .valorM(25.50)
+                .valorG(32.5)
+                .disponivel(true)
+                .build();
+
+            driver.perform(put("/estabelecimento" + "/" + estabelecimento.getId() + "/cardapio" + "/" + sabor.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", estabelecimento.getCodigoAcesso())
+                            .content(objectMapper.writeValueAsString(novoSaborPutRequestDTO)))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andReturn().getResponse().getContentAsString();
+
+            String textoEsperado = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
+            +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + "'!";
+
+            // Assert
+            assertTrue(outContent.toString().contains(textoEsperado));
+        }
+    }
+
     @DisplayName("Conjunto de casos de verificação da listagem dos sabores por meio do cardapio")
     class EstabelecimentoVerificacaoCardapio {
 
@@ -710,7 +910,7 @@ public class ClienteControllerTests {
                 .disponivel(false)
                 .build();
 
-// Act
+            // Act
             driver.perform(put(URI_SABORES_ESTABELECIMENTO + "/" + saborId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", estabelecimento.getCodigoAcesso())
@@ -735,7 +935,6 @@ public class ClienteControllerTests {
             );
         }
 
-        @Test
         @Transactional
         @DisplayName("Quando listamos todos os sabores salgados")
         void quandoListamosSaboresSalgados() throws Exception {
@@ -786,6 +985,7 @@ public class ClienteControllerTests {
                 () -> assertTrue(resultado.get(0).isDisponivel())
             );
         }
+
     @Test
     @Transactional
     @DisplayName("Quando buscamos por todos sabores salvos do estabelecimento")
@@ -837,6 +1037,7 @@ public class ClienteControllerTests {
         // Assert
         assertEquals(3, resultado.size());
     }
+
     @Test
     @Transactional
     @DisplayName("Quando listamos por sabores de estabelecimento inválido")

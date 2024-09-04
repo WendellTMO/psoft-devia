@@ -3,6 +3,10 @@ package com.ufcg.psoft.commerce.service.cliente;
 import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
+import com.ufcg.psoft.commerce.service.sabor.SaborService;
+
+import jakarta.transaction.Transactional;
+
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoSaborService;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
@@ -25,6 +29,10 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Autowired
     ClienteRepository clienteRepository;
+
+    @Autowired
+    SaborService saborService;
+
     @Autowired
     ModelMapper modelMapper;
     @Autowired
@@ -71,6 +79,18 @@ public class ClienteServiceImpl implements ClienteService {
         return modelMapper.map(cliente, ClienteResponseDTO.class);
     }
 
+    @Override
+    @Transactional
+    public void demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
+        Cliente cliente = clienteRepository.findById(id)
+            .orElseThrow(ClienteNaoExisteException::new);
+
+        if (cliente.getCodigoAcesso() != codigoAcesso){
+            throw new CodigoDeAcessoInvalidoException();
+        }
+        saborService.adicionarClienteInteressado(saborId, cliente);
+    }
+    
     @Override
     public List<SaborResponseDTO> visualizarCardapio(Long idEstabecimento,
             Optional<TipoSaborEnum> tipo) {

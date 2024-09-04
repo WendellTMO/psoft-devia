@@ -19,5 +19,7 @@ public interface ClienteService {
 
     void remover(Long id, String codigoAcesso);
 
+    void demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso);
+    
     List<SaborResponseDTO> visualizarCardapio(Long idEstabelecimento, Optional<TipoSaborEnum> tipo);
 }

@@ -62,7 +62,17 @@ public class ClienteController {
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body("");
-    }
+    } 
+    @PatchMapping("/{id}/interesses/{saborId}")
+    public ResponseEntity<?> demonstrarInteresseSabor(
+            @PathVariable Long id,
+            @PathVariable Long saborId,
+            @RequestParam String codigoAcesso) {
+        clienteService.demonstrarInteresseSabor(id, saborId, codigoAcesso);
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body("");
+    } 
     
     @GetMapping("/visualizar-cardapio/{idEstabelecimento}")
     public ResponseEntity<?> visualizarCardapio(

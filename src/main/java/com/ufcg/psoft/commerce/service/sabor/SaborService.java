@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
+import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
@@ -27,4 +28,6 @@ public interface SaborService {
     List<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor);
 
     SaborResponseDTO recuperar(Long id, Long estabelecimentoId);
+
+    void adicionarClienteInteressado(Long id, Cliente cliente);
 }
