@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.dto.estabelecimento;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -29,9 +30,9 @@ public class EstabelecimentoDetailResponseDTO {
     private Set<EntregadorResponseDTO> entregadores;
 
     @JsonProperty("sabores")
-    private Set<SaborResponseDTO> sabores;
+    private List<SaborResponseDTO> sabores;
 
-    public EstabelecimentoDetailResponseDTO(Estabelecimento estabelecimento, Set<SaborResponseDTO> sabores) {
+    public EstabelecimentoDetailResponseDTO(Estabelecimento estabelecimento, List<SaborResponseDTO> sabores) {
         this.id = estabelecimento.getId();
         this.nome = estabelecimento.getNome();
         this.entregadores = estabelecimento.getEntregadores().stream()

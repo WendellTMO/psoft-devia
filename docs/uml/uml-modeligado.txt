@@ -1,4 +1,3 @@
-// E o get? Deveríamos ter um get da classe composta? Ou deveria também ser só delegações para os atributos?
 Cliente
 composes Endereco
 ---
@@ -51,24 +50,27 @@ aggregates Entregador
 composes Sabor
 ---
 - codigoAcesso: String
-- entregadores: Collection<Entregador>
-- sabores: Collection<Sabor>
+- entregadores: Set<Entregador>
+- sabores: Set<Sabor>
 ---
 + Estabelecimento(codigoAcesso: String)
 + getCodigoAcesso(): String
-+ getEntregadores(): Collection<Entregador>
-+ getSabores(): Collection<Sabor>
-+ setCodigoAcesso(novoCodigo: String): void
-+ addSabor(nomeSabor: String, tipoSabor: TipoSaborEnum, valorTamGrande: double, valorTamMedio: double): void   
-+ addEntregador(novoEntregador: Entregador): void
-+ removeEntregador(entregadorASerRemovido: Entregador): void
-+ removeSabor(saborId: String): void
++ getEntregadores(): Set<Entregador>
++ getSabores(): Set<Sabor>
++ setCodigoAcesso(novoCodigoAcesso: String): void
++ setEntregadores(novosEntregadores: Set<Entregador>): void
++ setSabores(novosSabores: Set<Sabor>): void
++ addEntregador(entregador: Entregador): void
++ addSabor(sabor: Sabor): void
++ removeEntregador(entregador: Entregador): void
++ removeSabor(sabor: Sabor): void
 + hashCode(): int
 + equals(obj: Object): boolean
 + toString(): String
 ---
 
 Sabor
+directionalAssociation Cliente, TipoSaborEnum
 ---
 - nome: String
 - tipo: TipoSaborEnum
@@ -94,17 +96,58 @@ Sabor
 
 Pizza
 aggregates Sabor
+directionalAssociation TamanhoSaborEnum
 ---
-- tamanho: TamanhoPizzaEnum
-- sabor1: Sabor
+- sabor: Sabor
 - sabor2: Sabor
+- tamanho: TamanhoPizzaEnum
 ---
-+ Pizza(tamanho: TamanhoPizzaEnum, sabor1: Sabor, sabor2: Sabor)
-+ getSabor1(): Sabor
++ Pizza(sabor: Sabor, tamanho: TamanhoPizzaEnum)
++ Pizza(sabor: Sabor, sabor2: Sabor, tamanho: TamanhoPizzaEnum)
++ getSabor(): Sabor
 + getSabor2(): Sabor
-+ setSabor1(novoSabor: Sabor): void
-+ setSabor2(novoSabor: Sabor): void
++ setSabor2(novoSabor2: Sabor): void
++ setSabor(novoSabor: Sabor): void
 + calcularPreco(): double
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Pedido
+aggregates Estabelecimento, Cliente
+composes Endereco, Pizza, Pagamento
+---
+- pizzas: Set<Pizza>
+- enderecoEntrega: Endereco
+- pagamento: Pagamento
+- cliente: Cliente
+- estabelecimento: Estabelecimento
+---
++ Pedido(pizzas: Set<Pizza>, enderecoEntrega: Endereco, pagamento: Pagamento, cliente: Cliente, estabelecimento: Estabelecimento)
++ Pedido(pizzas: Set<Pizza>, pagamento: Pagamento, cliente: Cliente, estabelecimento: Estabelecimento)
++ getPizzas(): Set<Pizza>
++ getEnderecoEntrega(): Endereco
++ getPagamento(): Pagamento
++ getCliente(): Cliente
++ getEstabelecimento(): Estabelecimento
++ setPizzas(pizzas: Set<Pizza>): void
++ setEnderecoEntrega(novoEnderecoEntrega: Endereco): void
++ setPagamento(novoPagamento: Pagamento): void
++ setCliente(novoCliente: Cliente): void
++ setEstabelecimento(novoEstabelecimento: Estabelecimento): void
++ calcularPrecoTotal(): double
++ hashCode(): int
++ equals(obj: Object): boolean
++ toString(): String
+---
+
+Pagamento
+---
+- realizado: Boolean
+- metodoPagamento: MetodoPagamentoEnum
+---
++ Pagamento(realizado: Boolean, metodoPagamento: MetodoPagamentoEnum)
 + hashCode(): int
 + equals(obj: Object): boolean
 + toString(): String
@@ -149,6 +192,7 @@ composes Veiculo
 ---
 
 Veiculo
+directionalAssociation TipoVeiculoEnum
 ---
 - placa: String
 - tipo: TipoVeiculoEnum

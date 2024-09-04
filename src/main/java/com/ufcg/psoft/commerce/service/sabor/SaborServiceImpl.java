@@ -1,6 +1,10 @@
 package com.ufcg.psoft.commerce.service.sabor;
 
 import com.ufcg.psoft.commerce.repository.SaborRepository;
+
+import jakarta.transaction.Transactional;
+
+import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Pizza;
 import com.ufcg.psoft.commerce.model.Sabor;
@@ -9,6 +13,7 @@ import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.SaborNaoExisteException;
+import com.ufcg.psoft.commerce.exception.SaborDisponivelException;
 
 import org.modelmapper.ModelMapper;
 
@@ -16,8 +21,8 @@ import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -30,37 +35,58 @@ public class SaborServiceImpl implements SaborService {
     ModelMapper modelMapper;
 
     @Override
+    @Transactional
     public SaborResponseDTO alterar(Long id, SaborPutRequestDTO saborPostPutDTO) {
         Sabor sabor = repository.findById(id).orElseThrow(SaborNaoExisteException::new);
-
+        Boolean statusAnteriorSabor = sabor.isDisponivel();
+        
         modelMapper.map(saborPostPutDTO, sabor);
 
-        repository.save(sabor);
-
+        if(statusAnteriorSabor == false && sabor.isDisponivel()){
+            notificarClientesInteressados(sabor);
+        }
+        
         return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
     }
 
-    @Override
+    @Transactional
+    private void notificarClientesInteressados(Sabor sabor){
+        for(Cliente cliente : sabor.getClientesInteressados()){
+            String notificacao = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
+            +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + "'!";
+            
+            System.out.println(notificacao);
+
+            cliente.getSaboresInteresse().remove(sabor);
+        }
+        sabor.setClientesInteressados(new ArrayList<>());
+    }
+
+    @Override 
     public void remover(Long id) {
         Sabor sabor = repository.findById(id).orElseThrow(SaborNaoExisteException::new);
+        
+        for(Cliente cliente : sabor.getClientesInteressados()){
+            cliente.getSaboresInteresse().remove(sabor);
+        }
 
         repository.delete(sabor);
     }
 
     @Override
-    public Set<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor) {
-        return repository.findAllByEstabelecimentoIdAndTipo(estabelecimentoId, tipoSabor)
-                .stream()
-                .map(SaborResponseDTO::new)
-                .collect(Collectors.toSet());
+    public List<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor) {
+        return repository.findAllByEstabelecimentoIdAndTipoOrderByDisponivelDesc(estabelecimentoId, tipoSabor)
+                        .stream()
+                        .map(SaborResponseDTO::new)
+                        .collect(Collectors.toList());
     }
 
     @Override
-    public Set<SaborResponseDTO> recuperar(Long estabelecimentoId) {
-        return repository.findAllByEstabelecimentoId(estabelecimentoId)
-                .stream()
-                .map(SaborResponseDTO::new)
-                .collect(Collectors.toSet());
+    public List<SaborResponseDTO> recuperar(Long estabelecimentoId) {
+        return repository.findByEstabelecimentoIdOrderByDisponivelDesc(estabelecimentoId)
+                        .stream()
+                        .map(SaborResponseDTO::new)
+                        .collect(Collectors.toList());
     }
 
     @Override
@@ -69,14 +95,6 @@ public class SaborServiceImpl implements SaborService {
                 .orElseThrow(SaborNaoExisteException::new);
 
         return modelMapper.map(sabor, SaborResponseDTO.class);
-    }
-
-    @Override
-    public Set<SaborResponseDTO> recuperar(Long estabelecimentoId, Boolean disponivel) {
-        return repository.findAllByEstabelecimentoIdAndDisponivel(estabelecimentoId, disponivel)
-                .stream()
-                .map(SaborResponseDTO::new)
-                .collect(Collectors.toSet());
     }
 
     @Override
@@ -110,5 +128,18 @@ public class SaborServiceImpl implements SaborService {
                                 + " nao eh oferecido pelo estabelecimento com id " + estabelecimentoId + ".");
                     });
         });
+    }
+
+    @Transactional
+    public void adicionarClienteInteressado(Long id, Cliente cliente){
+        Sabor sabor = repository.findById(id)
+            .orElseThrow(SaborNaoExisteException::new);
+
+        if(sabor.isDisponivel()){
+            throw new SaborDisponivelException();
+        }
+        
+        sabor.getClientesInteressados().add(cliente);
+        cliente.getSaboresInteresse().add(sabor);
     }
 }

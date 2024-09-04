@@ -13,11 +13,17 @@ import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
+import com.ufcg.psoft.commerce.service.sabor.SaborService;
+
+import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoSaborService;
+import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import java.util.Optional;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,10 +32,19 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Autowired
     ClienteRepository clienteRepository;
+
+    @Autowired
+    SaborService saborService;
+
     @Autowired
     ModelMapper modelMapper;
+
     @Autowired
-    private EstabelecimentoPedidoService estabelecimentoService;
+    private EstabelecimentoSaborService estabelecimentoSaborService;
+    
+    @Autowired
+    private EstabelecimentoPedidoService estabelecimentoPedidoService;
+
     @Autowired
     private PedidoService pedidoService;
 
@@ -86,7 +101,7 @@ public class ClienteServiceImpl implements ClienteService {
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return estabelecimentoService.processarPedido(estabelecimentoId, cliente, pedidoPostPutRequestDTO);
+        return estabelecimentoPedidoService.processarPedido(estabelecimentoId, cliente, pedidoPostPutRequestDTO);
     }
 
     @Override
@@ -100,4 +115,23 @@ public class ClienteServiceImpl implements ClienteService {
 
         return pedidoService.processarPagamento(pedidoId, id, pagamentoPatchRequestDTO);
     }
+
+    @Transactional
+    public void demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
+        Cliente cliente = clienteRepository.findById(id)
+            .orElseThrow(ClienteNaoExisteException::new);
+
+        if (cliente.getCodigoAcesso() != codigoAcesso){
+            throw new CodigoDeAcessoInvalidoException();
+        }
+        saborService.adicionarClienteInteressado(saborId, cliente);
+    }
+    
+    @Override
+    public List<SaborResponseDTO> visualizarCardapio(Long idEstabecimento,
+            Optional<TipoSaborEnum> tipo) {
+        return tipo.map(actualTipo -> estabelecimentoSaborService.listarSabores(idEstabecimento, actualTipo))
+                .orElseGet(() -> estabelecimentoSaborService.listarSabores(idEstabecimento));
+    }
+
 }

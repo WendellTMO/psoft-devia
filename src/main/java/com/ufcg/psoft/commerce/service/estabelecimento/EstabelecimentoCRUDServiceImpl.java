@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoDetailResponseDTO;
-import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
@@ -37,13 +36,10 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     private PedidoService pedidoService;
 
     @Override
-    public EstabelecimentoDetailResponseDTO alterar(Long id, String codigoAcesso,
+    public EstabelecimentoDetailResponseDTO alterar(Long id,
             EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso))
-            throw new CodigoDeAcessoInvalidoException();
 
         modelMapper.map(estabelecimentoPostPutRequestDTO, estabelecimento);
         estabelecimentoRepository.save(estabelecimento);
@@ -62,13 +58,9 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
 
     @Override
     @Transactional
-    public void remover(Long id, String codigoAcesso) {
+    public void remover(Long id) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
 
         saborService.removerPorEstabelecimento(estabelecimento.getId());
 

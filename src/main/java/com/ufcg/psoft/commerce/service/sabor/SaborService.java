@@ -1,6 +1,5 @@
 package com.ufcg.psoft.commerce.service.sabor;
 
-import java.util.Set;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -8,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
+import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Pizza;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
@@ -23,15 +23,15 @@ public interface SaborService {
 
     void removerPorEstabelecimento(Long estabelecimentoId);
 
-    Set<SaborResponseDTO> recuperar(Long estabelecimentoId);
+    List<SaborResponseDTO> recuperar(Long estabelecimentoId);
 
-    Set<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor);
-
-    Set<SaborResponseDTO> recuperar(Long estabelecimentoId, Boolean disponivel);
+    List<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor);
 
     SaborResponseDTO recuperar(Long id, Long estabelecimentoId);
 
     boolean existe(Long id, Long estabelecimentoId);
 
     void validarExistenciaSaboresPizzas(List<Pizza> pizzas, Long estabelecimentoId);
+
+    void adicionarClienteInteressado(Long id, Cliente cliente);
 }

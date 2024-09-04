@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.controller;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.service.cliente.ClienteService;
@@ -10,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.Optional;
 
 @RestController
 @RequestMapping(
@@ -62,6 +64,26 @@ public class ClienteController {
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body("");
+    }
+    
+    @PatchMapping("/{id}/interesses/{saborId}")
+    public ResponseEntity<?> demonstrarInteresseSabor(
+            @PathVariable Long id,
+            @PathVariable Long saborId,
+            @RequestParam String codigoAcesso) {
+        clienteService.demonstrarInteresseSabor(id, saborId, codigoAcesso);
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body("");
+    } 
+    
+    @GetMapping("/visualizar-cardapio/{idEstabelecimento}")
+    public ResponseEntity<?> visualizarCardapio(
+            @PathVariable Long idEstabelecimento,
+            @RequestParam Optional<TipoSaborEnum> tipo) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(clienteService.visualizarCardapio(idEstabelecimento, tipo));
     }
 
     @PostMapping("/{id}/pedidos")
