@@ -6,6 +6,7 @@ import jakarta.transaction.Transactional;
 
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.Pizza;
 import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
@@ -15,13 +16,15 @@ import com.ufcg.psoft.commerce.exception.SaborNaoExisteException;
 import com.ufcg.psoft.commerce.exception.SaborDisponivelException;
 
 import org.modelmapper.ModelMapper;
+
+import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class SaborServiceImpl implements SaborService {
@@ -80,7 +83,6 @@ public class SaborServiceImpl implements SaborService {
 
     @Override
     public List<SaborResponseDTO> recuperar(Long estabelecimentoId) {
-
         return repository.findByEstabelecimentoIdOrderByDisponivelDesc(estabelecimentoId)
                         .stream()
                         .map(SaborResponseDTO::new)
@@ -102,7 +104,7 @@ public class SaborServiceImpl implements SaborService {
         sabor.setEstabelecimento(estabelecimento);
         repository.save(sabor);
         return new SaborResponseDTO(sabor);
-        
+
     }
 
     @Override
@@ -111,6 +113,23 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
+    public boolean existe(Long id, Long estabelecimentoId) {
+        return repository.existsByIdAndEstabelecimentoId(id, estabelecimentoId);
+    }
+
+    public void validarExistenciaSaboresPizzas(List<Pizza> pizzas, Long estabelecimentoId) {
+        pizzas.forEach(pizza -> {
+            Stream.of(pizza.getSaborUm(), pizza.getSaborDois())
+                    .filter(Objects::nonNull)
+                    .filter(sabor -> !existe(sabor.getId(), estabelecimentoId))
+                    .findAny()
+                    .ifPresent(sabor -> {
+                        throw new SaborNaoExisteException("O sabor '" + sabor.getNome() + "' com id " + sabor.getId()
+                                + " nao eh oferecido pelo estabelecimento com id " + estabelecimentoId + ".");
+                    });
+        });
+    }
+
     @Transactional
     public void adicionarClienteInteressado(Long id, Cliente cliente){
         Sabor sabor = repository.findById(id)

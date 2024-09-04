@@ -25,6 +25,10 @@ public class Estabelecimento {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
+    @JsonProperty("nome")
+    @Column(nullable = false)
+    private String nome;
+
     @JsonProperty("entregadores")
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinTable(

@@ -3,18 +3,21 @@ package com.ufcg.psoft.commerce.service.cliente;
 import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
-import com.ufcg.psoft.commerce.service.sabor.SaborService;
+import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoPedidoService;
+import com.ufcg.psoft.commerce.service.pedido.PedidoService;
 
 import jakarta.transaction.Transactional;
 
-import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoSaborService;
-import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
+import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
+import com.ufcg.psoft.commerce.service.sabor.SaborService;
+
+import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoSaborService;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
-import com.ufcg.psoft.commerce.model.Estabelecimento;
-import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 import org.modelmapper.ModelMapper;
@@ -35,8 +38,15 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Autowired
     ModelMapper modelMapper;
+
     @Autowired
-    EstabelecimentoSaborService estabelecimentoSaborService;
+    private EstabelecimentoSaborService estabelecimentoSaborService;
+    
+    @Autowired
+    private EstabelecimentoPedidoService estabelecimentoPedidoService;
+
+    @Autowired
+    private PedidoService pedidoService;
 
     @Override
     public ClienteResponseDTO alterar(Long id, String codigoAcesso, ClientePostPutRequestDTO clientePostPutRequestDTO) {
@@ -57,11 +67,14 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     @Override
+    @Transactional
     public void remover(Long id, String codigoAcesso) {
         Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
         if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
+
+        pedidoService.removerTodosPorCliente(id);
         clienteRepository.delete(cliente);
     }
 
@@ -80,6 +93,29 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     @Override
+    public PedidoResponseDTO fazerPedido(Long id, String codigoAcesso, Long estabelecimentoId,
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO) {
+        Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
+
+        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        return estabelecimentoPedidoService.processarPedido(estabelecimentoId, cliente, pedidoPostPutRequestDTO);
+    }
+
+    @Override
+    public PedidoResponseDTO confirmarPagamento(Long id, Long pedidoId, String codigoAcesso,
+            PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
+        Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
+
+        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        return pedidoService.processarPagamento(pedidoId, id, pagamentoPatchRequestDTO);
+    }
+
     @Transactional
     public void demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
         Cliente cliente = clienteRepository.findById(id)
@@ -97,4 +133,5 @@ public class ClienteServiceImpl implements ClienteService {
         return tipo.map(actualTipo -> estabelecimentoSaborService.listarSabores(idEstabecimento, actualTipo))
                 .orElseGet(() -> estabelecimentoSaborService.listarSabores(idEstabecimento));
     }
+
 }

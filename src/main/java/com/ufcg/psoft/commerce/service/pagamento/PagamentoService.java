@@ -1,13 +1,9 @@
 package com.ufcg.psoft.commerce.service.pagamento;
 
-import com.ufcg.psoft.commerce.dto.pagamento.PagamentoResponseDTO;
-import com.ufcg.psoft.commerce.model.enums.MetodoPagamentoEnum;
+import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
+import com.ufcg.psoft.commerce.model.Pedido;
 
 public interface PagamentoService {
-
-    PagamentoResponseDTO criarPagamento(MetodoPagamentoEnum metodoPagamentoEnum, double valor);
-
-    void mudarMetodoPagamento(MetodoPagamentoEnum metodoPagamentoEnum);
-
-    double getValorFinal(double valor);
+    void pagar(Pedido pedido, PagamentoPatchRequestDTO pagamentoPatchRequestDTO);
+    double calcularValorFinal(Pedido pedido);
 }

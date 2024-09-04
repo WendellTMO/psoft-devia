@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.factory.MetodoPagamentoFactory;
 import com.ufcg.psoft.commerce.model.enums.MetodoPagamentoEnum;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -30,4 +31,10 @@ public class Pagamento {
     @Column(nullable = false)
     @Builder.Default
     private MetodoPagamentoEnum metodoPagamento = MetodoPagamentoEnum.CREDITO;
+
+    public double calcularValorFinal(double valor) {
+        return MetodoPagamentoFactory
+                .getMetodoPagamento(metodoPagamento)
+                .getDesconto(valor);
+    }
 }

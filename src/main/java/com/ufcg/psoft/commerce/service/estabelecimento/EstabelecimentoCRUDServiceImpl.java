@@ -7,12 +7,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
-import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoDetailResponseDTO;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
+import com.ufcg.psoft.commerce.service.pedido.PedidoService;
 import com.ufcg.psoft.commerce.service.sabor.SaborService;
 
 import jakarta.transaction.Transactional;
@@ -32,8 +32,11 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     @Autowired
     private SaborService saborService;
 
+    @Autowired
+    private PedidoService pedidoService;
+
     @Override
-    public EstabelecimentoResponseDTO alterar(Long id,
+    public EstabelecimentoDetailResponseDTO alterar(Long id,
             EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
@@ -41,16 +44,16 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
         modelMapper.map(estabelecimentoPostPutRequestDTO, estabelecimento);
         estabelecimentoRepository.save(estabelecimento);
 
-        return new EstabelecimentoResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
+        return new EstabelecimentoDetailResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
     }
 
     @Override
-    public EstabelecimentoResponseDTO criar(EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
+    public EstabelecimentoDetailResponseDTO criar(EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
         Estabelecimento estabelecimento = modelMapper.map(estabelecimentoPostPutRequestDTO, Estabelecimento.class);
 
         estabelecimento = estabelecimentoRepository.save(estabelecimento);
 
-        return new EstabelecimentoResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
+        return new EstabelecimentoDetailResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
     }
 
     @Override
@@ -63,26 +66,28 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
 
         associacaoService.remover(estabelecimento.getId());
 
+        pedidoService.removerTodosPorEstabelecimento(id);
+        
         estabelecimentoRepository.delete(estabelecimento);
     }
 
     @Override
-    public List<EstabelecimentoResponseDTO> listar() {
+    public List<EstabelecimentoDetailResponseDTO> listar() {
         List<Estabelecimento> estabelecimentos = estabelecimentoRepository.findAll();
 
-        List<EstabelecimentoResponseDTO> estabelecimentosDTO = estabelecimentos.stream()
-                .map(estabelecimento -> new EstabelecimentoResponseDTO(estabelecimento,
+        List<EstabelecimentoDetailResponseDTO> estabelecimentosDTO = estabelecimentos.stream()
+                .map(estabelecimento -> new EstabelecimentoDetailResponseDTO(estabelecimento,
                         saborService.recuperar(estabelecimento.getId())))
                 .toList();
         return estabelecimentosDTO;
     }
 
     @Override
-    public EstabelecimentoResponseDTO recuperar(Long id) {
+    public EstabelecimentoDetailResponseDTO recuperar(Long id) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        return new EstabelecimentoResponseDTO(estabelecimento, saborService.recuperar(id));
+        return new EstabelecimentoDetailResponseDTO(estabelecimento, saborService.recuperar(id));
     }
 
 }

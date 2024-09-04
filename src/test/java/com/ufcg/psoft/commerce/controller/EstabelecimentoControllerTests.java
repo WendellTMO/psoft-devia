@@ -2,7 +2,6 @@ package com.ufcg.psoft.commerce.controller;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -12,10 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -38,7 +34,7 @@ import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoDetailResponseDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
@@ -120,6 +116,7 @@ public class EstabelecimentoControllerTests {
 
         estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
                 .codigoAcesso("123456")
+                .nome("O melhor estabelecimento")
                 .build());
 
         sabor = saborRepository.save(Sabor.builder()
@@ -204,9 +201,11 @@ public class EstabelecimentoControllerTests {
             // Vamos ter 3 estabelecimentos no bancos
             Estabelecimento estabelecimento2 = Estabelecimento.builder()
                     .codigoAcesso("542136")
+                    .nome("Pizzaria do chefe")
                     .build();
             Estabelecimento estabelecimento3 = Estabelecimento.builder()
                     .codigoAcesso("264892")
+                    .nome("Pizzaria sísmica")
                     .build();
 
             estabelecimentoRepository.saveAll(List.of(estabelecimento2, estabelecimento3));
@@ -218,7 +217,7 @@ public class EstabelecimentoControllerTests {
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
-            List<EstabelecimentoResponseDTO> resultado = objectMapper.readValue(responseJsonString,
+            List<EstabelecimentoDetailResponseDTO> resultado = objectMapper.readValue(responseJsonString,
                     new TypeReference<>() {
                     });
 
@@ -242,7 +241,7 @@ public class EstabelecimentoControllerTests {
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
-            EstabelecimentoResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {
+            EstabelecimentoDetailResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {
             });
 
             Set<SaborResponseDTO> sabores = Set.of(saborResponseDTO);
@@ -254,6 +253,7 @@ public class EstabelecimentoControllerTests {
             assertAll(
                 () -> assertEquals(estabelecimento.getId().longValue(), resultado.getId().longValue(),
                             "Os IDs deveriam ser iguais!"),
+                () -> assertEquals(estabelecimento.getNome(), resultado.getNome()),
                 () -> assertEquals(sabores.size(), resultado.getSabores().size(), "Os conjuntos de sabores deveriam possuir o mesmo tamanho!"),
                 () -> assertTrue(sabores.containsAll(resultado.getSabores()), "Os conjuntos de sabores deveriam ser iguais!"),
                 () -> assertEquals(estabelecimento.getEntregadores().size(), resultado.getEntregadores().size(), "Os conjuntos de entregadores deveriam possuir o mesmo tamanho!"),

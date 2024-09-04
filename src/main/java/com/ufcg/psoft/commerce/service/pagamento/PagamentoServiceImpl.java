@@ -1,30 +1,19 @@
 package com.ufcg.psoft.commerce.service.pagamento;
 
-import com.ufcg.psoft.commerce.dto.pagamento.PagamentoResponseDTO;
+import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
+import com.ufcg.psoft.commerce.factory.MetodoPagamentoFactory;
+import com.ufcg.psoft.commerce.model.MetodoPagamento;
 import com.ufcg.psoft.commerce.model.Pagamento;
+import com.ufcg.psoft.commerce.model.Pedido;
 import com.ufcg.psoft.commerce.model.enums.MetodoPagamentoEnum;
 import com.ufcg.psoft.commerce.repository.PagamentoRepository;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
-
-import java.util.HashMap;
 
 @Service
 public class PagamentoServiceImpl implements PagamentoService {
-
-    HashMap<MetodoPagamentoEnum, MetodoPagamento> metodosPagamento;
-    @Bean
-    public HashMap<MetodoPagamentoEnum, MetodoPagamento> metodosPagamentoHashMap() {
-        HashMap<MetodoPagamentoEnum, MetodoPagamento> metodosPagamento = new HashMap<>();
-
-        metodosPagamento.put(MetodoPagamentoEnum.CREDITO, new MetodoPagamentoCredito());
-        metodosPagamento.put(MetodoPagamentoEnum.DEBITO, new MetodoPagamentoDebito());
-        metodosPagamento.put(MetodoPagamentoEnum.PIX, new MetodoPagamentoPix());
-
-        return metodosPagamento;
-    }
 
     @Autowired
     PagamentoRepository pagamentoRepository;
@@ -32,28 +21,21 @@ public class PagamentoServiceImpl implements PagamentoService {
     @Autowired
     ModelMapper modelMapper;
 
-    MetodoPagamento metodoPagamento;
-
     @Override
-    public PagamentoResponseDTO criarPagamento(MetodoPagamentoEnum metodoPagamentoEnum, double valor) {
-        metodoPagamento = metodosPagamento.get(metodoPagamentoEnum);
+    public double calcularValorFinal(Pedido pedido) {
+        MetodoPagamentoEnum metodoPagamentoEnum = pedido.getPagamento().getMetodoPagamento();
 
-        Pagamento pagamento = Pagamento.builder()
-                .metodoPagamento(metodoPagamentoEnum)
-                .build();
-
-        pagamentoRepository.save(pagamento);
-
-        return modelMapper.map(pagamento, PagamentoResponseDTO.class);
+        MetodoPagamento metodoPagamento = MetodoPagamentoFactory.getMetodoPagamento(metodoPagamentoEnum);
+        double valorTotal = pedido.getValorTotal();
+        return metodoPagamento.getDesconto(valorTotal);
     }
 
     @Override
-    public void mudarMetodoPagamento(MetodoPagamentoEnum metodoPagamentoEnum) {
-        metodoPagamento = metodosPagamento.get(metodoPagamentoEnum);
-    }
+    public void pagar(Pedido pedido, PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
+        Pagamento pagamento = modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class);     
+        pagamento.setRealizado(true);
 
-    @Override
-    public double getValorFinal(double valor) {
-        return metodoPagamento.getDesconto(valor);
+        pedido.setPagamento(pagamento);
+        pedido.setValorFinal(calcularValorFinal(pedido));
     }
 }

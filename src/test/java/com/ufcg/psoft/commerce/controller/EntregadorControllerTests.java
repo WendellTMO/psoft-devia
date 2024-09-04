@@ -101,6 +101,7 @@ public class EntregadorControllerTests {
         entregadorPostPutRequestDTO = modelMapper.map(entregador, EntregadorPostPutRequestDTO.class);
         estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
                 .codigoAcesso("000000")
+                .nome("Mario Pizzas")
                 .build());
         associacaoPostRequestDTO = AssociacaoPostRequestDTO.builder()
                 .entregadorId(entregador.getId())

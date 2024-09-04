@@ -2,6 +2,8 @@ package com.ufcg.psoft.commerce.controller;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
+import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.service.cliente.ClienteService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,7 +64,8 @@ public class ClienteController {
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body("");
-    } 
+    }
+    
     @PatchMapping("/{id}/interesses/{saborId}")
     public ResponseEntity<?> demonstrarInteresseSabor(
             @PathVariable Long id,
@@ -83,4 +86,25 @@ public class ClienteController {
                 .body(clienteService.visualizarCardapio(idEstabelecimento, tipo));
     }
 
+    @PostMapping("/{id}/pedidos")
+    public ResponseEntity<?> fazerPedido(
+            @PathVariable Long id,
+            @RequestParam String codigoAcesso,
+            @RequestParam Long estabelecimentoId,
+            @RequestBody @Valid PedidoPostPutRequestDTO pedidoPostPutRequestDTO) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(clienteService.fazerPedido(id, codigoAcesso, estabelecimentoId, pedidoPostPutRequestDTO));
+    }
+
+    @PatchMapping("/{id}/pedidos/{pedidoId}")
+    public ResponseEntity<?> confirmarPagamento(
+            @PathVariable Long id,
+            @PathVariable Long pedidoId,
+            @RequestParam String codigoAcesso,
+            @RequestBody @Valid PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(clienteService.confirmarPagamento(id, pedidoId, codigoAcesso, pagamentoPatchRequestDTO));
+    }
 }
