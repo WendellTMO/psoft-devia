@@ -46,11 +46,11 @@ public class Pizza {
     private Sabor saborDois;
 
     public double calcularPrecoPizza() {
-        if (saborDois == null) {
-            return (tamanho.equals(TamanhoPizzaEnum.GRANDE)) ? saborUm.getValorG() : saborUm.getValorM();
+        if (tamanho.equals(TamanhoPizzaEnum.GRANDE)) {
+            return (saborDois == null) ? saborUm.getValorG() : (saborUm.getValorG() + saborDois.getValorG()) / 2;
         }
 
-        return (saborUm.getValorG() + saborDois.getValorG()) / 2;
+        return saborUm.getValorM();
     }
     
     @PrePersist

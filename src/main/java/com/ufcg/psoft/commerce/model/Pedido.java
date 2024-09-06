@@ -49,16 +49,18 @@ public class Pedido {
     private Cliente cliente;
 
     @JsonProperty("enderecoEntrega")
-    @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne(optional = false, cascade = CascadeType.ALL)
     @JoinColumn(name = "endereco_id")
     private Endereco enderecoEntrega;
 
     @JsonProperty("valorTotal")
-    @Column(nullable = true)
+    @Column(nullable = false)
+    @Setter(value = AccessLevel.PRIVATE)
     private Double valorTotal;
 
     @JsonProperty("valorFinal")
     @Column(nullable = true)
+    @Setter(value = AccessLevel.PRIVATE)
     private Double valorFinal;
 
     @JsonProperty("dataPedido")
@@ -67,4 +69,31 @@ public class Pedido {
     @CreationTimestamp
     private LocalDateTime dataPedido;
 
+    @PrePersist
+    private void onPrePersist(){
+        if(enderecoEntrega == null)
+            enderecoEntrega = Endereco.from(cliente.getEndereco());
+
+        setValores();
+    }
+
+    @PreUpdate
+    private void onPreUpdate(){
+        setValores();
+    }
+
+    private double calcularValorTotal() {
+        return pizzas.stream()
+                .reduce(0.0, (subtotal, pizza) -> subtotal + pizza.calcularPrecoPizza(), Double::sum);
+    }
+
+    private double calcularValorFinal() {
+        return pagamento.calcularValorFinal(valorTotal);
+    }
+
+    private void setValores(){
+        setValorTotal(calcularValorTotal());
+        if(pagamento != null)
+            setValorFinal(calcularValorFinal());
+    }
 }

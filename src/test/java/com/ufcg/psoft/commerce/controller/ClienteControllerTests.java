@@ -739,7 +739,6 @@ public class ClienteControllerTests {
                                 .build());
                 
                 estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class);
-                
 
                 Sabor sabor = saborRepository.save(Sabor.builder()
                                 .nome("Calabresa")
@@ -780,6 +779,8 @@ public class ClienteControllerTests {
                         .pizzas(List.of(pizza))
                         .cliente(cliente)
                         .estabelecimento(estabelecimento)
+                        .valorTotal(sabor.getValorG())
+                        .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                         .build());
                 
                 pizzaPostPutRequestDTO = PizzaPostPutRequestDTO.builder()
@@ -797,6 +798,8 @@ public class ClienteControllerTests {
         @AfterEach
         void tearDownPedido() {
                 pedidoRepository.deleteAll();
+                saborRepository.deleteAll();
+                estabelecimentoRepository.deleteAll();
         }
 
 
@@ -1092,7 +1095,6 @@ public class ClienteControllerTests {
                     .andExpect(status().isOk())
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
-            //System.err.println(estabelecimento.getCodigoAcesso());
 
             String response2JsonString = driver.perform(delete("/estabelecimento/" + estabelecimento.getId() + "/cardapio/" + sabor.getId())
                     .contentType(MediaType.APPLICATION_JSON)
