@@ -1055,6 +1055,146 @@ public class ClienteControllerTests {
             // Assert
             assertEquals("Codigo de acesso invalido!", resultado.getMessage());
         }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido para um estabelecimento inexistente")
+        void quandoRealizamosPedidoParaUmEstabelecimentoInexistente() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", "99999999")
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+             // Assert
+             assertEquals("O estabelecimento consultado nao existe!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido com um sabor de pizza inexistente")
+        void quandoRealizamosPedidoComSaborInexistente() throws Exception {
+            // Arrange
+            pizzaPostPutRequestDTO.setSaborUm(SaborResponseDTO.builder()
+                        .id(39L)
+                        .nome("Sabor Inexistente")
+                        .tipo(TipoSaborEnum.DOCE)
+                        .valorG(50)
+                        .valorM(10)
+                        .disponivel(true)
+                        .build());
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O sabor 'Sabor Inexistente' com id 39"
+                        + " nao eh oferecido pelo estabelecimento com id " + estabelecimento.getId() + ".", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido para um estabelecimento com um sabor que só existe em outro estabelecimento")
+        void quandoRealizamosPedidoComSaborDeOutroEstabelecimento() throws Exception {
+            // Arrange
+            pizzaPostPutRequestDTO.setSaborUm(saborResponseDTO3);
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O sabor '" + saborResponseDTO3.getNome() + "' com id " + saborResponseDTO3.getId()
+                                + " nao eh oferecido pelo estabelecimento com id " + estabelecimento.getId() + ".", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido sem montar nenhuma pizza")
+        void quandoRealizamosPedidoSemMontarPizzas() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+            // Assert
+            assertAll(
+                    () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
+                    () -> assertEquals("O pedido deve conter ao menos uma pizza.", resultado.getErrors().get(0))
+            );
+        }
+
+        @Test
+        @DisplayName("Quando fazemos um novo pedido passando uma lista de pizzas vazia")
+        void quandoRealizamosPedidoListaPizzasVazia() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of())
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+            // Assert
+            assertAll(
+                    () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
+                    () -> assertEquals("O pedido deve conter ao menos uma pizza.", resultado.getErrors().get(0))
+            );
+        }
+    }
     @Nested
     @DisplayName("Conjunto de casos de verificação de interesse")
     class ClienteVerificacaoInteresse {
@@ -1172,31 +1312,6 @@ public class ClienteControllerTests {
             assertEquals("Codigo de acesso invalido!", resultado.getMessage());
         }
 
-        @Test
-        @DisplayName("Quando fazemos um novo pedido para um estabelecimento inexistente")
-        void quandoRealizamosPedidoParaUmEstabelecimentoInexistente() throws Exception {
-            // Arrange
-            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-            // Act
-            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigoAcesso())
-                            .param("estabelecimentoId", "99999999")
-                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest()) // Codigo 400
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-             // Assert
-             assertEquals("O estabelecimento consultado nao existe!", resultado.getMessage());
-        }
-
         @DisplayName("Quando o cliente se interessa por um sabor disponivel")
         @Transactional
         void quandoClienteInteressaSaborDisponivel() throws Exception {
@@ -1216,121 +1331,6 @@ public class ClienteControllerTests {
             // Assert
             assertEquals("Sabor disponivel!\n", resultado.getMessage());
         }
-
-        @Test
-        @DisplayName("Quando fazemos um novo pedido com um sabor de pizza inexistente")
-        void quandoRealizamosPedidoComSaborInexistente() throws Exception {
-            // Arrange
-            pizzaPostPutRequestDTO.setSaborUm(SaborResponseDTO.builder()
-                        .id(39L)
-                        .nome("Sabor Inexistente")
-                        .tipo(TipoSaborEnum.DOCE)
-                        .valorG(50)
-                        .valorM(10)
-                        .disponivel(true)
-                        .build());
-            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-            // Act
-            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigoAcesso())
-                            .param("estabelecimentoId", estabelecimento.getId().toString())
-                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest()) // Codigo 400
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            // Assert
-            assertEquals("O sabor 'Sabor Inexistente' com id 39"
-                        + " nao eh oferecido pelo estabelecimento com id " + estabelecimento.getId() + ".", resultado.getMessage());
-        }
-
-        @Test
-        @DisplayName("Quando fazemos um novo pedido para um estabelecimento com um sabor que só existe em outro estabelecimento")
-        void quandoRealizamosPedidoComSaborDeOutroEstabelecimento() throws Exception {
-            // Arrange
-            pizzaPostPutRequestDTO.setSaborUm(saborResponseDTO3);
-            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-            // Act
-            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigoAcesso())
-                            .param("estabelecimentoId", estabelecimento.getId().toString())
-                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest()) // Codigo 400
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            // Assert
-            assertEquals("O sabor '" + saborResponseDTO3.getNome() + "' com id " + saborResponseDTO3.getId()
-                                + " nao eh oferecido pelo estabelecimento com id " + estabelecimento.getId() + ".", resultado.getMessage());
-        }
-
-        @Test
-        @DisplayName("Quando fazemos um novo pedido sem montar nenhuma pizza")
-        void quandoRealizamosPedidoSemMontarPizzas() throws Exception {
-            // Arrange
-            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-            // Act
-            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigoAcesso())
-                            .param("estabelecimentoId", estabelecimento.getId().toString())
-                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest()) // Codigo 400
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-            // Assert
-            assertAll(
-                    () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                    () -> assertEquals("O pedido deve conter ao menos uma pizza.", resultado.getErrors().get(0))
-            );
-        }
-
-        @Test
-        @DisplayName("Quando fazemos um novo pedido passando uma lista de pizzas vazia")
-        void quandoRealizamosPedidoListaPizzasVazia() throws Exception {
-            // Arrange
-            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of())
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-            // Act
-            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", cliente.getCodigoAcesso())
-                            .param("estabelecimentoId", estabelecimento.getId().toString())
-                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                    .andExpect(status().isBadRequest()) // Codigo 400
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-            // Assert
-            assertAll(
-                    () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                    () -> assertEquals("O pedido deve conter ao menos uma pizza.", resultado.getErrors().get(0))
-            );
-        }
-    }
 
         @Test
         @DisplayName("Quando o sabor fica disponivel")
