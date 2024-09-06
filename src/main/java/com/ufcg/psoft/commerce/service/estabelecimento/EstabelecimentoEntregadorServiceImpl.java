@@ -2,7 +2,6 @@ package com.ufcg.psoft.commerce.service.estabelecimento;
 
 import java.util.List;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,19 +22,14 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
     private EstabelecimentoRepository estabelecimentoRepository;
 
     @Autowired
-    ModelMapper modelMapper;
+    private EntregadorService entregadorService;
 
     @Autowired
-    private EntregadorService entregadorService;
+    private EstabelecimentoValidacaoService estabelecimentoValidacaoService;
 
     @Override
     public List<EntregadorResponseDTO> listarEntregadores(Long id, String codigoAcesso) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        estabelecimentoValidacaoService.validarExistenciaEstabelecimento(id);
 
         return entregadorService.recuperarPorEstabelecimentoId(id);
     }

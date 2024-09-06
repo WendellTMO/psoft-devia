@@ -6,8 +6,8 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoDetailResponseDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
@@ -24,7 +24,10 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     private EstabelecimentoRepository estabelecimentoRepository;
 
     @Autowired
-    ModelMapper modelMapper;
+    private ModelMapper modelMapper;
+
+    @Autowired
+    private EstabelecimentoValidacaoService estabelecimentoValidacaoService;
 
     @Autowired
     private AssociacaoService associacaoService;
@@ -38,10 +41,9 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     @Override
     public EstabelecimentoDetailResponseDTO alterar(Long id,
             EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
+        estabelecimentoValidacaoService.validarExistenciaEstabelecimento(id);
 
-        modelMapper.map(estabelecimentoPostPutRequestDTO, estabelecimento);
+        Estabelecimento estabelecimento = modelMapper.map(estabelecimentoPostPutRequestDTO, Estabelecimento.class);
         estabelecimentoRepository.save(estabelecimento);
 
         return new EstabelecimentoDetailResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
@@ -59,16 +61,15 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     @Override
     @Transactional
     public void remover(Long id) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
+        estabelecimentoValidacaoService.validarExistenciaEstabelecimento(id);
 
-        saborService.removerPorEstabelecimento(estabelecimento.getId());
+        saborService.removerPorEstabelecimento(id);
 
-        associacaoService.remover(estabelecimento.getId());
+        associacaoService.remover(id);
 
         pedidoService.removerTodosPorEstabelecimento(id);
-        
-        estabelecimentoRepository.delete(estabelecimento);
+
+        estabelecimentoRepository.deleteById(id);
     }
 
     @Override

@@ -1,9 +1,7 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
 import java.util.List;
-import java.util.ArrayList;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,15 +22,15 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
     private EstabelecimentoRepository estabelecimentoRepository;
 
     @Autowired
-    ModelMapper modelMapper;
-
-    @Autowired
     private SaborService saborService;
 
+    @Autowired
+    private EstabelecimentoValidacaoService estabelecimentoValidacaoService;
+
     @Override
-    public SaborResponseDTO adicionarSabor(Long id, String codigoAcesso,
+    public SaborResponseDTO adicionarSabor(Long estabelecimentoId, String codigoAcesso,
             SaborPostRequestDTO saborPostRequestDTO) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
         if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
@@ -43,61 +41,43 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
     }
 
     @Override
-    public void removerSabor(Long id, String codigoAcesso, Long saborId) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+    public void removerSabor(Long estabelecimentoId, String codigoAcesso, Long saborId) {
+        estabelecimentoValidacaoService.validarEstabelecimentoAutenticado(estabelecimentoId, codigoAcesso);
 
         saborService.remover(saborId);
     }
 
     @Override
-    public SaborResponseDTO alterarSabor(Long id, String codigoAcesso, Long saborId,
+    public SaborResponseDTO alterarSabor(Long estabelecimentoId, String codigoAcesso, Long saborId,
             SaborPutRequestDTO saborPutRequestDTO) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        estabelecimentoValidacaoService.validarEstabelecimentoAutenticado(estabelecimentoId, codigoAcesso);
 
         return saborService.alterar(saborId, saborPutRequestDTO);
     }
 
     @Override
-    public List<SaborResponseDTO> listarSabores(Long id) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-            .orElseThrow(EstabelecimentoNaoExisteException::new);
+    public List<SaborResponseDTO> listarSabores(Long estabelecimentoId) {
+        estabelecimentoValidacaoService.validarExistenciaEstabelecimento(estabelecimentoId);
 
-        return saborService.recuperar(id)
-                .stream()
-                .toList();
-    }
-    
-    @Override
-    public List<SaborResponseDTO> listarSabores(Long id, TipoSaborEnum tipo) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-            .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        return saborService.recuperar(id, tipo)
+        return saborService.recuperar(estabelecimentoId)
                 .stream()
                 .toList();
     }
 
     @Override
-    public SaborResponseDTO recuperarSabor(Long id, String codigoAcesso, Long saborId) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
+    public List<SaborResponseDTO> listarSabores(Long estabelecimentoId, TipoSaborEnum tipo) {
+        estabelecimentoValidacaoService.validarExistenciaEstabelecimento(estabelecimentoId);
 
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
-
-        return saborService.recuperar(saborId, id);
+        return saborService.recuperar(estabelecimentoId, tipo)
+                .stream()
+                .toList();
     }
 
+    @Override
+    public SaborResponseDTO recuperarSabor(Long estabelecimentoId, String codigoAcesso, Long saborId) {
+        estabelecimentoValidacaoService.validarEstabelecimentoAutenticado(estabelecimentoId, codigoAcesso);
+
+        return saborService.recuperar(saborId, estabelecimentoId);
+    }
 
 }
