@@ -29,7 +29,7 @@ public interface ClienteService {
     PedidoResponseDTO confirmarPagamento(Long id, Long pedidoId, String codigoAcesso,
             PagamentoPatchRequestDTO pagamentoPatchRequestDTO);
 
-    void demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso);
+    SaborResponseDTO demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso);
 
     List<SaborResponseDTO> visualizarCardapio(Long idEstabelecimento, Optional<TipoSaborEnum> tipo);
 }

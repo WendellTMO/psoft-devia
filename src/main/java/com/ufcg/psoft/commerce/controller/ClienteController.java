@@ -71,10 +71,9 @@ public class ClienteController {
             @PathVariable Long id,
             @PathVariable Long saborId,
             @RequestParam String codigoAcesso) {
-        clienteService.demonstrarInteresseSabor(id, saborId, codigoAcesso);
         return ResponseEntity
             .status(HttpStatus.OK)
-            .body("");
+            .body(clienteService.demonstrarInteresseSabor(id, saborId, codigoAcesso));
     } 
     
     @GetMapping("/visualizar-cardapio/{idEstabelecimento}")

@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.model;
 
+import java.util.LinkedList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -52,9 +53,25 @@ public class Sabor {
     @Builder.Default
     private boolean disponivel = true;
 
-    @JsonIgnore
-    @ManyToMany(mappedBy = "saboresInteresse")
-    private List<Cliente> clientesInteressados;
+    @ManyToMany
+    @JoinTable(
+        name = "cliente_sabor",
+        joinColumns = @JoinColumn(name = "sabor_id"),
+        inverseJoinColumns = @JoinColumn(name = "cliente_id")
+    )
+    @Builder.Default
+    private List<Cliente> clientesInteressados = new LinkedList<>();
+
+    // Methods to manage both sides of the relationship
+    public void addClienteInteressado(Cliente cliente) {
+        clientesInteressados.add(cliente);
+        cliente.getSaboresInteresse().add(this); // Sync inverse side
+    }
+
+    public void removeClienteInteressado(Cliente cliente) {
+        clientesInteressados.remove(cliente);
+        cliente.getSaboresInteresse().remove(this); // Sync inverse side
+    }
 
     public Boolean isDisponivel() {
         return this.disponivel;

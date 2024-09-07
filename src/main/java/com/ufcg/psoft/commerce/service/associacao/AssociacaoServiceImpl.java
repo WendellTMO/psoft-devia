@@ -116,8 +116,6 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
     @Override
     public void remover(Long estabelecimentoId) {
-        List<Associacao> deletar = associacaoRepository.findByEstabelecimentoId(estabelecimentoId);
-
         associacaoRepository.deleteAllByEstabelecimentoId(estabelecimentoId);
     }
 }

@@ -116,15 +116,15 @@ public class ClienteServiceImpl implements ClienteService {
         return pedidoService.processarPagamento(pedidoId, id, pagamentoPatchRequestDTO);
     }
 
-    @Transactional
-    public void demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
+    public SaborResponseDTO demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
         Cliente cliente = clienteRepository.findById(id)
             .orElseThrow(ClienteNaoExisteException::new);
 
         if (cliente.getCodigoAcesso() != codigoAcesso){
             throw new CodigoDeAcessoInvalidoException();
         }
-        saborService.adicionarClienteInteressado(saborId, cliente);
+
+        return saborService.adicionarClienteInteressado(saborId, cliente);
     }
     
     @Override

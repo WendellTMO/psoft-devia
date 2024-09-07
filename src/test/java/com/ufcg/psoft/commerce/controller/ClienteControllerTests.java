@@ -1214,10 +1214,12 @@ public class ClienteControllerTests {
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
             
+            SaborResponseDTO resultado = objectMapper.readValue(responseJsonString, SaborResponseDTO.class);
             // Assert
             assertAll(
                 () -> assertTrue(cliente.getSaboresInteresse().contains(sabor)),
-                () -> assertTrue(sabor.getClientesInteressados().contains(cliente))
+                () -> assertTrue(sabor.getClientesInteressados().contains(cliente)),
+                () -> assertEquals(1, resultado.getClientesInteressados().size())
             );
         }
 

@@ -130,8 +130,7 @@ public class SaborServiceImpl implements SaborService {
         });
     }
 
-    @Transactional
-    public void adicionarClienteInteressado(Long id, Cliente cliente){
+    public SaborResponseDTO adicionarClienteInteressado(Long id, Cliente cliente){
         Sabor sabor = repository.findById(id)
             .orElseThrow(SaborNaoExisteException::new);
 
@@ -139,7 +138,8 @@ public class SaborServiceImpl implements SaborService {
             throw new SaborDisponivelException();
         }
         
-        sabor.getClientesInteressados().add(cliente);
-        cliente.getSaboresInteresse().add(sabor);
+        sabor.addClienteInteressado(cliente);
+
+        return modelMapper.map(sabor, SaborResponseDTO.class);
     }
 }
