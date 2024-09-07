@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ClienteResponseDTO {
+public class ClienteDetailResponseDTO {
 
     @JsonProperty("id")
     private Long id;
@@ -24,7 +24,7 @@ public class ClienteResponseDTO {
     @JsonProperty("endereco")
     private EnderecoResponseDTO endereco;
 
-    public ClienteResponseDTO(Cliente cliente){
+    public ClienteDetailResponseDTO(Cliente cliente){
         this.id = cliente.getId();
         this.nome = cliente.getNome();
         this.endereco = new EnderecoResponseDTO(cliente.getEndereco());

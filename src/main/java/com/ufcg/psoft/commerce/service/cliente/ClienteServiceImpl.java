@@ -9,7 +9,7 @@ import com.ufcg.psoft.commerce.service.pedido.PedidoService;
 import jakarta.transaction.Transactional;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
+import com.ufcg.psoft.commerce.dto.cliente.ClienteDetailResponseDTO;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
@@ -49,21 +49,21 @@ public class ClienteServiceImpl implements ClienteService {
     private PedidoService pedidoService;
 
     @Override
-    public ClienteResponseDTO alterar(Long id, String codigoAcesso, ClientePostPutRequestDTO clientePostPutRequestDTO) {
+    public ClienteDetailResponseDTO alterar(Long id, String codigoAcesso, ClientePostPutRequestDTO clientePostPutRequestDTO) {
         Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
         if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
         modelMapper.map(clientePostPutRequestDTO, cliente);
         clienteRepository.save(cliente);
-        return modelMapper.map(cliente, ClienteResponseDTO.class);
+        return modelMapper.map(cliente, ClienteDetailResponseDTO.class);
     }
 
     @Override
-    public ClienteResponseDTO criar(ClientePostPutRequestDTO clientePostPutRequestDTO) {
+    public ClienteDetailResponseDTO criar(ClientePostPutRequestDTO clientePostPutRequestDTO) {
         Cliente cliente = modelMapper.map(clientePostPutRequestDTO, Cliente.class);
         clienteRepository.save(cliente);
-        return modelMapper.map(cliente, ClienteResponseDTO.class);
+        return modelMapper.map(cliente, ClienteDetailResponseDTO.class);
     }
 
     @Override
@@ -79,17 +79,17 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     @Override
-    public List<ClienteResponseDTO> listar() {
+    public List<ClienteDetailResponseDTO> listar() {
         List<Cliente> clientes = clienteRepository.findAll();
         return clientes.stream()
-                .map((cliente) -> modelMapper.map(cliente, ClienteResponseDTO.class))
+                .map((cliente) -> modelMapper.map(cliente, ClienteDetailResponseDTO.class))
                 .collect(Collectors.toList());
     }
 
     @Override
-    public ClienteResponseDTO recuperar(Long id) {
+    public ClienteDetailResponseDTO recuperar(Long id) {
         Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
-        return modelMapper.map(cliente, ClienteResponseDTO.class);
+        return modelMapper.map(cliente, ClienteDetailResponseDTO.class);
     }
 
     @Override

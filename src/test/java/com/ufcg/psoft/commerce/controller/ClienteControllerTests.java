@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
+import com.ufcg.psoft.commerce.dto.cliente.ClienteDetailResponseDTO;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.repository.PedidoRepository;
@@ -285,7 +285,7 @@ public class ClienteControllerTests {
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
-            ClienteResponseDTO resultado = objectMapper.readValue(responseJsonString, ClienteResponseDTO.ClienteResponseDTOBuilder.class).build();
+            ClienteDetailResponseDTO resultado = objectMapper.readValue(responseJsonString, ClienteDetailResponseDTO.class);
 
             // Assert
             assertEquals("Rua Nova", resultado.getEndereco().getRua());
@@ -518,7 +518,7 @@ public class ClienteControllerTests {
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
-            ClienteResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
+            ClienteDetailResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
 
             // Assert
             assertAll(
@@ -823,7 +823,7 @@ public class ClienteControllerTests {
                     .andReturn().getResponse().getContentAsString();
 
             PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-            ClienteResponseDTO clienteResponse = modelMapper.map(cliente, ClienteResponseDTO.class);
+            ClienteDetailResponseDTO clienteResponse = modelMapper.map(cliente, ClienteDetailResponseDTO.class);
 
             EnderecoPostPutRequestDTO enderecoResponseSemId = modelMapper.map(resultado.getEnderecoEntrega(), EnderecoPostPutRequestDTO.class);
 
@@ -1015,7 +1015,7 @@ public class ClienteControllerTests {
                     .andReturn().getResponse().getContentAsString();
 
             PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-            ClienteResponseDTO clienteResponse = modelMapper.map(cliente, ClienteResponseDTO.class);
+            ClienteDetailResponseDTO clienteResponse = modelMapper.map(cliente, ClienteDetailResponseDTO.class);
 
             EnderecoPostPutRequestDTO enderecoResponseSemId = modelMapper.map(resultado.getEnderecoEntrega(), EnderecoPostPutRequestDTO.class);
             EnderecoPostPutRequestDTO enderecoClienteSemId = modelMapper.map(clienteResponse.getEndereco(), EnderecoPostPutRequestDTO.class); 
