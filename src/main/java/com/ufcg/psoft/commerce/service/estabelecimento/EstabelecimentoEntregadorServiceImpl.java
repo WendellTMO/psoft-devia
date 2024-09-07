@@ -13,8 +13,6 @@ import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
 
-import jakarta.transaction.Transactional;
-
 @Service
 public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntregadorService {
 
@@ -35,7 +33,6 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
     }
 
     @Override
-    @Transactional
     public List<EntregadorResponseDTO> adicionarEntregador(Long id, String codigoAcesso, Entregador entregador) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);

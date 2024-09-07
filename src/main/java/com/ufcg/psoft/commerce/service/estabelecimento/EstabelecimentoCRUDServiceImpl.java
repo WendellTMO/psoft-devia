@@ -13,7 +13,6 @@ import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 import com.ufcg.psoft.commerce.service.pedido.PedidoService;
-import com.ufcg.psoft.commerce.service.sabor.SaborService;
 
 import jakarta.transaction.Transactional;
 
@@ -31,9 +30,6 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
 
     @Autowired
     private AssociacaoService associacaoService;
-
-    @Autowired
-    private SaborService saborService;
 
     @Autowired
     private PedidoService pedidoService;
