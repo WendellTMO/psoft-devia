@@ -1,6 +1,8 @@
 package com.ufcg.psoft.commerce.model;
 
 import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -40,13 +42,28 @@ public class Estabelecimento {
     private Set<Entregador> entregadores = new HashSet<>();
 
     @JsonProperty("sabores")
-    @OneToMany(mappedBy = "estabelecimento", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(
+        mappedBy = "estabelecimento",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true,
+        fetch = FetchType.LAZY
+    )
     @Builder.Default
-    private Set<Sabor> sabores = new HashSet<>();
+    private List<Sabor> sabores = new LinkedList<>();
 
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;
+
+    public void addSabor(Sabor sabor) {
+        sabores.add(sabor);
+        sabor.setEstabelecimento(this);
+    }
+
+    public void removeSabor(Sabor sabor) {
+        sabores.remove(sabor);
+        sabor.setEstabelecimento(null);
+    }
 
     // Shortcut for .getEntregadores().add(), by doing this we have a better control
     // to what is added to the Set and, also, we may

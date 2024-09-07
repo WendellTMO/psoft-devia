@@ -44,26 +44,21 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
         estabelecimentoValidacaoService.validarExistenciaEstabelecimento(id);
 
         Estabelecimento estabelecimento = modelMapper.map(estabelecimentoPostPutRequestDTO, Estabelecimento.class);
-        estabelecimentoRepository.save(estabelecimento);
 
-        return new EstabelecimentoDetailResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
+        return modelMapper.map(estabelecimentoRepository.save(estabelecimento), EstabelecimentoDetailResponseDTO.class);
     }
 
     @Override
     public EstabelecimentoDetailResponseDTO criar(EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
         Estabelecimento estabelecimento = modelMapper.map(estabelecimentoPostPutRequestDTO, Estabelecimento.class);
 
-        estabelecimento = estabelecimentoRepository.save(estabelecimento);
-
-        return new EstabelecimentoDetailResponseDTO(estabelecimento, saborService.recuperar(estabelecimento.getId()));
+        return modelMapper.map(estabelecimentoRepository.save(estabelecimento), EstabelecimentoDetailResponseDTO.class);
     }
 
     @Override
     @Transactional
     public void remover(Long id) {
         estabelecimentoValidacaoService.validarExistenciaEstabelecimento(id);
-
-        saborService.removerPorEstabelecimento(id);
 
         associacaoService.remover(id);
 
@@ -76,11 +71,9 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     public List<EstabelecimentoDetailResponseDTO> listar() {
         List<Estabelecimento> estabelecimentos = estabelecimentoRepository.findAll();
 
-        List<EstabelecimentoDetailResponseDTO> estabelecimentosDTO = estabelecimentos.stream()
-                .map(estabelecimento -> new EstabelecimentoDetailResponseDTO(estabelecimento,
-                        saborService.recuperar(estabelecimento.getId())))
+        return estabelecimentos.stream()
+                .map(EstabelecimentoDetailResponseDTO::new)
                 .toList();
-        return estabelecimentosDTO;
     }
 
     @Override
@@ -88,7 +81,7 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        return new EstabelecimentoDetailResponseDTO(estabelecimento, saborService.recuperar(id));
+        return modelMapper.map(estabelecimentoRepository.save(estabelecimento), EstabelecimentoDetailResponseDTO.class);
     }
 
 }

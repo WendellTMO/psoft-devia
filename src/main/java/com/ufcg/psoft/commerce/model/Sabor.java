@@ -13,6 +13,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Data
@@ -45,8 +46,9 @@ public class Sabor {
     private double valorM;
 
     @JsonIgnore
+    @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "estabelecimento_id", nullable = false) 
+    @JoinColumn(name = "estabelecimento_id")
     private Estabelecimento estabelecimento;
 
     @JsonProperty("disponivel")
@@ -62,15 +64,14 @@ public class Sabor {
     @Builder.Default
     private List<Cliente> clientesInteressados = new LinkedList<>();
 
-    // Methods to manage both sides of the relationship
     public void addClienteInteressado(Cliente cliente) {
         clientesInteressados.add(cliente);
-        cliente.getSaboresInteresse().add(this); // Sync inverse side
+        cliente.getSaboresInteresse().add(this);
     }
 
     public void removeClienteInteressado(Cliente cliente) {
         clientesInteressados.remove(cliente);
-        cliente.getSaboresInteresse().remove(this); // Sync inverse side
+        cliente.getSaboresInteresse().remove(this);
     }
 
     public Boolean isDisponivel() {

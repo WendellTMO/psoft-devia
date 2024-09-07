@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.service.estabelecimento;
 
 import java.util.List;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -11,6 +12,7 @@ import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.service.sabor.SaborService;
@@ -25,6 +27,9 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
     private SaborService saborService;
 
     @Autowired
+    private ModelMapper modelMapper;
+
+    @Autowired
     private EstabelecimentoValidacaoService estabelecimentoValidacaoService;
 
     @Override
@@ -37,7 +42,12 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return saborService.criar(estabelecimento, saborPostRequestDTO);
+        Sabor sabor = modelMapper.map(saborPostRequestDTO, Sabor.class);
+        estabelecimento.addSabor(sabor);
+
+        estabelecimentoRepository.save(estabelecimento);
+
+        return modelMapper.map(sabor, SaborResponseDTO.class);
     }
 
     @Override

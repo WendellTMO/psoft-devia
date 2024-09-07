@@ -32,11 +32,12 @@ public class EstabelecimentoDetailResponseDTO {
     @JsonProperty("sabores")
     private List<SaborResponseDTO> sabores;
 
-    public EstabelecimentoDetailResponseDTO(Estabelecimento estabelecimento, List<SaborResponseDTO> sabores) {
+    public EstabelecimentoDetailResponseDTO(Estabelecimento estabelecimento) {
         this.id = estabelecimento.getId();
         this.nome = estabelecimento.getNome();
         this.entregadores = estabelecimento.getEntregadores().stream()
                 .map(EntregadorResponseDTO::new).collect(Collectors.toSet());
-        this.sabores = sabores;
+        this.sabores = estabelecimento.getSabores().stream()
+                .map(SaborResponseDTO::new).toList();
     }
 }
