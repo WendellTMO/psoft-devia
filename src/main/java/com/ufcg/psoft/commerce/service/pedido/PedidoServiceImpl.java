@@ -93,8 +93,7 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = pedidoRepository.findByIdAndClienteId(pedidoId, clienteId)
                 .orElseThrow(ClienteNaoCriouPedidoException::new);
 
-        Pagamento pagamento = modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class);     
-        pagamento.setRealizado(true);
+        Pagamento pagamento = modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class);
         pedido.setPagamento(pagamento);
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
