@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,15 +68,21 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
     }
 
     @Override
-    public List<SaborResponseDTO> listarSabores(Long id, String codigoAcesso) {
+    public List<SaborResponseDTO> listarSabores(Long id) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
+            .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        return saborService.recuperar(id)
+                .stream()
+                .toList();
+    }
+    
+    @Override
+    public List<SaborResponseDTO> listarSabores(Long id, TipoSaborEnum tipo) {
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+            .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        return saborService.getSabores(id)
+        return saborService.recuperar(id, tipo)
                 .stream()
                 .toList();
     }
@@ -89,21 +96,8 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return saborService.getSabor(saborId, id);
+        return saborService.recuperar(saborId, id);
     }
 
-    @Override
-    public List<SaborResponseDTO> listarSaboresPorTipo(Long id, TipoSaborEnum tipo, String codigoAcesso) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
-
-        return saborService.getSabores(id, tipo)
-                .stream()
-                .toList();
-    }
 
 }

@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.dto.estabelecimento;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -17,19 +18,23 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class EstabelecimentoResponseDTO {
+public class EstabelecimentoDetailResponseDTO {
 
     @JsonProperty("id")
     private Long id;
+
+    @JsonProperty("nome")
+    private String nome;
 
     @JsonProperty("entregadores")
     private Set<EntregadorResponseDTO> entregadores;
 
     @JsonProperty("sabores")
-    private Set<SaborResponseDTO> sabores;
+    private List<SaborResponseDTO> sabores;
 
-    public EstabelecimentoResponseDTO(Estabelecimento estabelecimento, Set<SaborResponseDTO> sabores) {
+    public EstabelecimentoDetailResponseDTO(Estabelecimento estabelecimento, List<SaborResponseDTO> sabores) {
         this.id = estabelecimento.getId();
+        this.nome = estabelecimento.getNome();
         this.entregadores = estabelecimento.getEntregadores().stream()
                 .map(EntregadorResponseDTO::new).collect(Collectors.toSet());
         this.sabores = sabores;

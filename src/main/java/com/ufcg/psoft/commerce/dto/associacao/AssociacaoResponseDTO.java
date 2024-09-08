@@ -4,7 +4,7 @@ import org.modelmapper.ModelMapper;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoDetailResponseDTO;
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import lombok.AllArgsConstructor;
@@ -22,7 +22,7 @@ public class AssociacaoResponseDTO {
     private Long id;
 
     @JsonProperty("estabelecimento")
-    private EstabelecimentoResponseDTO estabelecimento;
+    private EstabelecimentoDetailResponseDTO estabelecimento;
 
     @JsonProperty("entregador")
     private EntregadorResponseDTO entregador;
@@ -32,7 +32,7 @@ public class AssociacaoResponseDTO {
 
     public AssociacaoResponseDTO(Associacao associacao) {
         this.id = associacao.getId();
-        this.estabelecimento = new ModelMapper().map(associacao.getEstabelecimento(), EstabelecimentoResponseDTO.class);
+        this.estabelecimento = new ModelMapper().map(associacao.getEstabelecimento(), EstabelecimentoDetailResponseDTO.class);
         this.entregador = new ModelMapper().map(associacao.getEntregador(), EntregadorResponseDTO.class);
         this.status = associacao.getStatus();
     }

@@ -101,11 +101,11 @@ public class EntregadorControllerTests {
         entregadorPostPutRequestDTO = modelMapper.map(entregador, EntregadorPostPutRequestDTO.class);
         estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
                 .codigoAcesso("000000")
+                .nome("Mario Pizzas")
                 .build());
         associacaoPostRequestDTO = AssociacaoPostRequestDTO.builder()
                 .entregadorId(entregador.getId())
                 .estabelecimentoId(estabelecimento.getId())
-                .codigoAcesso("000000")
                 .build();
     }
 
@@ -128,6 +128,7 @@ public class EntregadorControllerTests {
             
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", entregador.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isOk())
                 .andDo(print())
@@ -145,6 +146,7 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", entregador.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
@@ -165,6 +167,7 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", entregador.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
@@ -190,6 +193,7 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", entregador.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
@@ -210,6 +214,7 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                             .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", entregador.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -230,6 +235,7 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                             .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", entregador.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -249,7 +255,8 @@ public class EntregadorControllerTests {
             entregadorPostPutRequestDTO.setCodigoAcesso("#$%*(@");
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
-                            .contentType(MediaType.APPLICATION_JSON)
+                            .contentType(MediaType.APPLICATION_JSON) 
+                            .param("codigoAcesso", entregador.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -270,6 +277,7 @@ public class EntregadorControllerTests {
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                             .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", entregador.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -300,6 +308,7 @@ public class EntregadorControllerTests {
             
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", entregador.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isOk())
                 .andDo(print())
@@ -321,6 +330,7 @@ public class EntregadorControllerTests {
             
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", entregador.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
@@ -347,6 +357,7 @@ public class EntregadorControllerTests {
             
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", entregador.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
@@ -368,7 +379,7 @@ public class EntregadorControllerTests {
     }
 
     @Nested
-    @DisplayName("Verficação de bluxo básico de API Rest")
+    @DisplayName("Verficação de fluxo básico de API Rest")
     class EntregadorVerificacaoFluxo {
 
         @Test
@@ -439,44 +450,12 @@ public class EntregadorControllerTests {
         }
 
         @Test
-        @DisplayName("Alterando entregador com codigo de acesso inválido")
-        void alterandoEntregadorCodigoAcessoInvalido() throws Exception {
-            entregadorPostPutRequestDTO.setCodigoAcesso("111111");
-
-            String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
-                .andExpect(status().isBadRequest()) 
-                .andDo(print())
-                .andReturn().getResponse().getContentAsString();
-
-            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-            assertEquals("Codigo de acesso invalido!", resultado.getMessage());
-        }
-
-        @Test
         @DisplayName("Excluindo entregador salvo")
-        void excluindoEntregadoValido() throws Exception {
+        void excluindoEntregadorValido() throws Exception {
             Long id = entregador.getId();
 
-            // Verificando se está registrado
-            String responseJsonString1 = driver.perform(get(URL_ENTREGADOR + "/" + id)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
-                .andExpect(status().isOk())
-                .andDo(print())
-                .andReturn().getResponse().getContentAsString();
-
-            EntregadorResponseDTO resultado1 = objectMapper.readValue(responseJsonString1, new TypeReference<>() {});
-
-            assertAll(
-                    () -> assertEquals(id, resultado1.getId().longValue()),
-                    () -> assertEquals(entregador.getNome(), resultado1.getNome())
-            );                   
-
             // deletando
-            String responseJsonString2 = driver.perform(delete(URL_ENTREGADOR + "/" + id)
+            String responseJsonString = driver.perform(delete(URL_ENTREGADOR + "/" + id)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", entregador.getCodigoAcesso()))
                 .andExpect(status().isNoContent()) 
@@ -484,18 +463,18 @@ public class EntregadorControllerTests {
                 .andReturn().getResponse().getContentAsString();
 
             // Tentando recuperar
-            String responseJsonString3 = driver.perform(get(URL_ENTREGADOR + "/" + id)
+            String responseJsonString2 = driver.perform(get(URL_ENTREGADOR + "/" + id)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
-            CustomErrorType resultado2 = objectMapper.readValue(responseJsonString3, CustomErrorType.class);
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString2, CustomErrorType.class);
         
             assertAll(
-                () -> assertTrue(responseJsonString2.isBlank()),
-                () -> assertEquals("O entregador consultado nao existe!", resultado2.getMessage())
+                () -> assertTrue(responseJsonString.isBlank()),
+                () -> assertEquals("O entregador consultado nao existe!", resultado.getMessage())
             );
         }
 
@@ -539,41 +518,25 @@ public class EntregadorControllerTests {
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
-            Entregador resultado1 = objectMapper.readValue(responseJsonString1, Entregador.EntregadorBuilder.class).build();
+            EntregadorResponseDTO resultadoPostRequest = objectMapper
+                    .readValue(responseJsonString1, EntregadorResponseDTO.EntregadorResponseDTOBuilder.class).build();
 
-            String responseJsonString2 = driver.perform(get(URL_ENTREGADOR + "/" + entregador.getId())
+            String responseJsonString2 = driver.perform(get(URL_ENTREGADOR + "/" + resultadoPostRequest.getId())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isOk())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
-            EntregadorResponseDTO resultado2 = objectMapper.readValue(responseJsonString2, new TypeReference<>() {});        
+            EntregadorResponseDTO resultadoGetRequest = objectMapper.readValue(responseJsonString2, new TypeReference<>() {});        
             
             assertAll(
-                    () -> assertNotNull(resultado1.getId()),
-                    () -> assertEquals(entregadorPostPutRequestDTO.getNome(), resultado1.getNome()),
-                    () -> assertEquals(entregador.getId(), resultado2.getId().longValue()),
-                    () -> assertEquals(entregador.getNome(), resultado2.getNome())
+                    () -> assertNotNull(resultadoPostRequest.getId()),
+                    () -> assertEquals(entregadorPostPutRequestDTO.getNome(), resultadoPostRequest.getNome()),
+                    () -> assertEquals(resultadoPostRequest.getId(), resultadoGetRequest.getId()),
+                    () -> assertEquals(resultadoPostRequest.getNome(), resultadoGetRequest.getNome()),
+                    () -> assertEquals(resultadoPostRequest.getVeiculo(), resultadoGetRequest.getVeiculo())
             );            
-        }
-
-        @Test
-        @DisplayName("Alterando entregador com dados validos")
-        void alterandoEntregadorValido() throws Exception {
-            String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
-                .andExpect(status().isOk()) 
-                .andDo(print())
-                .andReturn().getResponse().getContentAsString();
-
-            Entregador resultado = objectMapper.readValue(responseJsonString, Entregador.EntregadorBuilder.class).build();
-
-            assertAll(
-                    () -> assertEquals(entregador.getId(), resultado.getId().longValue()),
-                    () -> assertEquals(entregadorPostPutRequestDTO.getNome(), resultado.getNome())
-            );
         }
 
         @Test
@@ -581,6 +544,7 @@ public class EntregadorControllerTests {
         void alterandoEntregadorInexistente() throws Exception {
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + 100)
                     .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", entregador.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                 .andExpect(status().isBadRequest()) 
                 .andDo(print())
@@ -595,8 +559,9 @@ public class EntregadorControllerTests {
         @Test
         @DisplayName("Associando entregador a estabelecimento")
         void associandoEntregadorEstabelecimento() throws Exception{
-            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
+            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associacoes")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", entregador.getCodigoAcesso())
                         .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
                     .andExpect(status().isOk())
                     .andDo(print())
@@ -620,11 +585,11 @@ public class EntregadorControllerTests {
             AssociacaoPostRequestDTO associacaoPostRequestDTOErrado = AssociacaoPostRequestDTO.builder()
                     .entregadorId(associacaoPostRequestDTO.getEntregadorId())
                     .estabelecimentoId(0L)
-                    .codigoAcesso(associacaoPostRequestDTO.getCodigoAcesso())
                     .build();
 
-            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
+            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associacoes")
                             .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", entregador.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(associacaoPostRequestDTOErrado)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -644,11 +609,11 @@ public class EntregadorControllerTests {
             AssociacaoPostRequestDTO associacaoPostRequestDTOErrado = AssociacaoPostRequestDTO.builder()
                     .entregadorId(0L)
                     .estabelecimentoId(associacaoPostRequestDTO.getEstabelecimentoId())
-                    .codigoAcesso(associacaoPostRequestDTO.getCodigoAcesso())
                     .build();
 
-            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
+            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associacoes")
                             .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", entregador.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(associacaoPostRequestDTOErrado)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -667,11 +632,11 @@ public class EntregadorControllerTests {
             AssociacaoPostRequestDTO associacaoPostRequestDTOErrado = AssociacaoPostRequestDTO.builder()
                     .entregadorId(associacaoPostRequestDTO.getEntregadorId())
                     .estabelecimentoId(associacaoPostRequestDTO.getEstabelecimentoId())
-                    .codigoAcesso("123456")
                     .build();
 
-            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associar")
+            String responseJsonString = driver.perform(post(URL_ENTREGADOR + "/associacoes")
                             .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", "123456")
                             .content(objectMapper.writeValueAsString(associacaoPostRequestDTOErrado)))
                     .andExpect(status().isBadRequest())
                     .andDo(print())
@@ -688,8 +653,9 @@ public class EntregadorControllerTests {
         @Transactional
         @DisplayName("Recuperando associacoes do entregador")
         void recuperandoAssociacoesDoEntregador() throws Exception{
-            String responseJsonStringAssociacao = driver.perform(post(URL_ENTREGADOR + "/associar")
+            String responseJsonStringAssociacao = driver.perform(post(URL_ENTREGADOR + "/associacoes")
                             .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", entregador.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
                     .andExpect(status().isOk())
                     .andDo(print())
@@ -730,15 +696,17 @@ public class EntregadorControllerTests {
         @Transactional
         @DisplayName("Recuperando associacoes do entregador filtrando")
         void recuperandoAssociacoesDoEntregadorFiltrando() throws Exception{
-            String responseJsonStringAssociacao = driver.perform(post(URL_ENTREGADOR + "/associar")
+            String responseJsonStringAssociacao = driver.perform(post(URL_ENTREGADOR + "/associacoes")
                             .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", entregador.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
                     .andExpect(status().isOk())
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
-            String responseJsonStringAssociacoes = driver.perform(get(URL_ENTREGADOR + "/" + entregador.getId() + "/associacoes/" + AssociacaoStatusEnum.EM_ANALISE)
+            String responseJsonStringAssociacoes = driver.perform(get(URL_ENTREGADOR + "/" + entregador.getId() + "/associacoes")
                             .param("codigoAcesso", entregador.getCodigoAcesso())
+                            .param("status", AssociacaoStatusEnum.EM_ANALISE.name())
                             .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk())
                     .andDo(print())

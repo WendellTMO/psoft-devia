@@ -1,0 +1,28 @@
+package com.ufcg.psoft.commerce.service.pedido;
+
+import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
+import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
+
+import java.util.List;
+
+public interface PedidoService {
+
+    PedidoResponseDTO alterar(Long id, PedidoPostPutRequestDTO pedidoPostPutRequestDTO);
+
+    List<PedidoResponseDTO> listar();
+
+    PedidoResponseDTO recuperar(Long id);
+
+    PedidoResponseDTO criar(Estabelecimento estabelecimento, Cliente cliente, PedidoPostPutRequestDTO pedidoPostPutRequestDTO);
+
+    void remover(Long id);
+
+    void removerTodosPorEstabelecimento(Long estabelecimentoId);
+
+    void removerTodosPorCliente(Long clienteId);
+
+    PedidoResponseDTO processarPagamento(Long pedidoId, Long clienteId, PagamentoPatchRequestDTO pagamentoPatchRequestDTO);
+}
