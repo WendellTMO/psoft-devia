@@ -55,24 +55,9 @@ public class Sabor {
     @Builder.Default
     private boolean disponivel = true;
 
-    @ManyToMany
-    @JoinTable(
-        name = "cliente_sabor",
-        joinColumns = @JoinColumn(name = "sabor_id"),
-        inverseJoinColumns = @JoinColumn(name = "cliente_id")
-    )
+    @ManyToMany(mappedBy = "saboresInteresse")
     @Builder.Default
     private List<Cliente> clientesInteressados = new LinkedList<>();
-
-    public void addClienteInteressado(Cliente cliente) {
-        clientesInteressados.add(cliente);
-        cliente.getSaboresInteresse().add(this);
-    }
-
-    public void removeClienteInteressado(Cliente cliente) {
-        clientesInteressados.remove(cliente);
-        cliente.getSaboresInteresse().remove(this);
-    }
 
     public Boolean isDisponivel() {
         return this.disponivel;

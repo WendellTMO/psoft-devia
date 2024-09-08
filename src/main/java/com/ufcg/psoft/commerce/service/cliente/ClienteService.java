@@ -32,4 +32,6 @@ public interface ClienteService {
     SaborResponseDTO demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso);
 
     List<SaborResponseDTO> visualizarCardapio(Long idEstabelecimento, Optional<TipoSaborEnum> tipo);
+
+    List<SaborResponseDTO> visualizarInteressesSabor(Long id, String codigoAcesso);
 }

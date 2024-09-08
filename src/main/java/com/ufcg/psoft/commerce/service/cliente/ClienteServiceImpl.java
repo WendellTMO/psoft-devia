@@ -134,4 +134,16 @@ public class ClienteServiceImpl implements ClienteService {
                 .orElseGet(() -> estabelecimentoSaborService.listarSabores(idEstabecimento));
     }
 
+    @Override
+    public List<SaborResponseDTO> visualizarInteressesSabor(Long id, String codigoAcesso) {
+        Cliente cliente = clienteRepository.findById(id)
+            .orElseThrow(ClienteNaoExisteException::new);
+        
+        if(cliente.getCodigoAcesso() != codigoAcesso){
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        return saborService.recuperarInteressesCliente(id);
+    }
+
 }

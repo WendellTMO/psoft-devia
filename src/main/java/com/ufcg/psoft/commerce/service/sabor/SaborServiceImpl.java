@@ -127,9 +127,17 @@ public class SaborServiceImpl implements SaborService {
             throw new SaborDisponivelException();
         }
 
-        sabor.addClienteInteressado(cliente);
+        cliente.addSaborInteresse(sabor);
         repository.save(sabor);
 
         return modelMapper.map(sabor, SaborResponseDTO.class);
+    }
+
+    @Override
+    public List<SaborResponseDTO> recuperarInteressesCliente(Long clienteId) {
+        return repository.findAllByClientesInteressados_Id(clienteId)
+                .stream()
+                .map(SaborResponseDTO::new)
+                .toList();
     }
 }

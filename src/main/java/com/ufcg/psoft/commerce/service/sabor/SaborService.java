@@ -31,4 +31,6 @@ public interface SaborService {
     void validarExistenciaSaboresPizzas(List<Pizza> pizzas, Long estabelecimentoId);
 
     SaborResponseDTO adicionarClienteInteressado(Long id, Cliente cliente);
+
+    List<SaborResponseDTO> recuperarInteressesCliente(Long clienteId);
 }

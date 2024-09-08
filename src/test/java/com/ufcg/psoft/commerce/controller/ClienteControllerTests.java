@@ -140,7 +140,7 @@ public class ClienteControllerTests {
                 .disponivel(false)
                 .build());
                 
-        System.setOut(new PrintStream(outContent));
+        //System.setOut(new PrintStream(outContent));
     }
     
     @BeforeEach
