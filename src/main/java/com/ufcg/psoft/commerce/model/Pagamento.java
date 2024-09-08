@@ -30,8 +30,7 @@ public class Pagamento {
 
     @JsonProperty("metodoPagamento")
     @Column(nullable = false)
-    @Builder.Default
-    private MetodoPagamentoEnum metodoPagamento = MetodoPagamentoEnum.CREDITO;
+    private MetodoPagamentoEnum metodoPagamento;
 
     @JsonProperty("dataPagamento")
     @Column(nullable = false, updatable = false)
