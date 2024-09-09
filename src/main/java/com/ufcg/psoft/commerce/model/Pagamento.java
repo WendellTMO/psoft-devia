@@ -29,6 +29,7 @@ public class Pagamento {
     private Long id;
 
     @JsonProperty("metodoPagamento")
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private MetodoPagamentoEnum metodoPagamento;
 

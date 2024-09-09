@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.ufcg.psoft.commerce.model.Entregador;
 
 public interface EntregadorRepository extends JpaRepository<Entregador, Long> {
-    List<Entregador> findAllByEstabelecimentos_Id(Long estabelecimentoId);
+    List<Entregador> findAllByEstabelecimentosId(Long estabelecimentoId);
 
-    Optional<Entregador> findByIdAndEstabelecimentos_Id(Long id, Long estabelecimentoId);
+    Optional<Entregador> findByIdAndEstabelecimentosId(Long id, Long estabelecimentoId);
 }

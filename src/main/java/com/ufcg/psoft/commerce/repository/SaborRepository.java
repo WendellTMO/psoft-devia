@@ -11,15 +11,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface SaborRepository extends JpaRepository<Sabor, Long> {
     List<Sabor> findAllByEstabelecimentoId(Long estabelecimentoId);
 
-    List<Sabor> findByEstabelecimentoIdOrderByDisponivelDesc(Long estabelecimentoId);
+    List<Sabor> findAllByEstabelecimentoIdOrderByDisponivelDesc(Long estabelecimentoId);
 
     List<Sabor> findAllByEstabelecimentoIdAndTipoOrderByDisponivelDesc(Long estabelecimentoId, TipoSaborEnum tipoSabor);
 
-    List<Sabor> findAllByClientesInteressados_Id(Long clienteId); 
+    List<Sabor> findAllByClientesInteressadosId(Long clienteId); 
 
     Optional<Sabor> findByIdAndEstabelecimentoId(Long saborId, Long EstabelecimentoId);
 
-    void deleteByEstabelecimentoId(Long estabelecimentoId);
+    void deleteAllByEstabelecimentoId(Long estabelecimentoId);
 
     boolean existsByIdAndEstabelecimentoId(Long id, Long estabelecimentoId);
 }

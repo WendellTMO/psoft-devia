@@ -32,6 +32,7 @@ public class Sabor {
     private String nome;
 
     @JsonProperty("tipo")
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TipoSaborEnum tipo;
 

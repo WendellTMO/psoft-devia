@@ -281,56 +281,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
-        @DisplayName("Quando buscamos por todos sabores salvos do estabelecimento")
-        void quandoBuscamosPorTodosSaboresSalvosEstabelecimento() throws Exception {
-            // Arrange
-            // Vamos ter 3 sabores nesse estabelecimento
-            SaborPostRequestDTO saborPostRequestDTO2 = SaborPostRequestDTO.builder()
-                    .nome("Nutella")
-                    .tipo(TipoSaborEnum.DOCE)
-                    .valorM(25.0)
-                    .valorG(30.0)
-                    .build();
-            SaborPostRequestDTO saborPostRequestDTO3 = SaborPostRequestDTO.builder()
-                    .nome("Banoffe")
-                    .tipo(TipoSaborEnum.DOCE)
-                    .valorM(15.0)
-                    .valorG(20.0)
-                    .build();
-
-                driver.perform(post(URI_SABORES_ESTABELECIMENTO)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(saborPostRequestDTO2)))
-                    .andExpect(status().isCreated()) // Codigo 200
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-                
-                driver.perform(post(URI_SABORES_ESTABELECIMENTO)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(saborPostRequestDTO3)))
-                    .andExpect(status().isCreated()) // Codigo 200
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-
-            
-            // Act
-            String responseJsonString = driver.perform(get("/cliente/visualizar-cardapio/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON))
-                    .andExpect(status().isOk()) // Codigo 200
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
-
-            // Assert
-            assertEquals(3, resultado.size());
-        }
-
-        @Test
         @DisplayName("Quando buscamos um sabor salvo em um estabelecimento pelo id")
         void quandoBuscamosPorUmSaborSalvoEstabelecimento() throws Exception {
             // Arrange

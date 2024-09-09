@@ -10,6 +10,7 @@ import jakarta.transaction.Transactional;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteDetailResponseDTO;
+import com.ufcg.psoft.commerce.dto.cliente.ClienteListResponseDTO;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
@@ -25,19 +26,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.Optional;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class ClienteServiceImpl implements ClienteService {
 
     @Autowired
-    ClienteRepository clienteRepository;
+    private ClienteRepository clienteRepository;
 
     @Autowired
-    SaborService saborService;
+    private SaborService saborService;
 
     @Autowired
-    ModelMapper modelMapper;
+    private ModelMapper modelMapper;
 
     @Autowired
     private EstabelecimentoSaborService estabelecimentoSaborService;
@@ -48,58 +48,53 @@ public class ClienteServiceImpl implements ClienteService {
     @Autowired
     private PedidoService pedidoService;
 
+    @Autowired
+    private ClienteValidacaoService clienteValidacaoService;
+
     @Override
     public ClienteDetailResponseDTO alterar(Long id, String codigoAcesso, ClientePostPutRequestDTO clientePostPutRequestDTO) {
-        Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
-        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        Cliente cliente = recuperarClienteValidado(id, codigoAcesso);
+
         modelMapper.map(clientePostPutRequestDTO, cliente);
-        clienteRepository.save(cliente);
-        return modelMapper.map(cliente, ClienteDetailResponseDTO.class);
+        
+        return modelMapper.map(clienteRepository.save(cliente), ClienteDetailResponseDTO.class);
     }
 
     @Override
     public ClienteDetailResponseDTO criar(ClientePostPutRequestDTO clientePostPutRequestDTO) {
         Cliente cliente = modelMapper.map(clientePostPutRequestDTO, Cliente.class);
-        clienteRepository.save(cliente);
-        return modelMapper.map(cliente, ClienteDetailResponseDTO.class);
+
+        return modelMapper.map(clienteRepository.save(cliente), ClienteDetailResponseDTO.class);
     }
 
     @Override
     @Transactional
     public void remover(Long id, String codigoAcesso) {
-        Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
-        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
 
         pedidoService.removerTodosPorCliente(id);
-        clienteRepository.delete(cliente);
+        clienteRepository.deleteById(id);
     }
 
     @Override
-    public List<ClienteDetailResponseDTO> listar() {
+    public List<ClienteListResponseDTO> listar() {
         List<Cliente> clientes = clienteRepository.findAll();
         return clientes.stream()
-                .map((cliente) -> modelMapper.map(cliente, ClienteDetailResponseDTO.class))
-                .collect(Collectors.toList());
+                .map((cliente) -> modelMapper.map(cliente, ClienteListResponseDTO.class))
+                .toList();
     }
 
     @Override
     public ClienteDetailResponseDTO recuperar(Long id) {
-        Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(ClienteNaoExisteException::new);
         return modelMapper.map(cliente, ClienteDetailResponseDTO.class);
     }
 
     @Override
     public PedidoResponseDTO fazerPedido(Long id, String codigoAcesso, Long estabelecimentoId,
             PedidoPostPutRequestDTO pedidoPostPutRequestDTO) {
-        Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
-
-        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        Cliente cliente = recuperarClienteValidado(id, codigoAcesso);
 
         return estabelecimentoPedidoService.processarPedido(estabelecimentoId, cliente, pedidoPostPutRequestDTO);
     }
@@ -107,22 +102,13 @@ public class ClienteServiceImpl implements ClienteService {
     @Override
     public PedidoResponseDTO confirmarPagamento(Long id, Long pedidoId, String codigoAcesso,
             PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
-        Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
-
-        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
 
         return pedidoService.processarPagamento(pedidoId, id, pagamentoPatchRequestDTO);
     }
 
     public SaborResponseDTO demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
-        Cliente cliente = clienteRepository.findById(id)
-            .orElseThrow(ClienteNaoExisteException::new);
-
-        if (cliente.getCodigoAcesso() != codigoAcesso){
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        Cliente cliente = recuperarClienteValidado(id, codigoAcesso);
 
         return saborService.adicionarClienteInteressado(saborId, cliente);
     }
@@ -136,14 +122,20 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Override
     public List<SaborResponseDTO> visualizarInteressesSabor(Long id, String codigoAcesso) {
+        clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
+
+        return saborService.recuperarInteressesCliente(id);
+    }
+
+    private Cliente recuperarClienteValidado(Long id, String codigoAcesso){
         Cliente cliente = clienteRepository.findById(id)
-            .orElseThrow(ClienteNaoExisteException::new);
+                .orElseThrow(ClienteNaoExisteException::new);
         
-        if(cliente.getCodigoAcesso() != codigoAcesso){
+        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        return saborService.recuperarInteressesCliente(id);
+        return cliente;
     }
 
 }

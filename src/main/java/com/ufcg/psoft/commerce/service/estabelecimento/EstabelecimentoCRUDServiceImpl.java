@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoDetailResponseDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoListResponseDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
@@ -64,11 +65,11 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     }
 
     @Override
-    public List<EstabelecimentoDetailResponseDTO> listar() {
+    public List<EstabelecimentoListResponseDTO> listar() {
         List<Estabelecimento> estabelecimentos = estabelecimentoRepository.findAll();
 
         return estabelecimentos.stream()
-                .map(EstabelecimentoDetailResponseDTO::new)
+                .map(EstabelecimentoListResponseDTO::new)
                 .toList();
     }
 
@@ -77,7 +78,7 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        return modelMapper.map(estabelecimentoRepository.save(estabelecimento), EstabelecimentoDetailResponseDTO.class);
+        return modelMapper.map(estabelecimento, EstabelecimentoDetailResponseDTO.class);
     }
 
 }

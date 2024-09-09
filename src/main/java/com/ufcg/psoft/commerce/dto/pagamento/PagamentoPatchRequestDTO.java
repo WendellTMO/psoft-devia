@@ -3,6 +3,7 @@ package com.ufcg.psoft.commerce.dto.pagamento;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.model.enums.MetodoPagamentoEnum;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,6 +15,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PagamentoPatchRequestDTO {
     @JsonProperty("metodoPagamento")
-    @Builder.Default
-    private MetodoPagamentoEnum metodoPagamento = MetodoPagamentoEnum.CREDITO;
+    @NotNull(message = "MetodoPagamento obrigatorio")
+    private MetodoPagamentoEnum metodoPagamento;
 }
