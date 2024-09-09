@@ -1,6 +1,5 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,9 +16,6 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
 
     @Autowired
     private EstabelecimentoRepository estabelecimentoRepository;
-
-    @Autowired
-    ModelMapper modelMapper;
 
     @Autowired
     private PedidoService pedidoService;

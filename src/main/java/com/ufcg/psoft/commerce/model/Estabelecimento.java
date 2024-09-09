@@ -1,7 +1,7 @@
 package com.ufcg.psoft.commerce.model;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.LinkedList;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -30,23 +30,38 @@ public class Estabelecimento {
     private String nome;
 
     @JsonProperty("entregadores")
-    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
     @JoinTable(
         name = "estabelecimento_entregadores", 
         joinColumns = @JoinColumn(name = "estabelecimento_id"), 
         inverseJoinColumns = @JoinColumn(name = "entregador_id")
     )
     @Builder.Default
-    private Set<Entregador> entregadores = new HashSet<>();
+    private List<Entregador> entregadores = new LinkedList<>();
 
     @JsonProperty("sabores")
-    @OneToMany(mappedBy = "estabelecimento", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(
+        mappedBy = "estabelecimento",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true,
+        fetch = FetchType.LAZY
+    )
     @Builder.Default
-    private Set<Sabor> sabores = new HashSet<>();
+    private List<Sabor> sabores = new LinkedList<>();
 
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;
+
+    public void addSabor(Sabor sabor) {
+        sabores.add(sabor);
+        sabor.setEstabelecimento(this);
+    }
+
+    public void removeSabor(Sabor sabor) {
+        sabores.remove(sabor);
+        sabor.setEstabelecimento(null);
+    }
 
     // Shortcut for .getEntregadores().add(), by doing this we have a better control
     // to what is added to the Set and, also, we may
@@ -54,10 +69,12 @@ public class Estabelecimento {
     // some time.
     public void addEntregador(Entregador novoEntregador) {
         entregadores.add(novoEntregador);
+        novoEntregador.getEstabelecimentos().add(this);
     }
 
     // Shortcut for .getEntregadores().remove()
     public void removeEntregador(Entregador entregadorASerRemovido) {
         entregadores.remove(entregadorASerRemovido);
+        entregadorASerRemovido.getEstabelecimentos().remove(this);
     }
 }

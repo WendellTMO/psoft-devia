@@ -9,15 +9,17 @@ import java.util.List;
 
 public interface EstabelecimentoSaborService {
 
-    SaborResponseDTO recuperarSabor(Long id, String codigoAcesso, Long saborId);
+    SaborResponseDTO recuperarSabor(Long estabelecimentoId, String codigoAcesso, Long saborId);
 
-    List<SaborResponseDTO> listarSabores(Long id);
+    List<SaborResponseDTO> listarSabores(Long estabelecimentoId);
 
-    List<SaborResponseDTO> listarSabores(Long id, TipoSaborEnum tipo);
+    List<SaborResponseDTO> listarSabores(Long estabelecimentoId, TipoSaborEnum tipo);
 
-    SaborResponseDTO adicionarSabor(Long id, String codigoAcesso, SaborPostRequestDTO saborPostRequestDTO);
+    SaborResponseDTO adicionarSabor(Long estabelecimentoId, String codigoAcesso,
+            SaborPostRequestDTO saborPostRequestDTO);
 
-    void removerSabor(Long id, String codigoAcesso, Long saborId);
+    void removerSabor(Long estabelecimentoId, String codigoAcesso, Long saborId);
 
-    SaborResponseDTO alterarSabor(Long id, String codigoAcesso, Long saborId, SaborPutRequestDTO saborPutRequestDTO);
+    SaborResponseDTO alterarSabor(Long estabelecimentoId, String codigoAcesso, Long saborId,
+            SaborPutRequestDTO saborPutRequestDTO);
 }

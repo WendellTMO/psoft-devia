@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.model;
 
+import java.util.LinkedList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -36,12 +37,22 @@ public class Cliente {
     @Column(nullable = false)
     private String codigoAcesso;
 
-    @JsonProperty("saboresInteresse")
     @ManyToMany
     @JoinTable(
-        name = "cliente_sabor",
+        name = "cliente_interessa_em_sabor",
         joinColumns = @JoinColumn(name = "cliente_id"),
         inverseJoinColumns = @JoinColumn(name = "sabor_id")
     )
-    private List<Sabor> saboresInteresse;
+    @Builder.Default
+    private List<Sabor> saboresInteresse = new LinkedList<>();
+
+    public void addSaborInteresse(Sabor sabor) {
+        saboresInteresse.add(sabor);
+        sabor.getClientesInteressados().add(this);
+    }
+
+    public void removeSaborInteresse(Sabor sabor) {
+        saboresInteresse.remove(sabor);
+        sabor.getClientesInteressados().remove(this);
+    }
 }
