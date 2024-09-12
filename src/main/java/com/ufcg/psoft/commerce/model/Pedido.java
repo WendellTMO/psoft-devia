@@ -4,8 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
-import com.ufcg.psoft.commerce.model.states.PedidoRecebido;
-import com.ufcg.psoft.commerce.model.states.PedidoState;
+import com.ufcg.psoft.commerce.model.states.*;
+import jakarta.annotation.PostConstruct;
 import org.hibernate.annotations.CreationTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -78,6 +78,25 @@ public class Pedido {
 
     @Setter
     @Transient
-    @Builder.Default
-    private PedidoState state = PedidoRecebido.builder().pedido(this).build();
+    private PedidoState state;
+
+    @PostConstruct
+    public void postConstruct() {
+        this.state = PedidoRecebido.builder().pedido(this).build();
+    }
+
+    @PostLoad
+    public void postLoad() {
+        this.state = mapState();
+    }
+
+    private PedidoState mapState() {
+        return switch (status) {
+            case RECEBIDO -> new PedidoRecebido(this);
+            case EM_PREPARO -> new PedidoEmPreparo(this);
+            case PRONTO -> new PedidoPronto(this);
+            case EM_ROTA -> new PedidoEmRota(this);
+            case ENTREGUE -> new PedidoEntregue(this);
+        };
+    }
 }
