@@ -134,4 +134,14 @@ public class ClienteServiceImpl implements ClienteService {
                 .orElseGet(() -> estabelecimentoSaborService.listarSabores(idEstabecimento));
     }
 
+    @Override
+    public void cancelarPedido(Long id, Long pedidoId, String codigoAcesso) {
+        Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
+
+        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        pedidoService.cancelarPedido(pedidoId);
+    }
 }

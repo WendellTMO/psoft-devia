@@ -3,6 +3,8 @@ package com.ufcg.psoft.commerce.service.pedido;
 import java.util.List;
 
 import com.ufcg.psoft.commerce.exception.PagamentoJaConfirmadoException;
+import com.ufcg.psoft.commerce.exception.PedidoNaoPodeSerCanceladoException;
+import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -130,5 +132,19 @@ public class PedidoServiceImpl implements PedidoService {
                 .numero(clienteEndereco.getNumero())
                 .build();
         pedido.setEnderecoEntrega(endereco);
+    }
+
+    @Override
+    public void cancelarPedido(Long id) {
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(PedidoNaoExisteException::new);
+
+        PedidoStatusEnum status = pedido.getStatus();
+
+        if (status != PedidoStatusEnum.RECEBIDO && status != PedidoStatusEnum.EM_PREPARO) {
+            throw new PedidoNaoPodeSerCanceladoException();
+        }
+
+        pedidoRepository.deleteById(id);
     }
 }
