@@ -865,6 +865,53 @@ public class ClienteControllerTests {
         }
 
         @Test
+        @DisplayName("Quando tentamos confirmar um pagamento de pedido mais de uma vez")
+        void quandoTentamosConfirmarPagamentoMaisDeUmaVez() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                    .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                    .enderecoEntrega(enderecoPostPutRequestDTO)
+                    .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isCreated()) // Codigo 201
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+            PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                    .metodoPagamento(MetodoPagamentoEnum.PIX)
+                    .build();
+
+            driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("Pagamento ja confirmado!", resultadoError.getMessage());
+        }
+
+        @Test
         @DisplayName("Quando fazemos um novo pedido com dados válidos usando PIX como método de pagamento")
         void quandoRealizamosPedidoValidoNoPix() throws Exception {
             // Arrange
