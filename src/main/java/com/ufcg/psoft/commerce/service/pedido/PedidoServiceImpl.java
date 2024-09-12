@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.service.pedido;
 
 import java.util.List;
 
+import com.ufcg.psoft.commerce.exception.PagamentoJaConfirmadoException;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -103,6 +104,10 @@ public class PedidoServiceImpl implements PedidoService {
             PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
         Pedido pedido = pedidoRepository.findByIdAndClienteId(pedidoId, clienteId)
                 .orElseThrow(ClienteNaoCriouPedidoException::new);
+
+        if (pedido.getPagamento() != null) {
+            throw new PagamentoJaConfirmadoException();
+        }
 
         pagamentoService.pagar(pedido, pagamentoPatchRequestDTO);
         pedido.getState().mudarStatus();
