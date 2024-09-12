@@ -720,7 +720,7 @@ public class ClienteControllerTests {
             // Assert
             assertAll(
                 () -> assertTrue(cliente.getSaboresInteresse().contains(sabor)),
-                () -> assertTrue(sabor.getClientesInteressados().contains(cliente))
+                () -> assertTrue(sabor.getListenerNotificacaoDisponivel().contains(cliente))
             );
         }
 

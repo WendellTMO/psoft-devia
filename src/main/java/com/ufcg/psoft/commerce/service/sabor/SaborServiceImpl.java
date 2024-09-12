@@ -7,7 +7,9 @@ import jakarta.transaction.Transactional;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Sabor;
+import com.ufcg.psoft.commerce.model.SaborNotificacaoDisponivel;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
+import com.ufcg.psoft.commerce.dto.sabor.SaborEventNotificacaoDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
@@ -20,7 +22,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -48,14 +49,10 @@ public class SaborServiceImpl implements SaborService {
 
     @Transactional
     private void notificarClientesInteressados(Sabor sabor){
-        for(Cliente cliente : sabor.getClientesInteressados()){
-            String notificacao = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
-            +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + "'!";
-            
-            System.out.println(notificacao);
-
+        for(SaborNotificacaoDisponivel evento : sabor.getListenerNotificacaoDisponivel()){
+            evento.notificar();
         }
-        sabor.setClientesInteressados(new ArrayList<>());
+        sabor.setListenerNotificacaoDisponivel(new ArrayList<>());
     }
 
     @Override 
@@ -107,14 +104,20 @@ public class SaborServiceImpl implements SaborService {
 
     @Override
     @Transactional
-    public void adicionarClienteInteressado(Long id, Cliente cliente){
+    public void inscreverClienteInteressado(Long id, Cliente cliente){
         Sabor sabor = repository.findById(id)
             .orElseThrow(SaborNaoExisteException::new);
 
         if(sabor.isDisponivel()){
             throw new SaborDisponivelException();
         }
-        
-        sabor.getClientesInteressados().add(cliente);
+
+        String mensagem = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
+            +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" +sabor.getEstabelecimento().getId()+ "'!";
+
+        SaborEventNotificacaoDTO eventoDTO = SaborEventNotificacaoDTO.builder().mensagem(mensagem).build();
+        SaborNotificacaoDisponivel evento = SaborNotificacaoDisponivel.builder().evento(eventoDTO).build();
+
+        sabor.getListenerNotificacaoDisponivel().add(evento);
     }
 }

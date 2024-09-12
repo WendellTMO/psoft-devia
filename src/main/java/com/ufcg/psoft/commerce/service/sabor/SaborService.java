@@ -29,5 +29,5 @@ public interface SaborService {
 
     SaborResponseDTO recuperar(Long id, Long estabelecimentoId);
 
-    void adicionarClienteInteressado(Long id, Cliente cliente);
+    void inscreverClienteInteressado(Long id, Cliente cliente);
 }

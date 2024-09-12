@@ -53,8 +53,8 @@ public class Sabor {
     private boolean disponivel = true;
 
     @JsonIgnore
-    @ManyToMany(mappedBy = "saboresInteresse")
-    private List<Cliente> clientesInteressados;
+    @ManyToMany(mappedBy = "listenerNotificacaoDisponivel")
+    private List<SaborNotificacaoDisponivel> listenerNotificacaoDisponivel;
 
     public Boolean isDisponivel() {
         return this.disponivel;

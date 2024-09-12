@@ -88,7 +88,7 @@ public class ClienteServiceImpl implements ClienteService {
         if (cliente.getCodigoAcesso() != codigoAcesso){
             throw new CodigoDeAcessoInvalidoException();
         }
-        saborService.adicionarClienteInteressado(saborId, cliente);
+        saborService.inscreverClienteInteressado(saborId, cliente);
     }
     
     @Override
