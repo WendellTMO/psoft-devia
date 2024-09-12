@@ -9,6 +9,10 @@ public class PedidoRecebido implements PedidoState {
 
     private Pedido pedido;
 
+    public PedidoRecebido(Pedido pedido) {
+        this.pedido = pedido;
+    }
+
     public void mudarStatus() {
         PedidoEmPreparo pedidoEmPreparo = PedidoEmPreparo.builder().pedido(pedido).build();
 
