@@ -105,6 +105,7 @@ public class PedidoServiceImpl implements PedidoService {
                 .orElseThrow(ClienteNaoCriouPedidoException::new);
 
         pagamentoService.pagar(pedido, pagamentoPatchRequestDTO);
+        pedido.getState().mudarStatus();
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
