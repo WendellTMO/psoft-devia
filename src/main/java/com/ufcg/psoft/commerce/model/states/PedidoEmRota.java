@@ -9,6 +9,10 @@ public class PedidoEmRota implements PedidoState {
 
     private Pedido pedido;
 
+    public PedidoEmRota(Pedido pedido) {
+        this.pedido = pedido;
+    }
+
     public void mudarStatus() {
         PedidoEntregue pedidoEntregue = PedidoEntregue.builder().pedido(pedido).build();
 

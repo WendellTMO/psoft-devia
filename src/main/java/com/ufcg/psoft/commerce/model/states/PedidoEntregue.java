@@ -10,7 +10,11 @@ public class PedidoEntregue implements PedidoState {
 
     private Pedido pedido;
 
-    public void mudarStatus() throws Exception {
+    public PedidoEntregue(Pedido pedido) {
+        this.pedido = pedido;
+    }
+
+    public void mudarStatus() {
         throw new PedidoJaEntregueExcepetion();
     }
 }
