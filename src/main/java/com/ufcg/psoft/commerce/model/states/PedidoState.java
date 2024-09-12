@@ -4,5 +4,5 @@ import org.springframework.stereotype.Component;
 
 public interface PedidoState {
 
-    void mudarStatus() throws Exception;
+    void mudarStatus();
 }
