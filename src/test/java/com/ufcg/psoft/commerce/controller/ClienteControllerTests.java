@@ -6,6 +6,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
+import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.repository.PedidoRepository;
@@ -799,6 +800,69 @@ public class ClienteControllerTests {
                 pedidoRepository.deleteAll();
         }
 
+        @Test
+        @DisplayName("Quando criamos um pedido, verificamos o status igual a pedido recebido")
+        void quandoCriamosPedidoStatusInicial() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                    .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                    .enderecoEntrega(enderecoPostPutRequestDTO)
+                    .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isCreated()) // Codigo 201
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+            // Assert
+            assertEquals(PedidoStatusEnum.RECEBIDO, resultado.getStatus());
+        }
+
+        @Test
+        @DisplayName("Quando confirmamos um pagamento de pedido, verificamos o status igual a pedido em preparo")
+        void quandoConfirmamosPagamentoStatusPedidoEmPreparo() throws Exception {
+            // Arrange
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                    .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
+                    .enderecoEntrega(enderecoPostPutRequestDTO)
+                    .build();
+
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isCreated()) // Codigo 201
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+            PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                    .metodoPagamento(MetodoPagamentoEnum.PIX)
+                    .build();
+
+            responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+            // Assert
+            assertEquals(PedidoStatusEnum.EM_PREPARO, resultado.getStatus());
+        }
 
         @Test
         @DisplayName("Quando fazemos um novo pedido com dados válidos usando PIX como método de pagamento")
