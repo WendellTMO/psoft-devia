@@ -35,13 +35,4 @@ public class Cliente {
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;
-
-    @JsonProperty("saboresInteresse")
-    @ManyToMany
-    @JoinTable(
-        name = "cliente_sabor",
-        joinColumns = @JoinColumn(name = "cliente_id"),
-        inverseJoinColumns = @JoinColumn(name = "sabor_id")
-    )
-    private List<Sabor> saboresInteresse;
 }

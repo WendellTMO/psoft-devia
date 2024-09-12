@@ -54,7 +54,6 @@ public class SaborServiceImpl implements SaborService {
             
             System.out.println(notificacao);
 
-            cliente.getSaboresInteresse().remove(sabor);
         }
         sabor.setClientesInteressados(new ArrayList<>());
     }
@@ -62,10 +61,6 @@ public class SaborServiceImpl implements SaborService {
     @Override 
     public void remover(Long id) {
         Sabor sabor = repository.findById(id).orElseThrow(SaborNaoExisteException::new);
-        
-        for(Cliente cliente : sabor.getClientesInteressados()){
-            cliente.getSaboresInteresse().remove(sabor);
-        }
 
         repository.delete(sabor);
     }
@@ -121,6 +116,5 @@ public class SaborServiceImpl implements SaborService {
         }
         
         sabor.getClientesInteressados().add(cliente);
-        cliente.getSaboresInteresse().add(sabor);
     }
 }
