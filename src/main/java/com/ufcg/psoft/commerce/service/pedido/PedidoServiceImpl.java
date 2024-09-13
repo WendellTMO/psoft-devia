@@ -2,8 +2,7 @@ package com.ufcg.psoft.commerce.service.pedido;
 
 import java.util.List;
 
-import com.ufcg.psoft.commerce.exception.PagamentoJaConfirmadoException;
-import com.ufcg.psoft.commerce.exception.PedidoNaoPodeSerCanceladoException;
+import com.ufcg.psoft.commerce.exception.*;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,8 +11,6 @@ import org.springframework.stereotype.Service;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
-import com.ufcg.psoft.commerce.exception.ClienteNaoCriouPedidoException;
-import com.ufcg.psoft.commerce.exception.PedidoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Endereco;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
@@ -146,5 +143,21 @@ public class PedidoServiceImpl implements PedidoService {
         }
 
         pedidoRepository.deleteById(id);
+    }
+
+    @Override
+    public PedidoResponseDTO deixarPedidoPronto(Long id) {
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(PedidoNaoExisteException::new);
+
+        PedidoStatusEnum status = pedido.getStatus();
+
+        if (status != PedidoStatusEnum.EM_PREPARO) {
+            throw new PedidoNaoEstaSendoPreparadoException();
+        }
+
+        pedido.getState().mudarStatus();
+
+        return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
 }

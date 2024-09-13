@@ -27,4 +27,6 @@ public interface PedidoService {
     PedidoResponseDTO processarPagamento(Long pedidoId, Long clienteId, PagamentoPatchRequestDTO pagamentoPatchRequestDTO);
 
     void cancelarPedido(Long id);
+
+    PedidoResponseDTO deixarPedidoPronto(Long id);
 }
