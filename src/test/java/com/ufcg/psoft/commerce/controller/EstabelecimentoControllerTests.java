@@ -21,6 +21,7 @@ import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.dto.pizza.PizzaPostPutRequestDTO;
 import com.ufcg.psoft.commerce.model.enums.*;
+import com.ufcg.psoft.commerce.repository.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -52,11 +53,6 @@ import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.Veiculo;
-import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
-import com.ufcg.psoft.commerce.repository.ClienteRepository;
-import com.ufcg.psoft.commerce.repository.EntregadorRepository;
-import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
-import com.ufcg.psoft.commerce.repository.SaborRepository;
 
 import jakarta.transaction.Transactional;
 
@@ -110,6 +106,12 @@ public class EstabelecimentoControllerTests {
 
     @Autowired
     ClienteRepository clienteRepository;
+
+    @Autowired
+    PizzaRepository pizzaRepository;
+
+    @Autowired
+    PedidoRepository pedidoRepository;
 
     Cliente cliente;
 
@@ -203,7 +205,9 @@ public class EstabelecimentoControllerTests {
     @AfterEach
     void tearDown() {
         associacaoRepository.deleteAll();
+        pizzaRepository.deleteAll();
         saborRepository.deleteAll();
+        pedidoRepository.deleteAll();
         entregadorRepository.deleteAll();
         estabelecimentoRepository.deleteAll();
         clienteRepository.deleteAll();
