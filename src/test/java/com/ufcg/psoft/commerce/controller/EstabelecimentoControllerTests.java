@@ -786,7 +786,34 @@ public class EstabelecimentoControllerTests {
         @Test
         @DisplayName("Deixar pedido pronto quando ele não está em preparo")
         void DeixarPedidoProntoNaoEstaEmPreparo() throws Exception {
+            PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                    .pizzas(List.of(pizzaPostPutRequestDTO))
+                    .enderecoEntrega(enderecoPostPutRequestDTO)
+                    .build();
 
+            // Act
+            String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", cliente.getCodigoAcesso())
+                            .param("estabelecimentoId", estabelecimento.getId().toString())
+                            .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                    .andExpect(status().isCreated()) // Codigo 201
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+
+            responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                    .andExpect(status().isBadRequest())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            assertEquals("O pedido nao esta sendo preparado!", resultadoError.getMessage());
         }
     }
 }
