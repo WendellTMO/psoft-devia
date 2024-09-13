@@ -4,8 +4,8 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufcg.psoft.commerce.dto.pedido.PedidoClienteEventDTO;
-import com.ufcg.psoft.commerce.model.observers.PedidoListener;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoEvent;
+import com.ufcg.psoft.commerce.model.observers.EmRotaStateListener;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "cliente")
-public class Cliente extends PedidoListener {
+public class Cliente extends EmRotaStateListener {
 
     @JsonProperty("id")
     @Id
@@ -49,10 +49,10 @@ public class Cliente extends PedidoListener {
     private List<Sabor> saboresInteresse;
 
     @Override
-    public void notificar(PedidoClienteEventDTO evento) {
-        String msg = "[O seu Pedido do Estabelecimento " + evento.getEstabelecimento() 
-            + " saiu para entrega, o Entregador " + evento.getNome() 
-            + " irá entregar. Veículo do Entregador " + evento.getVeiculo() + "]";
+    public void notificar(PedidoEvent evento) {
+        Pedido p = evento.getSource();
+        String msg =    "[O Pedido realizado por " + p.getCliente().getNome() + " está em rota e será entregue pelo Entregador +{p.getEntregador().getNome()}+ em um(a) " + 
+                        "+{p.getEntregador().getVeiculo().getTipo()}+ de cor +{p.getEntregador().getVeiculo().getCor()}+ e placa +{p.getEntregador().getVeiculo.getPlaca()}]";
         System.out.println(msg);
     }
 }

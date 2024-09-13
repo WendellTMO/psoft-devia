@@ -5,8 +5,8 @@ import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufcg.psoft.commerce.dto.pedido.PedidoEstabelecimentoEventDTO;
-import com.ufcg.psoft.commerce.model.observers.PedidoListener;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoEvent;
+import com.ufcg.psoft.commerce.model.observers.EntregueStateListener;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "estabelecimento")
-public class Estabelecimento extends PedidoListener {
+public class Estabelecimento extends EntregueStateListener {
 
     @JsonProperty("id")
     @Id
@@ -63,9 +63,9 @@ public class Estabelecimento extends PedidoListener {
         entregadores.remove(entregadorASerRemovido);
     }
 
-    public void notificar(PedidoEstabelecimentoEventDTO evento) {
-        String msg = "[O Pedido foi entregue ao Cliente " + evento.getCliente() 
-            + " pelo(a) Entregador(a) " + evento.getEntregador() + "]";
+    public void notificar(PedidoEvent evento) {
+        Pedido p = evento.getSource();
+        String msg = "[O Pedido realizado no Estabelecimento " + p.getEstabelecimento().getNome() + " foi entregue ao Cliente " + p.getCliente().getNome() + "]";
         System.out.println(msg);
     }
 }
