@@ -1,7 +1,5 @@
 package com.ufcg.psoft.commerce.model;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
@@ -16,7 +14,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "cliente")
-public class Cliente {
+public class Cliente extends SaborDisponivelListener {
 
     @JsonProperty("id")
     @Id

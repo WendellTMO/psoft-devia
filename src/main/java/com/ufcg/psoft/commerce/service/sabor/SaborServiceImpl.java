@@ -7,9 +7,7 @@ import jakarta.transaction.Transactional;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Sabor;
-import com.ufcg.psoft.commerce.model.SaborNotificacaoDisponivel;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
-import com.ufcg.psoft.commerce.dto.sabor.SaborEventNotificacaoDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
@@ -20,7 +18,6 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -41,18 +38,10 @@ public class SaborServiceImpl implements SaborService {
         modelMapper.map(saborPostPutDTO, sabor);
 
         if(statusAnteriorSabor == false && sabor.isDisponivel()){
-            notificarClientesInteressados(sabor);
+            sabor.setDisponivel(true);
         }
         
         return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
-    }
-
-    @Transactional
-    private void notificarClientesInteressados(Sabor sabor){
-        for(SaborNotificacaoDisponivel evento : sabor.getListenerNotificacaoDisponivel()){
-            evento.notificar();
-        }
-        sabor.setListenerNotificacaoDisponivel(new ArrayList<>());
     }
 
     @Override 
@@ -111,13 +100,7 @@ public class SaborServiceImpl implements SaborService {
         if(sabor.isDisponivel()){
             throw new SaborDisponivelException();
         }
-
-        String mensagem = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
-            +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" +sabor.getEstabelecimento().getId()+ "'!";
-
-        SaborEventNotificacaoDTO eventoDTO = SaborEventNotificacaoDTO.builder().mensagem(mensagem).build();
-        SaborNotificacaoDisponivel evento = SaborNotificacaoDisponivel.builder().evento(eventoDTO).build();
-
-        sabor.getListenerNotificacaoDisponivel().add(evento);
+        
+        sabor.getListenerNotificacaoDisponivel().add(cliente);
     }
 }
