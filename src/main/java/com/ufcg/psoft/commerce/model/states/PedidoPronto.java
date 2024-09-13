@@ -15,8 +15,9 @@ public class PedidoPronto implements PedidoState {
 
     public void mudarStatus() {
         PedidoEmRota pedidoEmRota = PedidoEmRota.builder().pedido(pedido).build();
-
+        
         this.pedido.setState(pedidoEmRota);
         this.pedido.setStatus(PedidoStatusEnum.EM_ROTA);
+        this.pedido.notificarCliente();
     }
 }

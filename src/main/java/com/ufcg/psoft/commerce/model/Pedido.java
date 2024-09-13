@@ -3,10 +3,14 @@ package com.ufcg.psoft.commerce.model;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoClienteEventDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoEstabelecimentoEventDTO;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import com.ufcg.psoft.commerce.model.states.*;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.annotations.CreationTimestamp;
+import org.modelmapper.ModelMapper;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -88,6 +92,31 @@ public class Pedido {
     @PostLoad
     public void postLoad() {
         this.state = mapState();
+    }
+
+    public void notificarCliente() {
+        PedidoClienteEventDTO evento = PedidoClienteEventDTO.builder()
+            .nome("João")
+            .veiculo("CarroTop")
+            .estabelecimento(this.estabelecimento.getNome())
+            .build();
+        this.dispararNotificarCliente(evento);
+    }
+
+    public void notificarEstabelecimento() {
+        PedidoEstabelecimentoEventDTO evento = PedidoEstabelecimentoEventDTO.builder()
+            .cliente(this.cliente.getNome())
+            .entregador("João")
+            .build();
+        this.dispararNotificarEstabelecimento(evento);
+    }
+
+    private void dispararNotificarCliente(PedidoClienteEventDTO evento) {
+        this.cliente.notificar(evento);
+    }
+
+    private void dispararNotificarEstabelecimento(PedidoEstabelecimentoEventDTO evento) {
+        this.estabelecimento.notificar(evento);
     }
 
     private PedidoState mapState() {

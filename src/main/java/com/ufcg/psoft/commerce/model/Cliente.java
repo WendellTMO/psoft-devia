@@ -4,6 +4,9 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoClienteEventDTO;
+import com.ufcg.psoft.commerce.model.observers.PedidoListener;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,7 +19,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "cliente")
-public class Cliente {
+public class Cliente extends PedidoListener {
 
     @JsonProperty("id")
     @Id
@@ -44,4 +47,12 @@ public class Cliente {
         inverseJoinColumns = @JoinColumn(name = "sabor_id")
     )
     private List<Sabor> saboresInteresse;
+
+    @Override
+    public void notificar(PedidoClienteEventDTO evento) {
+        String msg = "[O seu Pedido do Estabelecimento " + evento.getEstabelecimento() 
+            + " saiu para entrega, o Entregador " + evento.getNome() 
+            + " irá entregar. Veículo do Entregador " + evento.getVeiculo() + "]";
+        System.out.println(msg);
+    }
 }

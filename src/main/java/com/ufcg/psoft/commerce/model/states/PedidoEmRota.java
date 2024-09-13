@@ -18,5 +18,6 @@ public class PedidoEmRota implements PedidoState {
 
         this.pedido.setState(pedidoEntregue);
         this.pedido.setStatus(PedidoStatusEnum.ENTREGUE);
+        this.pedido.notificarEstabelecimento();
     }
 }
