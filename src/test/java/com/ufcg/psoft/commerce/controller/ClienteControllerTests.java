@@ -37,7 +37,6 @@ import com.ufcg.psoft.commerce.dto.cliente.ClienteDetailResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteListResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 
-import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;

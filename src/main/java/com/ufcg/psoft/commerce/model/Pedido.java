@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.ufcg.psoft.commerce.dto.pedido.PedidoEvent;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
-import com.ufcg.psoft.commerce.model.states.*;
 import jakarta.annotation.PostConstruct;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import org.hibernate.annotations.CreationTimestamp;
@@ -95,7 +94,6 @@ public class Pedido {
     private void dispararNotificarEstabelecimento(PedidoEvent evento) {
         this.estabelecimento.notificar(evento);
     }
-
 
     @PrePersist
     private void onPrePersist(){

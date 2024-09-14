@@ -37,9 +37,6 @@ public class EstabelecimentoController {
     @Autowired
     EstabelecimentoAssociacaoService estabelecimentoAssociacaoService;
 
-    @Autowired
-    EstabelecimentoPedidoService estabelecimentoPedidoService;
-
     @GetMapping("/{id}")
     public ResponseEntity<?> recuperarEstabelecimento(
             @PathVariable Long id) {
