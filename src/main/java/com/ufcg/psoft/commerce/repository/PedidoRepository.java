@@ -9,5 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     void deleteAllByEstabelecimentoId(Long estabelecimentoId);
     void deleteAllByClienteId(Long clienteId);
+    void deleteAllByEntregadorId(Long entregadorId);
     Optional<Pedido> findByIdAndClienteId(Long id, Long clienteId);
 }

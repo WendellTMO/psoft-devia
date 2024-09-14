@@ -53,6 +53,11 @@ public class Pedido {
     @JoinColumn(name = "cliente_id", nullable = false)
     private Cliente cliente;
 
+    @JsonProperty("entregador")
+    @ManyToOne(cascade = CascadeType.MERGE, optional = true)
+    @JoinColumn(name = "entregador_id", nullable = true)
+    private Entregador entregador;
+
     @JsonProperty("enderecoEntrega")
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "endereco_id")
