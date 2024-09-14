@@ -124,4 +124,16 @@ public class EstabelecimentoController {
                 .status(HttpStatus.OK)
                 .body(estabelecimentoPedidoService.deixarPedidoPronto(id, pedidoId, codigoAcesso));
     }
+
+    @PatchMapping("/{id}/pedidos/enviar/{pedidoId}")
+    public ResponseEntity<?> enviarPedido(
+            @PathVariable Long id,
+            @PathVariable Long pedidoId,
+            @RequestParam Long entregadorId,
+            @RequestParam String codigoAcesso) {
+                System.out.println("AQUI");
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(estabelecimentoPedidoService.enviarPedido(id, pedidoId, entregadorId, codigoAcesso));
+    }
 }

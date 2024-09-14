@@ -819,5 +819,71 @@ public class EstabelecimentoControllerTests {
 
             assertEquals("O pedido nao esta sendo preparado!", resultadoError.getMessage());
         }
+
+        @Test
+        @DisplayName("Enviar pedido para entrega")
+        @Transactional
+        void EnviarPedioParaEntrega() throws Exception {
+                AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
+                    .status(AssociacaoStatusEnum.APROVADO)
+                    .build();
+
+                String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
+                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                        .andExpect(status().isOk())
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+                AssociacaoResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {
+                });
+
+                PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                        .pizzas(List.of(pizzaPostPutRequestDTO))
+                        .enderecoEntrega(enderecoPostPutRequestDTO)
+                        .build();
+    
+                responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .param("codigoAcesso", cliente.getCodigoAcesso())
+                                .param("estabelecimentoId", estabelecimento.getId().toString())
+                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                        .andExpect(status().isCreated()) // Codigo 201
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+    
+                PedidoResponseDTO resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+    
+                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                        .metodoPagamento(MetodoPagamentoEnum.PIX)
+                        .build();
+    
+                driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .param("codigoAcesso", cliente.getCodigoAcesso())
+                                .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                        .andExpect(status().isOk()) // Codigo 200
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+    
+                responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                        .andExpect(status().isOk())
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+        
+                responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("entregadorId", entregador.getId().toString())
+                        .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                        .andExpect(status().isOk())
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+
+                resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+                assertEquals(PedidoStatusEnum.EM_ROTA, resultado2.getStatus());
+        }
     }
 }

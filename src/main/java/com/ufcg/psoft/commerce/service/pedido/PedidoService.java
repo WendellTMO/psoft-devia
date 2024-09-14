@@ -4,6 +4,7 @@ import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 
 import java.util.List;
@@ -11,6 +12,8 @@ import java.util.List;
 public interface PedidoService {
 
     PedidoResponseDTO alterar(Long id, PedidoPostPutRequestDTO pedidoPostPutRequestDTO);
+
+    PedidoResponseDTO atribuirEntregador(Long id, Entregador entregador);
 
     List<PedidoResponseDTO> listar();
 
@@ -31,4 +34,6 @@ public interface PedidoService {
     void cancelarPedido(Long id);
 
     PedidoResponseDTO deixarPedidoPronto(Long id);
+
+    PedidoResponseDTO enviarPedido(Long id);
 }
