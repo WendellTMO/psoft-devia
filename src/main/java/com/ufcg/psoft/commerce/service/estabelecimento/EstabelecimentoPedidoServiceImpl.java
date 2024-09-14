@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
+import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,4 +29,15 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
         return pedidoService.criar(estabelecimento, cliente, pedidoPostPutRequestDTO);
     }
 
+    @Override
+    public PedidoResponseDTO deixarPedidoPronto(Long id, Long pedidoId, String codigoAcesso) {
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+                .orElseThrow(EstabelecimentoNaoExisteException::new);
+
+        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        return pedidoService.deixarPedidoPronto(pedidoId);
+    }
 }

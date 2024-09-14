@@ -115,4 +115,15 @@ public class ClienteController {
                 .status(HttpStatus.OK)
                 .body(clienteService.confirmarPagamento(id, pedidoId, codigoAcesso, pagamentoPatchRequestDTO));
     }
+
+    @DeleteMapping("/{id}/pedidos/{pedidoId}")
+    public ResponseEntity<?> cancelarPedido(
+            @PathVariable Long id,
+            @PathVariable Long pedidoId,
+            @RequestParam String codigoAcesso) {
+        clienteService.cancelarPedido(id, pedidoId, codigoAcesso);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body("");
+    }
 }

@@ -3,6 +3,7 @@ package com.ufcg.psoft.commerce.model;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import org.hibernate.annotations.CreationTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -68,6 +69,12 @@ public class Pedido {
     @Setter(value = AccessLevel.PRIVATE)
     @CreationTimestamp
     private LocalDateTime dataPedido;
+
+    @JsonProperty("status")
+    @Column(nullable = false)
+    @Builder.Default
+    @Setter
+    private PedidoStatusEnum status = PedidoStatusEnum.RECEBIDO;
 
     @PrePersist
     private void onPrePersist(){

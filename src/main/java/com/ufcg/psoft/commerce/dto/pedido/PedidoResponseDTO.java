@@ -10,6 +10,7 @@ import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoListResponseDT
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoResponseDTO;
 import com.ufcg.psoft.commerce.dto.pizza.PizzaResponseDTO;
 
+import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -46,4 +47,7 @@ public class PedidoResponseDTO {
 
     @JsonProperty("dataPedido")
     private LocalDateTime dataPedido;
+
+    @JsonProperty("status")
+    private PedidoStatusEnum status;
 }

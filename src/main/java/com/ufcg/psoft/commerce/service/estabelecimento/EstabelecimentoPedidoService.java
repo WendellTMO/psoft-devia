@@ -8,4 +8,5 @@ public interface EstabelecimentoPedidoService {
 
     PedidoResponseDTO processarPedido(Long id, Cliente cliente, PedidoPostPutRequestDTO pedidoPostPutRequestDTO);
 
+    PedidoResponseDTO deixarPedidoPronto(Long id, Long pedidoId, String codigoAcesso);
 }
