@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.model;
 
+import java.util.LinkedList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -12,6 +13,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Data
@@ -30,6 +32,7 @@ public class Sabor {
     private String nome;
 
     @JsonProperty("tipo")
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TipoSaborEnum tipo;
 
@@ -44,17 +47,18 @@ public class Sabor {
     private double valorM;
 
     @JsonIgnore
+    @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "estabelecimento_id", nullable = false) 
+    @JoinColumn(name = "estabelecimento_id")
     private Estabelecimento estabelecimento;
 
     @JsonProperty("disponivel")
     @Builder.Default
     private boolean disponivel = true;
 
-    @JsonIgnore
     @ManyToMany(mappedBy = "saboresInteresse")
-    private List<Cliente> clientesInteressados;
+    @Builder.Default
+    private List<Cliente> clientesInteressados = new LinkedList<>();
 
     public Boolean isDisponivel() {
         return this.disponivel;

@@ -29,6 +29,9 @@ public class EstabelecimentoController {
     EstabelecimentoCRUDService estabelecimentoCRUDService;
 
     @Autowired
+    EstabelecimentoPedidoService estabelecimentoPedidoService;
+
+    @Autowired
     EstabelecimentoSaborService estabelecimentoSaborService;
 
     @Autowired

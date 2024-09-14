@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
+import com.ufcg.psoft.commerce.dto.cliente.ClienteDetailResponseDTO;
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoResponseDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoListResponseDTO;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoResponseDTO;
@@ -34,7 +34,7 @@ public class PedidoResponseDTO {
     private EstabelecimentoListResponseDTO estabelecimento;
 
     @JsonProperty("cliente")
-    private ClienteResponseDTO cliente;
+    private ClienteDetailResponseDTO cliente;
 
     @JsonProperty("enderecoEntrega")
     private EnderecoResponseDTO enderecoEntrega;

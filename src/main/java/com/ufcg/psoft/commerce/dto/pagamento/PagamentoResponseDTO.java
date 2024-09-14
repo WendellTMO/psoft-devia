@@ -1,5 +1,7 @@
 package com.ufcg.psoft.commerce.dto.pagamento;
 
+import java.time.LocalDateTime;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.model.enums.MetodoPagamentoEnum;
 import lombok.AllArgsConstructor;
@@ -12,10 +14,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PagamentoResponseDTO {
-
-    @JsonProperty("realizado")
-    private boolean realizado;
-
     @JsonProperty("metodoPagamento")
     private MetodoPagamentoEnum metodoPagamento;
+
+    @JsonProperty("dataPagamento")
+    private LocalDateTime dataPagamento;
 }

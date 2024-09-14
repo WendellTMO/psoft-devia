@@ -1,7 +1,8 @@
 package com.ufcg.psoft.commerce.service.cliente;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
+import com.ufcg.psoft.commerce.dto.cliente.ClienteDetailResponseDTO;
+import com.ufcg.psoft.commerce.dto.cliente.ClienteListResponseDTO;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
@@ -13,13 +14,13 @@ import java.util.List;
 
 public interface ClienteService {
 
-    ClienteResponseDTO alterar(Long id, String codigoAcesso, ClientePostPutRequestDTO clientePostPutRequestDTO);
+    ClienteDetailResponseDTO alterar(Long id, String codigoAcesso, ClientePostPutRequestDTO clientePostPutRequestDTO);
 
-    List<ClienteResponseDTO> listar();
+    List<ClienteListResponseDTO> listar();
 
-    ClienteResponseDTO recuperar(Long id);
+    ClienteDetailResponseDTO recuperar(Long id);
 
-    ClienteResponseDTO criar(ClientePostPutRequestDTO clientePostPutRequestDTO);
+    ClienteDetailResponseDTO criar(ClientePostPutRequestDTO clientePostPutRequestDTO);
 
     void remover(Long id, String codigoAcesso);
 
@@ -29,9 +30,11 @@ public interface ClienteService {
     PedidoResponseDTO confirmarPagamento(Long id, Long pedidoId, String codigoAcesso,
             PagamentoPatchRequestDTO pagamentoPatchRequestDTO);
 
-    void demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso);
+    SaborResponseDTO demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso);
 
     List<SaborResponseDTO> visualizarCardapio(Long idEstabelecimento, Optional<TipoSaborEnum> tipo);
+
+    List<SaborResponseDTO> visualizarInteressesSabor(Long id, String codigoAcesso);
 
     void cancelarPedido(Long id, Long pedidoId, String codigoAcesso);
 }

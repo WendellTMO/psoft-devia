@@ -20,9 +20,6 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
     private EstabelecimentoRepository estabelecimentoRepository;
 
     @Autowired
-    ModelMapper modelMapper;
-
-    @Autowired
     private PedidoService pedidoService;
 
     @Override
