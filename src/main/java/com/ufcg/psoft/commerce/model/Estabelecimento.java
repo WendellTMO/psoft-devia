@@ -80,7 +80,8 @@ public class Estabelecimento extends EntregueStateListener {
         entregadorASerRemovido.getEstabelecimentos().remove(this);
     }
 
-    public void notificar(PedidoEvent evento) {
+    @Override
+    public void notificarPedidoEntregue(PedidoEvent evento) {
         Pedido p = evento.getSource();
         String msg = "[O Pedido realizado no Estabelecimento " + p.getEstabelecimento().getNome() + " foi entregue ao Cliente " + p.getCliente().getNome() + "]";
         System.out.println(msg);

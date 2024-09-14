@@ -51,7 +51,7 @@ public class Cliente extends EmRotaStateListener {
     private List<Sabor> saboresInteresse = new LinkedList<>();
 
     @Override
-    public void notificar(PedidoEvent evento) {
+    public void notificarPedidoEmRota(PedidoEvent evento) {
         Pedido p = evento.getSource();
         String msg =    "[O Pedido realizado por " + p.getCliente().getNome() + " está em rota e será entregue pelo Entregador +{p.getEntregador().getNome()}+ em um(a) " + 
                         "+{p.getEntregador().getVeiculo().getTipo()}+ de cor +{p.getEntregador().getVeiculo().getCor()}+ e placa +{p.getEntregador().getVeiculo.getPlaca()}]";

@@ -8,7 +8,9 @@ import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import jakarta.annotation.PostConstruct;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import org.hibernate.annotations.CreationTimestamp;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -88,11 +90,11 @@ public class Pedido {
     }
 
     private void dispararNotificarCliente(PedidoEvent evento) {
-        this.cliente.notificar(evento);
+        this.cliente.notificarPedidoEmRota(evento);
     }
 
     private void dispararNotificarEstabelecimento(PedidoEvent evento) {
-        this.estabelecimento.notificar(evento);
+        this.estabelecimento.notificarPedidoEntregue(evento);
     }
 
     @PrePersist
