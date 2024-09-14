@@ -36,24 +36,6 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteDetailResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteListResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
-
-import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
-import com.ufcg.psoft.commerce.repository.ClienteRepository;
-import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
-import com.ufcg.psoft.commerce.repository.PedidoRepository;
-import com.ufcg.psoft.commerce.repository.SaborRepository;
-
-import jakarta.transaction.Transactional;
-
-import com.ufcg.psoft.commerce.model.Endereco;
-import com.ufcg.psoft.commerce.model.Estabelecimento;
-import com.ufcg.psoft.commerce.model.Pedido;
-import com.ufcg.psoft.commerce.model.Pizza;
-import com.ufcg.psoft.commerce.model.Sabor;
-import com.ufcg.psoft.commerce.model.enums.MetodoPagamentoEnum;
-import com.ufcg.psoft.commerce.model.enums.TamanhoPizzaEnum;
-import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
-
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
@@ -778,7 +760,6 @@ public class ClienteControllerTests {
             void tearDownPedido() {
                 pedidoRepository.deleteAll();
             }
-
 
             @Test
             @DisplayName("Quando criamos um pedido, verificamos o status igual a pedido recebido")

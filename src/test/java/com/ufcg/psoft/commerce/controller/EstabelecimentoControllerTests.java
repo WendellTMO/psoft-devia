@@ -772,4 +772,5 @@ public class EstabelecimentoControllerTests {
             assertEquals("O pedido nao esta sendo preparado!", resultadoError.getMessage());
         }
     }
+    
 }
