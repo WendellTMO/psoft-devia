@@ -35,24 +35,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteDetailResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteListResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
-import com.ufcg.psoft.commerce.repository.ClienteRepository;
-import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
-import com.ufcg.psoft.commerce.repository.PedidoRepository;
-import com.ufcg.psoft.commerce.repository.SaborRepository;
 
 import jakarta.transaction.Transactional;
-
-import com.ufcg.psoft.commerce.model.Endereco;
-import com.ufcg.psoft.commerce.model.Estabelecimento;
-import com.ufcg.psoft.commerce.model.Pedido;
-import com.ufcg.psoft.commerce.model.Pizza;
-import com.ufcg.psoft.commerce.model.Sabor;
-import com.ufcg.psoft.commerce.model.enums.MetodoPagamentoEnum;
-import com.ufcg.psoft.commerce.model.enums.TamanhoPizzaEnum;
-import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
@@ -65,7 +53,6 @@ import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
 
 import jakarta.transaction.Transactional;
-import com.ufcg.psoft.commerce.model.Cliente;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -80,23 +67,11 @@ public class ClienteControllerTests {
     @Autowired
     private ClienteRepository clienteRepository;
 
-    @Autowired
-    EntregadorRepository entregadorRepository;
-
-    @Autowired
-    AssociacaoRepository associacaoRepository;
-
     private ModelMapper modelMapper = new ModelMapper();
 
     private ObjectMapper objectMapper = new ObjectMapper();
 
     private Cliente cliente;
-
-    Entregador entregador;
-
-    Associacao associacao;
-
-    Estabelecimento estabelecimento;
 
     private ClientePostPutRequestDTO clientePostPutRequestDTO;
 
@@ -106,25 +81,6 @@ public class ClienteControllerTests {
     void setup() {
         // Object Mapper suporte para LocalDateTime
         objectMapper.registerModule(new JavaTimeModule());
-
-        entregador = entregadorRepository.save(Entregador.builder()
-                .nome("Jose Entregas")
-                .veiculo(
-                        Veiculo.builder()
-                                .placa("WTMO65")
-                                .tipo(TipoVeiculoEnum.CARRO)
-                                .cor("vermelho")
-                                .build()
-                )
-                .codigoAcesso("000000")
-                .build());
-
-        associacao = associacaoRepository.save(
-                Associacao.builder()
-                        .entregador(entregador)
-                        .estabelecimento(estabelecimento)
-                        .build()
-        );
 
         enderecoPostPutRequestDTO = EnderecoPostPutRequestDTO.builder()
             .rua("Rua dos Testes")
@@ -662,7 +618,6 @@ public class ClienteControllerTests {
     @DisplayName("Conjunto de casos de verificação das ações feitas por um cliente para estabelecimento")
     class ClienteVerificacaoIntegracaoEstabelecimento {
 
-
         private final String URI_ESTABELECIMENTOS = "/estabelecimento";
 
         private String URI_SABORES_ESTABELECIMENTO;
@@ -678,10 +633,10 @@ public class ClienteControllerTests {
         private SaborPostRequestDTO outroSaborPostRequestDTO;
 
         @Autowired
-        private EstabelecimentoRepository estabelecimentoRepository;
+        EstabelecimentoRepository estabelecimentoRepository;
 
         @Autowired
-        private SaborRepository saborRepository;
+        SaborRepository saborRepository;
 
         @BeforeEach
         void setupEstabelecimento() {
@@ -706,7 +661,7 @@ public class ClienteControllerTests {
                 .valorM(30.50)
                 .valorG(40.50)
                 .build();
-
+       
             saborPostRequestDTO = modelMapper.map(sabor, SaborPostRequestDTO.class);
             saborPutRequestDTO = modelMapper.map(sabor, SaborPutRequestDTO.class);
             URI_SABORES_ESTABELECIMENTO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio";
@@ -736,9 +691,22 @@ public class ClienteControllerTests {
             @Autowired
             PedidoRepository pedidoRepository;
 
+            @Autowired
+            PizzaRepository pizzaRepository;
+
             PizzaPostPutRequestDTO pizzaPostPutRequestDTO;
 
             PizzaPostPutRequestDTO pizzaPostPutRequestDTO2;
+
+            private Entregador entregador;
+
+            private Associacao associacao;
+
+            @Autowired
+            private EntregadorRepository entregadorRepository;
+        
+            @Autowired
+            private AssociacaoRepository associacaoRepository;
 
             @BeforeEach
             void setupPedido() {
@@ -746,6 +714,24 @@ public class ClienteControllerTests {
                     .codigoAcesso("654321")
                     .nome("O outro estabelecimento")
                     .build());
+                entregador = entregadorRepository.save(Entregador.builder()
+                    .nome("Jose Entregas")
+                    .veiculo(
+                        Veiculo.builder()
+                            .placa("WTMO65")
+                            .tipo(TipoVeiculoEnum.CARRO)
+                            .cor("vermelho")
+                            .build()
+                        )
+                    .codigoAcesso("000000")
+                    .build());
+    
+                associacao = associacaoRepository.save(
+                    Associacao.builder()
+                        .entregador(entregador)
+                        .estabelecimento(estabelecimento)
+                        .build()
+                );
 
                 saborResponseDTO = modelMapper.map(sabor, SaborResponseDTO.class);
 
@@ -791,11 +777,16 @@ public class ClienteControllerTests {
                     .saborUm(saborResponseDTO)
                     .saborDois(saborResponseDTO2)
                     .build();
+                
             }
 
             @AfterEach
             void tearDownPedido() {
+                associacaoRepository.deleteAll();
+                pizzaRepository.deleteAll();
                 pedidoRepository.deleteAll();
+                estabelecimentoRepository.deleteAll();
+                entregadorRepository.deleteAll();
             }
 
             @Test
@@ -826,6 +817,20 @@ public class ClienteControllerTests {
             @Test
             @DisplayName("Quando confirmamos pedido")
             void quandoConfirmamosPedido() throws Exception {
+                AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
+                    .status(AssociacaoStatusEnum.APROVADO)
+                    .build();
+
+                String responseJsonString0 = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
+                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                        .andExpect(status().isOk())
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+                objectMapper.readValue(responseJsonString0, new TypeReference<>() {
+                });
+
                 PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
@@ -864,6 +869,7 @@ public class ClienteControllerTests {
                         .andDo(print())
                         .andReturn().getResponse().getContentAsString();
 
+                //assertEquals(entregador.getId(), estabelecimento.getEntregadores().get(0));
                 driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado.getId())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .param("entregadorId", entregador.getId().toString())
@@ -1106,6 +1112,20 @@ public class ClienteControllerTests {
             @Test
             @DisplayName("Quando cancelamos pedido em rota")
             void quandoCancelamosPedidoEmRota() throws Exception {
+                AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
+                    .status(AssociacaoStatusEnum.APROVADO)
+                    .build();
+
+                String responseJsonString0 = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
+                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                        .andExpect(status().isOk())
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+                objectMapper.readValue(responseJsonString0, new TypeReference<>() {
+                });
+
                 PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
@@ -1169,6 +1189,20 @@ public class ClienteControllerTests {
             @Test
             @DisplayName("Quando cancelamos pedido entregue")
             void quandoCancelamosPedidoEntregue() throws Exception {
+                AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
+                    .status(AssociacaoStatusEnum.APROVADO)
+                    .build();
+
+                String responseJsonString0 = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
+                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                        .andExpect(status().isOk())
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+                objectMapper.readValue(responseJsonString0, new TypeReference<>() {
+                });
+
                 PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
