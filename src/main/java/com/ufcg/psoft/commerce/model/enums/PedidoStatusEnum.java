@@ -22,6 +22,7 @@ public enum PedidoStatusEnum {
         @Override
         public void mudarStatus(Pedido pedido) {
             pedido.setStatus(PedidoStatusEnum.EM_ROTA);
+            pedido.notificarCliente();
         }
     },
 
@@ -29,6 +30,7 @@ public enum PedidoStatusEnum {
         @Override
         public void mudarStatus(Pedido pedido) {
             pedido.setStatus(PedidoStatusEnum.ENTREGUE);
+            pedido.notificarEstabelecimento();
         }
     },
 

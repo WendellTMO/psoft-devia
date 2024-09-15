@@ -12,6 +12,7 @@ import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Pagamento;
 import com.ufcg.psoft.commerce.model.Pedido;
@@ -36,6 +37,16 @@ public class PedidoServiceImpl implements PedidoService {
                 .orElseThrow(PedidoNaoExisteException::new);
 
         modelMapper.map(pedidoPostPutRequestDTO, pedido);
+
+        return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
+    }
+
+    @Override
+    public PedidoResponseDTO atribuirEntregador(Long id, Entregador entregador) {
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(PedidoNaoExisteException::new);
+
+        pedido.setEntregador(entregador);
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
@@ -130,6 +141,21 @@ public class PedidoServiceImpl implements PedidoService {
             throw new PedidoNaoEstaSendoPreparadoException();
         }
 
+        pedido.getStatus().mudarStatus(pedido);
+
+        return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
+    }
+
+    @Override
+    public PedidoResponseDTO enviarPedido(Long id) {
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(PedidoNaoExisteException::new);
+
+        PedidoStatusEnum status = pedido.getStatus();
+
+        if (status != PedidoStatusEnum.PRONTO) {
+            throw new PedidoNaoEstaProntoException();
+        }
         pedido.getStatus().mudarStatus(pedido);
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);

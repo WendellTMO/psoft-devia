@@ -38,6 +38,22 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteDetailResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteListResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
+import com.ufcg.psoft.commerce.repository.ClienteRepository;
+import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
+import com.ufcg.psoft.commerce.repository.PedidoRepository;
+import com.ufcg.psoft.commerce.repository.SaborRepository;
+
+import jakarta.transaction.Transactional;
+
+import com.ufcg.psoft.commerce.model.Endereco;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.Pedido;
+import com.ufcg.psoft.commerce.model.Pizza;
+import com.ufcg.psoft.commerce.model.Sabor;
+import com.ufcg.psoft.commerce.model.enums.MetodoPagamentoEnum;
+import com.ufcg.psoft.commerce.model.enums.TamanhoPizzaEnum;
+import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
+
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
@@ -49,6 +65,7 @@ import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
 
 import jakarta.transaction.Transactional;
+import com.ufcg.psoft.commerce.model.Cliente;
 
 @SpringBootTest
 @AutoConfigureMockMvc
