@@ -857,10 +857,7 @@ public class EstabelecimentoControllerTests {
                                         " no Estabelecimento "+ estabelecimento.getNome() +"-"+ estabelecimento.getId() + 
                                         ", está em rota e será entregue pelo Entregador " + entregador.getNome() +"-"+ entregador.getId()+
                                         " em um(a) " + entregador.getVeiculo().getTipo() + " de cor " + entregador.getVeiculo().getCor() + 
-                                        " e placa "+ entregador.getVeiculo().getPlaca() +"]";
-
-                System.out.println(outContent.toString());
-                                        
+                                        " e placa "+ entregador.getVeiculo().getPlaca() +"]";                                        
 
                 assertAll(
                         () -> assertEquals(PedidoStatusEnum.EM_ROTA, resultado2.getStatus()),

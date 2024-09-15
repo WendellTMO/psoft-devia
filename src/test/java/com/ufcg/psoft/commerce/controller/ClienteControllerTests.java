@@ -61,6 +61,10 @@ public class ClienteControllerTests {
 
     private final String URI_CLIENTES = "/cliente";
 
+    private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+
+    private final PrintStream originalOut = System.out;
+
     @Autowired
     private MockMvc driver;
 
@@ -709,6 +713,16 @@ public class ClienteControllerTests {
             private AssociacaoRepository associacaoRepository;
 
             @BeforeEach
+            void setupInteresse(){
+                    System.setOut(new PrintStream(outContent));
+            }
+
+            @AfterEach
+            void tearDownInteresse(){
+                System.setOut(originalOut);
+            }
+
+            @BeforeEach
             void setupPedido() {
                 Estabelecimento estabelecimento2 = estabelecimentoRepository.save(Estabelecimento.builder()
                     .codigoAcesso("654321")
@@ -885,9 +899,18 @@ public class ClienteControllerTests {
                         .andDo(print())
                         .andReturn().getResponse().getContentAsString();
 
-                resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+                PedidoResponseDTO resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
 
-                assertEquals(PedidoStatusEnum.ENTREGUE, resultado.getStatus());
+                String expectedMsg =    "[O Pedido-" + resultado2.getId() + " realizado pelo " + cliente.getNome() + "-" + cliente.getId() + 
+                " no Estabelecimento "+ estabelecimento.getNome() +"-"+ estabelecimento.getId() + 
+                ", está em rota e será entregue pelo Entregador " + entregador.getNome() +"-"+ entregador.getId()+
+                " em um(a) " + entregador.getVeiculo().getTipo() + " de cor " + entregador.getVeiculo().getCor() + 
+                " e placa "+ entregador.getVeiculo().getPlaca() +"]";
+
+                assertAll(
+                    () -> assertEquals(PedidoStatusEnum.ENTREGUE, resultado2.getStatus()),
+                    () -> assertTrue(outContent.toString().contains(expectedMsg))
+                );
             }
 
             @Test
@@ -1662,9 +1685,6 @@ public class ClienteControllerTests {
         @Nested
         @DisplayName("Conjunto de casos de verificação de interesse")
         class ClienteVerificacaoInteresse {
-            
-            private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
-            private final PrintStream originalOut = System.out;
 
             @BeforeEach
             void setupInteresse(){
