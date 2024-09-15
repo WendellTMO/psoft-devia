@@ -806,7 +806,7 @@ public class EstabelecimentoControllerTests {
                         .metodoPagamento(MetodoPagamentoEnum.PIX)
                         .build();
     
-                driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
+                driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado2.getId())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .param("codigoAcesso", cliente.getCodigoAcesso())
                                 .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
@@ -814,14 +814,14 @@ public class EstabelecimentoControllerTests {
                         .andDo(print())
                         .andReturn().getResponse().getContentAsString();
     
-                responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado.getId())
+                responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado2.getId())
                             .contentType(MediaType.APPLICATION_JSON)
                             .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                         .andExpect(status().isOk())
                         .andDo(print())
                         .andReturn().getResponse().getContentAsString();
         
-                responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado.getId())
+                responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado2.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("entregadorId", entregador.getId().toString())
                         .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
