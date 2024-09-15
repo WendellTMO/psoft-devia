@@ -3,14 +3,12 @@ package com.ufcg.psoft.commerce.service.estabelecimento;
 import java.util.List;
 import java.util.Optional;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
-import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
@@ -25,19 +23,14 @@ public class EstabelecimentoAssociacaoServiceImpl implements EstabelecimentoAsso
     private EstabelecimentoRepository estabelecimentoRepository;
 
     @Autowired
-    ModelMapper modelMapper;
+    private AssociacaoService associacaoService;
 
     @Autowired
-    private AssociacaoService associacaoService;
+    private EstabelecimentoValidacaoService estabelecimentoValidacaoService;
 
     @Override
     public List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, String codigoAcesso) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        estabelecimentoValidacaoService.validarEstabelecimentoAutenticado(estabelecimentoId, codigoAcesso);
 
         return associacaoService.listarAssociacoesEstabelecimento(estabelecimentoId);
     }
@@ -45,12 +38,7 @@ public class EstabelecimentoAssociacaoServiceImpl implements EstabelecimentoAsso
     @Override
     public List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, String codigoAcesso,
             AssociacaoStatusEnum status) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        estabelecimentoValidacaoService.validarEstabelecimentoAutenticado(estabelecimentoId, codigoAcesso);
 
         return associacaoService.listarAssociacoesEstabelecimento(estabelecimentoId, status);
     }
@@ -77,12 +65,7 @@ public class EstabelecimentoAssociacaoServiceImpl implements EstabelecimentoAsso
     @Override
     public AssociacaoResponseDTO alterarStatusAssociacao(Long id, String codigoAcesso, Long associacaoId,
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        estabelecimentoValidacaoService.validarEstabelecimentoAutenticado(id, codigoAcesso);
 
         return associacaoService.decidirStatusAssociacao(associacaoId, associacaoPatchRequestDTO);
     }

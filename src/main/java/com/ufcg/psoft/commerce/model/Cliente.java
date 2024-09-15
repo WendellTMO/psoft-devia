@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.model;
 
+import java.util.LinkedList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -39,14 +40,14 @@ public class Cliente extends EmRotaStateListener {
     @Column(nullable = false)
     private String codigoAcesso;
 
-    @JsonProperty("saboresInteresse")
     @ManyToMany
     @JoinTable(
-        name = "cliente_sabor",
+        name = "cliente_interessa_em_sabor",
         joinColumns = @JoinColumn(name = "cliente_id"),
         inverseJoinColumns = @JoinColumn(name = "sabor_id")
     )
-    private List<Sabor> saboresInteresse;
+    @Builder.Default
+    private List<Sabor> saboresInteresse = new LinkedList<>();
 
     @Override
     public void notificar(PedidoEvent evento) {
@@ -54,5 +55,15 @@ public class Cliente extends EmRotaStateListener {
         String msg =    "[O Pedido realizado por " + p.getCliente().getNome() + " está em rota e será entregue pelo Entregador +{p.getEntregador().getNome()}+ em um(a) " + 
                         "+{p.getEntregador().getVeiculo().getTipo()}+ de cor +{p.getEntregador().getVeiculo().getCor()}+ e placa +{p.getEntregador().getVeiculo.getPlaca()}]";
         System.out.println(msg);
+    }
+    
+    public void addSaborInteresse(Sabor sabor) {
+        saboresInteresse.add(sabor);
+        sabor.getClientesInteressados().add(this);
+    }
+
+    public void removeSaborInteresse(Sabor sabor) {
+        saboresInteresse.remove(sabor);
+        sabor.getClientesInteressados().remove(this);
     }
 }

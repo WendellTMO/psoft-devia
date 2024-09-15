@@ -6,8 +6,6 @@ import java.util.List;
 
 import com.ufcg.psoft.commerce.dto.pedido.PedidoEvent;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
-import com.ufcg.psoft.commerce.model.states.*;
-import jakarta.annotation.PostConstruct;
 import org.hibernate.annotations.CreationTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -59,16 +57,18 @@ public class Pedido {
     private Entregador entregador;
 
     @JsonProperty("enderecoEntrega")
-    @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne(optional = false, cascade = CascadeType.ALL)
     @JoinColumn(name = "endereco_id")
     private Endereco enderecoEntrega;
 
     @JsonProperty("valorTotal")
-    @Column(nullable = true)
+    @Column(nullable = false)
+    @Setter(value = AccessLevel.PRIVATE)
     private Double valorTotal;
 
     @JsonProperty("valorFinal")
     @Column(nullable = true)
+    @Setter(value = AccessLevel.PRIVATE)
     private Double valorFinal;
 
     @JsonProperty("dataPedido")
@@ -80,21 +80,34 @@ public class Pedido {
     @JsonProperty("status")
     @Column(nullable = false)
     @Builder.Default
-    @Setter
     private PedidoStatusEnum status = PedidoStatusEnum.RECEBIDO;
 
-    @Setter
-    @Transient
-    private PedidoState state;
+    @PrePersist
+    private void onPrePersist(){
+        if(enderecoEntrega == null)
+            enderecoEntrega = Endereco.from(cliente.getEndereco());
 
-    @PostConstruct
-    public void postConstruct() {
-        this.state = PedidoRecebido.builder().pedido(this).build();
+        setValores();
     }
 
-    @PostLoad
-    public void postLoad() {
-        this.state = mapState();
+    @PreUpdate
+    private void onPreUpdate(){
+        setValores();
+    }
+
+    private double calcularValorTotal() {
+        return pizzas.stream()
+                .reduce(0.0, (subtotal, pizza) -> subtotal + pizza.calcularPrecoPizza(), Double::sum);
+    }
+
+    private double calcularValorFinal() {
+        return pagamento.calcularValorFinal(valorTotal);
+    }
+
+    private void setValores(){
+        setValorTotal(calcularValorTotal());
+        if(pagamento != null)
+            setValorFinal(calcularValorFinal());
     }
 
     public void notificarCliente() {
@@ -115,13 +128,4 @@ public class Pedido {
         this.estabelecimento.notificar(evento);
     }
 
-    private PedidoState mapState() {
-        return switch (status) {
-            case RECEBIDO -> new PedidoRecebido(this);
-            case EM_PREPARO -> new PedidoEmPreparo(this);
-            case PRONTO -> new PedidoPronto(this);
-            case EM_ROTA -> new PedidoEmRota(this);
-            case ENTREGUE -> new PedidoEntregue(this);
-        };
-    }
 }

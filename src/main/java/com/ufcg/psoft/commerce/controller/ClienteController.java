@@ -71,11 +71,19 @@ public class ClienteController {
             @PathVariable Long id,
             @PathVariable Long saborId,
             @RequestParam String codigoAcesso) {
-        clienteService.demonstrarInteresseSabor(id, saborId, codigoAcesso);
         return ResponseEntity
-            .status(HttpStatus.OK)
-            .body("");
-    } 
+                .status(HttpStatus.OK)
+                .body(clienteService.demonstrarInteresseSabor(id, saborId, codigoAcesso));
+    }
+
+    @GetMapping("/{id}/interesses/")
+    public ResponseEntity<?> visualizarInteressesSabor(
+            @PathVariable Long id,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(clienteService.visualizarInteressesSabor(id, codigoAcesso));
+    }
     
     @GetMapping("/visualizar-cardapio/{idEstabelecimento}")
     public ResponseEntity<?> visualizarCardapio(

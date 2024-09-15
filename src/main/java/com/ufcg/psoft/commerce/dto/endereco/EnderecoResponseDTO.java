@@ -1,6 +1,8 @@
 package com.ufcg.psoft.commerce.dto.endereco;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.model.Endereco;
+
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -34,4 +36,13 @@ public class EnderecoResponseDTO {
 
     @JsonProperty("cep")
     private String cep;
+
+    public EnderecoResponseDTO(Endereco endereco){
+        this.id = endereco.getId();
+        this.rua = endereco.getRua();
+        this.numero = endereco.getNumero();
+        this.complemento = endereco.getComplemento();
+        this.bairro = endereco.getBairro();
+        this.cep = endereco.getCep();
+    }
 }
