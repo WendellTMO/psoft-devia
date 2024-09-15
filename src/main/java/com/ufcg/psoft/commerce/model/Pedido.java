@@ -5,8 +5,6 @@ import java.util.List;
 
 import com.ufcg.psoft.commerce.dto.pedido.PedidoEvent;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
-import jakarta.annotation.PostConstruct;
-import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import org.hibernate.annotations.CreationTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -52,6 +50,11 @@ public class Pedido {
     @JoinColumn(name = "cliente_id", nullable = false)
     private Cliente cliente;
 
+    @JsonProperty("entregador")
+    @ManyToOne(cascade = CascadeType.MERGE, optional = true)
+    @JoinColumn(name = "entregador_id", nullable = true)
+    private Entregador entregador;
+
     @JsonProperty("enderecoEntrega")
     @OneToOne(optional = false, cascade = CascadeType.ALL)
     @JoinColumn(name = "endereco_id")
@@ -76,26 +79,7 @@ public class Pedido {
     @JsonProperty("status")
     @Column(nullable = false)
     @Builder.Default
-    @Setter
     private PedidoStatusEnum status = PedidoStatusEnum.RECEBIDO;
-
-    public void notificarCliente() {
-        PedidoEvent evento = PedidoEvent.builder().source(this).build();
-        this.dispararNotificarCliente(evento);
-    }
-
-    public void notificarEstabelecimento() {
-        PedidoEvent evento = PedidoEvent.builder().source(this).build();
-        this.dispararNotificarEstabelecimento(evento);
-    }
-
-    private void dispararNotificarCliente(PedidoEvent evento) {
-        this.cliente.notificarPedidoEmRota(evento);
-    }
-
-    private void dispararNotificarEstabelecimento(PedidoEvent evento) {
-        this.estabelecimento.notificarPedidoEntregue(evento);
-    }
 
     @PrePersist
     private void onPrePersist(){
@@ -124,4 +108,23 @@ public class Pedido {
         if(pagamento != null)
             setValorFinal(calcularValorFinal());
     }
+
+    public void notificarCliente() {
+        PedidoEvent evento = PedidoEvent.builder().source(this).build();
+        this.dispararNotificarCliente(evento);
+    }
+
+    public void notificarEstabelecimento() {
+        PedidoEvent evento = PedidoEvent.builder().source(this).build();
+        this.dispararNotificarEstabelecimento(evento);
+    }
+
+    private void dispararNotificarCliente(PedidoEvent evento) {
+        this.cliente.notificarPedidoEmRota(evento);
+    }
+
+    private void dispararNotificarEstabelecimento(PedidoEvent evento) {
+        this.estabelecimento.notificarPedidoEntregue(evento);
+    }
+
 }

@@ -46,7 +46,6 @@ public class Cliente extends EmRotaStateListener {
         joinColumns = @JoinColumn(name = "cliente_id"),
         inverseJoinColumns = @JoinColumn(name = "sabor_id")
     )
-
     @Builder.Default
     private List<Sabor> saboresInteresse = new LinkedList<>();
 
@@ -58,7 +57,6 @@ public class Cliente extends EmRotaStateListener {
         System.out.println(msg);
     }
 
-
     public void addSaborInteresse(Sabor sabor) {
         saboresInteresse.add(sabor);
         sabor.getClientesInteressados().add(this);
@@ -67,6 +65,5 @@ public class Cliente extends EmRotaStateListener {
     public void removeSaborInteresse(Sabor sabor) {
         saboresInteresse.remove(sabor);
         sabor.getClientesInteressados().remove(this);
-
     }
 }
