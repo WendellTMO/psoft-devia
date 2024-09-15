@@ -771,7 +771,7 @@ public class EstabelecimentoControllerTests {
 
         @Test
         @DisplayName("Enviar pedido para entrega")
-        void EnviarPedioParaEntrega() throws Exception {
+        void EnviarPedidoParaEntrega() throws Exception {
                 AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
                     .status(AssociacaoStatusEnum.APROVADO)
                     .build();
@@ -783,7 +783,7 @@ public class EstabelecimentoControllerTests {
                         .andExpect(status().isOk())
                         .andDo(print())
                         .andReturn().getResponse().getContentAsString();
-                AssociacaoResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {
+                objectMapper.readValue(responseJsonString, new TypeReference<>() {
                 });
 
                 PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
@@ -832,7 +832,6 @@ public class EstabelecimentoControllerTests {
                 resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
 
                 assertEquals(PedidoStatusEnum.EM_ROTA, resultado2.getStatus());
-                System.out.println("OIIIIIIIIIIIII");
         }
     }
 }

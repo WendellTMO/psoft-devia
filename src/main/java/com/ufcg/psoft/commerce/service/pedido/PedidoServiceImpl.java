@@ -161,7 +161,6 @@ public class PedidoServiceImpl implements PedidoService {
         if (status != PedidoStatusEnum.PRONTO) {
             throw new PedidoNaoEstaProntoException();
         }
-        System.out.println("AQUI4");
         pedido.getStatus().mudarStatus(pedido);
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
