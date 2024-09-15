@@ -11,6 +11,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -698,6 +700,20 @@ public class EstabelecimentoControllerTests {
     @Nested
     @DisplayName("Verificações de pedidos")
     class PedidoVerificacao {
+
+        private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+        private final PrintStream originalOut = System.out;
+
+        @BeforeEach
+        void setupInteresse(){
+                System.setOut(new PrintStream(outContent));
+        }
+
+        @AfterEach
+        void tearDownInteresse(){
+            System.setOut(originalOut);
+        }
+
         @Test
         @DisplayName("Deixar pedido pronto")
         void DeixarPedidoPronto() throws Exception {
@@ -806,13 +822,13 @@ public class EstabelecimentoControllerTests {
                         .andDo(print())
                         .andReturn().getResponse().getContentAsString();
     
-                PedidoResponseDTO resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
     
                 PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
                         .metodoPagamento(MetodoPagamentoEnum.PIX)
                         .build();
     
-                driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado2.getId())
+                driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .param("codigoAcesso", cliente.getCodigoAcesso())
                                 .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
@@ -820,14 +836,14 @@ public class EstabelecimentoControllerTests {
                         .andDo(print())
                         .andReturn().getResponse().getContentAsString();
     
-                responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado2.getId())
+                responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado.getId())
                             .contentType(MediaType.APPLICATION_JSON)
                             .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                         .andExpect(status().isOk())
                         .andDo(print())
                         .andReturn().getResponse().getContentAsString();
         
-                responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado2.getId())
+                responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("entregadorId", entregador.getId().toString())
                         .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
@@ -835,9 +851,21 @@ public class EstabelecimentoControllerTests {
                         .andDo(print())
                         .andReturn().getResponse().getContentAsString();
 
-                resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+                PedidoResponseDTO resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
 
-                assertEquals(PedidoStatusEnum.EM_ROTA, resultado2.getStatus());
+                String expectedMsg =    "[O Pedido-" + resultado2.getId() + " realizado pelo " + cliente.getNome() + "-" + cliente.getId() + 
+                                        " no Estabelecimento "+ estabelecimento.getNome() +"-"+ estabelecimento.getId() + 
+                                        ", está em rota e será entregue pelo Entregador " + entregador.getNome() +"-"+ entregador.getId()+
+                                        " em um(a) " + entregador.getVeiculo().getTipo() + " de cor " + entregador.getVeiculo().getCor() + 
+                                        " e placa "+ entregador.getVeiculo().getPlaca() +"]";
+
+                System.out.println(outContent.toString());
+                                        
+
+                assertAll(
+                        () -> assertEquals(PedidoStatusEnum.EM_ROTA, resultado2.getStatus()),
+                        () -> assertTrue(outContent.toString().contains(expectedMsg))
+                );
         }
 
         @Test
@@ -892,13 +920,17 @@ public class EstabelecimentoControllerTests {
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
-        driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado2.getId())
+        responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado2.getId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("entregadorId", "-1")
                 .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                 .andExpect(status().isBadRequest()) 
-                .andExpect(result -> assertTrue(result.getResolvedException() instanceof EntregadorNaoRegistradoException))
-                .andDo(print());
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                assertEquals("O entregador consultado nao esta registrado nesse estabelecimento!", resultadoError.getMessage());
         }
 
         @Test
@@ -947,13 +979,17 @@ public class EstabelecimentoControllerTests {
                 .andReturn().getResponse().getContentAsString();
 
 
-        driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado2.getId())
+        responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado2.getId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("entregadorId", entregador.getId().toString())
                 .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                 .andExpect(status().isBadRequest()) 
-                .andExpect(result -> assertTrue(result.getResolvedException() instanceof PedidoNaoEstaProntoException))
-                .andDo(print());
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+        CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+        assertEquals("O pedido ainda nao esta pronto!", resultadoError.getMessage());
         }
         
         @Test
@@ -1008,13 +1044,17 @@ public class EstabelecimentoControllerTests {
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
-        driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/-1")
+        responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/-1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("entregadorId", entregador.getId().toString())
                 .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                 .andExpect(status().isBadRequest())
-                .andExpect(result -> assertTrue(result.getResolvedException() instanceof PedidoNaoExisteException))
-                .andDo(print());
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+        CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+        
+        assertEquals("O pedido consultado nao existe!", resultadoError.getMessage());
         }
     }
 }
