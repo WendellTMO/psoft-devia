@@ -2,7 +2,6 @@ package com.ufcg.psoft.commerce.controller;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -12,10 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -129,7 +125,7 @@ public class EstabelecimentoControllerTests {
                 .valorG(32.5)
                 .estabelecimento(estabelecimento)
                 .disponivel(false)
-                .clientesInteressados(new ArrayList<>())
+                .listenerNotificacaoDisponivel(new ArrayList<>())
                 .build());
         
         outroSaborPostRequestDTO = SaborPostRequestDTO.builder()
@@ -171,7 +167,6 @@ public class EstabelecimentoControllerTests {
                         .cep("12345-678")
                         .build()
                 )
-                .saboresInteresse(new ArrayList<>())
                 .codigoAcesso("123456")
                 .build()
         );

@@ -37,9 +37,7 @@ public class SaborServiceImpl implements SaborService {
         
         modelMapper.map(saborPostPutDTO, sabor);
 
-        if(statusAnteriorSabor == false && sabor.isDisponivel()){
-            sabor.setDisponivel(true);
-        }
+        sabor.setDisponivel(statusAnteriorSabor, sabor.isDisponivel());
         
         return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
     }

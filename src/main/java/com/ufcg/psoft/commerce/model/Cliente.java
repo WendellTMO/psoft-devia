@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.ufcg.psoft.commerce.dto.sabor.SaborDisponivelEvent;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -14,7 +15,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "cliente")
-public class Cliente extends SaborDisponivelListener {
+public class Cliente implements SaborDisponivelListener {
 
     @JsonProperty("id")
     @Id
@@ -33,4 +34,12 @@ public class Cliente extends SaborDisponivelListener {
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;
+
+    @Override
+    public void notificar(SaborDisponivelEvent evento) {
+        String mensagem = "[Notificacao enviada para cliente '" + evento.getClienteNome() + "' (id: " + evento.getClienteId() + ")]" 
+        +": O sabor '" + evento.getSaborNome() + "'' esta disponivel no estabelecimento '" +evento.getEstabelecimentoNome()+ "'!";
+        
+        System.out.println(mensagem);
+    }
 }

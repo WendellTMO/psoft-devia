@@ -3,13 +3,10 @@ package com.ufcg.psoft.commerce.controller;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
-import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
-import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.repository.SaborRepository;
 
@@ -21,9 +18,6 @@ import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
-import com.ufcg.psoft.commerce.model.Entregador;
-import com.ufcg.psoft.commerce.model.Veiculo;
-import com.ufcg.psoft.commerce.model.enums.TipoVeiculoEnum;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
@@ -40,7 +34,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -117,7 +110,6 @@ public class ClienteControllerTests {
                         .cep("12345-678")
                         .build()
                 )
-                .saboresInteresse(new ArrayList<>())
                 .codigoAcesso("123456")
                 .build()
         );
@@ -142,7 +134,7 @@ public class ClienteControllerTests {
                 .valorM(25.50)
                 .valorG(32.5)
                 .estabelecimento(estabelecimento)
-                .clientesInteressados(new ArrayList<>())
+                .listenerNotificacaoDisponivel(new ArrayList<>())
                 .disponivel(false)
                 .build());
         System.setOut(new PrintStream(outContent));
@@ -719,7 +711,6 @@ public class ClienteControllerTests {
             
             // Assert
             assertAll(
-                () -> assertTrue(cliente.getSaboresInteresse().contains(sabor)),
                 () -> assertTrue(sabor.getListenerNotificacaoDisponivel().contains(cliente))
             );
         }
@@ -749,7 +740,7 @@ public class ClienteControllerTests {
             
             // Assert
             assertAll(
-                () -> assertFalse(cliente.getSaboresInteresse().contains(sabor))
+                () -> assertFalse(sabor.getListenerNotificacaoDisponivel().contains(sabor))
             );
         }
 
@@ -866,7 +857,7 @@ public class ClienteControllerTests {
                     .andReturn().getResponse().getContentAsString();
 
             String textoEsperado = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
-            +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + "'!";
+        +": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" +sabor.getNome()+ "'!";
 
             // Assert
             assertTrue(outContent.toString().contains(textoEsperado));

@@ -8,13 +8,10 @@ import com.ufcg.psoft.commerce.service.sabor.SaborService;
 import jakarta.transaction.Transactional;
 
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoSaborService;
-import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteResponseDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
-import com.ufcg.psoft.commerce.model.Estabelecimento;
-import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 import org.modelmapper.ModelMapper;

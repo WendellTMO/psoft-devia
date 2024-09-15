@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufcg.psoft.commerce.dto.sabor.SaborDisponivelEventDTO;
+import com.ufcg.psoft.commerce.dto.sabor.SaborDisponivelEvent;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 import jakarta.persistence.*;
@@ -54,25 +54,36 @@ public class Sabor {
     private boolean disponivel = true;
 
     @JsonIgnore
-    @ManyToMany(mappedBy = "listenerNotificacaoDisponivel")
+    @ManyToMany
+    @JoinTable(
+        name = "sabor_cliente", 
+        joinColumns = @JoinColumn(name = "sabor_id"),
+        inverseJoinColumns = @JoinColumn(name = "cliente_id")
+    )
     private List<Cliente> listenerNotificacaoDisponivel;
 
     public Boolean isDisponivel() {
         return this.disponivel;
     }
 
-    public void setDisponivel(boolean disponivel){
-        SaborDisponivelEventDTO evento = new SaborDisponivelEventDTO();
+    public void setDisponivel(boolean statusAnterior, boolean statusAtual){
+        SaborDisponivelEvent evento = new SaborDisponivelEvent();
         evento.setSaborNome(this.nome);
         evento.setEstabelecimentoNome(this.nome);
 
+        if(statusAnterior == false && statusAtual == true){
+            dispararEvento(evento);
+        }
+
+       this.disponivel = statusAtual;
+    }
+
+    private void dispararEvento(SaborDisponivelEvent evento){
         for(Cliente listener : listenerNotificacaoDisponivel) {
             evento.setClienteId(listener.getId());
             evento.setClienteNome(listener.getNome());
 
             listener.notificar(evento);
         }
-
-       this.disponivel = disponivel;
     }
 }
