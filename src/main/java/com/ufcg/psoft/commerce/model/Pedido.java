@@ -3,7 +3,6 @@ package com.ufcg.psoft.commerce.model;
 import java.time.LocalDateTime;
 import java.util.List;
 
-
 import com.ufcg.psoft.commerce.dto.pedido.PedidoEvent;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import org.hibernate.annotations.CreationTimestamp;
@@ -121,11 +120,11 @@ public class Pedido {
     }
 
     private void dispararNotificarCliente(PedidoEvent evento) {
-        this.cliente.notificar(evento);
+        this.cliente.notificarPedidoEmRota(evento);
     }
 
     private void dispararNotificarEstabelecimento(PedidoEvent evento) {
-        this.estabelecimento.notificar(evento);
+        this.estabelecimento.notificarPedidoEntregue(evento);
     }
 
 }

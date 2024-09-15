@@ -29,13 +29,13 @@ public class EstabelecimentoController {
     EstabelecimentoCRUDService estabelecimentoCRUDService;
 
     @Autowired
+    EstabelecimentoPedidoService estabelecimentoPedidoService;
+
+    @Autowired
     EstabelecimentoSaborService estabelecimentoSaborService;
 
     @Autowired
     EstabelecimentoAssociacaoService estabelecimentoAssociacaoService;
-
-    @Autowired
-    EstabelecimentoPedidoService estabelecimentoPedidoService;
 
     @GetMapping("/{id}")
     public ResponseEntity<?> recuperarEstabelecimento(
