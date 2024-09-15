@@ -131,7 +131,6 @@ public class EstabelecimentoController {
             @PathVariable Long pedidoId,
             @RequestParam Long entregadorId,
             @RequestParam String codigoAcesso) {
-                System.out.println("AQUI");
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(estabelecimentoPedidoService.enviarPedido(id, pedidoId, entregadorId, codigoAcesso));

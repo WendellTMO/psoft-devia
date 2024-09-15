@@ -99,11 +99,6 @@ public class PedidoServiceImpl implements PedidoService {
     }
 
     @Override
-    public void removerTodosPorEntregador(Long entregadorId) {
-        pedidoRepository.deleteAllByClienteId(entregadorId);
-    }
-
-    @Override
     public PedidoResponseDTO processarPagamento(Long pedidoId, Long clienteId,
             PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
         Pedido pedido = pedidoRepository.findByIdAndClienteId(pedidoId, clienteId)

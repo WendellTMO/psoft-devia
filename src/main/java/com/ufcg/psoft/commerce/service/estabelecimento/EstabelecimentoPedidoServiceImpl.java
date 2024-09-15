@@ -55,7 +55,7 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
         Entregador entregador = estabelecimento.getEntregadores().stream()
                 .filter(e -> e.getId().equals(entregadorId))
                 .findFirst()
-                .orElseThrow(EntregadorNaoExisteException::new);
+                .orElseThrow(EntregadorNaoRegistradoException::new);
     
         pedidoService.atribuirEntregador(pedidoId, entregador);
         return pedidoService.enviarPedido(pedidoId);
