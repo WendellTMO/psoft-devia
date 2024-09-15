@@ -46,6 +46,9 @@ import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
+import com.ufcg.psoft.commerce.exception.EntregadorNaoRegistradoException;
+import com.ufcg.psoft.commerce.exception.PedidoNaoEstaProntoException;
+import com.ufcg.psoft.commerce.exception.PedidoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Endereco;
@@ -835,6 +838,183 @@ public class EstabelecimentoControllerTests {
                 resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
 
                 assertEquals(PedidoStatusEnum.EM_ROTA, resultado2.getStatus());
+        }
+
+        @Test
+        @DisplayName("Enviar pedido para entrega com entregador inexistente")
+        void EnviarPedidoParaEntregaComEntregadorInexistente() throws Exception {
+        AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
+                .status(AssociacaoStatusEnum.APROVADO)
+                .build();
+
+        String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
+                        .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                .andExpect(status().isOk())
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+        objectMapper.readValue(responseJsonString, new TypeReference<>() {
+        });
+
+        PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                .pizzas(List.of(pizzaPostPutRequestDTO))
+                .enderecoEntrega(enderecoPostPutRequestDTO)
+                .build();
+
+        responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso())
+                        .param("estabelecimentoId", estabelecimento.getId().toString())
+                        .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                .andExpect(status().isCreated()) // Codigo 201
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+        PedidoResponseDTO resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+        PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                .metodoPagamento(MetodoPagamentoEnum.PIX)
+                .build();
+
+        driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado2.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso())
+                        .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                .andExpect(status().isOk()) // Codigo 200
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+        responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado2.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                .andExpect(status().isOk())
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+        driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado2.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .param("entregadorId", "-1")
+                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                .andExpect(status().isBadRequest()) 
+                .andExpect(result -> assertTrue(result.getResolvedException() instanceof EntregadorNaoRegistradoException))
+                .andDo(print());
+        }
+
+        @Test
+        @DisplayName("Enviar pedido para entrega que ainda nao esta pronto")
+        void EnviarPedidoQueNaoEstaPronto() throws Exception {
+        AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
+                .status(AssociacaoStatusEnum.APROVADO)
+                .build();
+
+        String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
+                        .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                .andExpect(status().isOk())
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+        objectMapper.readValue(responseJsonString, new TypeReference<>() {
+        });
+
+        PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                .pizzas(List.of(pizzaPostPutRequestDTO))
+                .enderecoEntrega(enderecoPostPutRequestDTO)
+                .build();
+
+        responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso())
+                        .param("estabelecimentoId", estabelecimento.getId().toString())
+                        .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                .andExpect(status().isCreated()) // Codigo 201
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+        PedidoResponseDTO resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+        PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                .metodoPagamento(MetodoPagamentoEnum.PIX)
+                .build();
+
+        driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado2.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso())
+                        .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                .andExpect(status().isOk()) // Codigo 200
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+
+        driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado2.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .param("entregadorId", entregador.getId().toString())
+                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                .andExpect(status().isBadRequest()) 
+                .andExpect(result -> assertTrue(result.getResolvedException() instanceof PedidoNaoEstaProntoException))
+                .andDo(print());
+        }
+        
+        @Test
+        @DisplayName("Enviar pedido para entrega com ID de pedido inexistente")
+        void EnviarPedidoParaEntregaComPedidoInexistente() throws Exception {
+        AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
+                .status(AssociacaoStatusEnum.APROVADO)
+                .build();
+
+        String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
+                        .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                .andExpect(status().isOk())
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+        objectMapper.readValue(responseJsonString, new TypeReference<>() {
+        });
+
+        PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
+                .pizzas(List.of(pizzaPostPutRequestDTO))
+                .enderecoEntrega(enderecoPostPutRequestDTO)
+                .build();
+
+        responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso())
+                        .param("estabelecimentoId", estabelecimento.getId().toString())
+                        .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
+                .andExpect(status().isCreated()) // Codigo 201
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+        PedidoResponseDTO resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+        PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                .metodoPagamento(MetodoPagamentoEnum.PIX)
+                .build();
+
+        driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado2.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso())
+                        .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                .andExpect(status().isOk()) // Codigo 200
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+        responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado2.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                .andExpect(status().isOk())
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+        driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .param("entregadorId", entregador.getId().toString())
+                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                .andExpect(status().isBadRequest())
+                .andExpect(result -> assertTrue(result.getResolvedException() instanceof PedidoNaoExisteException))
+                .andDo(print());
         }
     }
 }
