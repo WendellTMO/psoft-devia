@@ -135,4 +135,19 @@ public class PedidoServiceImpl implements PedidoService {
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
 
+    @Override
+    public PedidoResponseDTO confirmarRecebimento(Long id) {
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(PedidoNaoExisteException::new);
+
+        PedidoStatusEnum status = pedido.getStatus();
+
+        if (status != PedidoStatusEnum.EM_ROTA) {
+            throw new PedidoNaoEstaEmRotaException();
+        }
+
+        pedido.getStatus().mudarStatus(pedido);
+
+        return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
+    }
 }

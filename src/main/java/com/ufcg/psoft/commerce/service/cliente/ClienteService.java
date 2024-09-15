@@ -37,4 +37,6 @@ public interface ClienteService {
     List<SaborResponseDTO> visualizarInteressesSabor(Long id, String codigoAcesso);
 
     void cancelarPedido(Long id, Long pedidoId, String codigoAcesso);
+
+    PedidoResponseDTO confirmarRecebimento(Long id, Long pedidoId, String codigoAcesso);
 }

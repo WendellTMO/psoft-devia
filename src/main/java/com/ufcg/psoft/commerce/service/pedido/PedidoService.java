@@ -29,4 +29,6 @@ public interface PedidoService {
     void cancelarPedido(Long id);
 
     PedidoResponseDTO deixarPedidoPronto(Long id);
+
+    PedidoResponseDTO confirmarRecebimento(Long id);
 }

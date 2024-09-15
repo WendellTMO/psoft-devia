@@ -149,4 +149,15 @@ public class ClienteServiceImpl implements ClienteService {
         pedidoService.cancelarPedido(pedidoId);
     }
 
+    @Override
+    public PedidoResponseDTO confirmarRecebimento(Long id, Long pedidoId, String codigoAcesso) {
+        Cliente cliente = clienteRepository.findById(id).orElseThrow(ClienteNaoExisteException::new);
+
+        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        return pedidoService.confirmarRecebimento(pedidoId);
+    }
+
 }
