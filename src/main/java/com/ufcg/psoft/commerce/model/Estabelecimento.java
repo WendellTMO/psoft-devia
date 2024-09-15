@@ -82,7 +82,9 @@ public class Estabelecimento implements EntregueStateListener {
 
     public void notificarPedidoEntregue(PedidoEvent evento) {
         Pedido p = evento.getSource();
-        String msg = "[O Pedido realizado no Estabelecimento " + p.getEstabelecimento().getNome() + " foi entregue ao Cliente " + p.getCliente().getNome() + "]";
+        String msg =    "[O Pedido realizado no Estabelecimento " + p.getEstabelecimento().getNome() + "-" + p.getEstabelecimento().getId() +
+                        " foi entregue ao Cliente " + p.getCliente().getNome() + "-" + p.getCliente().getId()+
+                        "pelo Entregador" + p.getEntregador().getNome() + "-" + p.getEntregador().getId() + "]";
         System.out.println(msg);
     }
 }

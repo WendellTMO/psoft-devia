@@ -51,8 +51,11 @@ public class Cliente implements EmRotaStateListener {
 
     public void notificarPedidoEmRota(PedidoEvent evento) {
         Pedido p = evento.getSource();
-        String msg =    "[O Pedido realizado por " + p.getCliente().getNome() + " está em rota e será entregue pelo Entregador +{p.getEntregador().getNome()}+ em um(a) " + 
-                        "+{p.getEntregador().getVeiculo().getTipo()}+ de cor +{p.getEntregador().getVeiculo().getCor()}+ e placa +{p.getEntregador().getVeiculo.getPlaca()}]";
+        String msg =    "[O Pedido-" + p.getId() + " realizado pelo " + p.getCliente().getNome() + "-" + p.getCliente().getId() + 
+                        " no Estabelecimento "+ p.getEstabelecimento().getNome() +"-"+ p.getEstabelecimento().getId() + 
+                        ", está em rota e será entregue pelo Entregador " + p.getEntregador().getNome() +"-"+ p.getEntregador().getId()+
+                        " em um(a) " + p.getEntregador().getVeiculo().getTipo() + " de cor " + p.getEntregador().getVeiculo().getCor() + 
+                        " e placa "+ p.getEntregador().getVeiculo().getPlaca() +"]";
         System.out.println(msg);
     }
 
