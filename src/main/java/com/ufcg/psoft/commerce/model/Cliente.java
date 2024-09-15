@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "cliente")
-public class Cliente extends EmRotaStateListener {
+public class Cliente implements EmRotaStateListener {
 
     @JsonProperty("id")
     @Id
@@ -49,7 +49,6 @@ public class Cliente extends EmRotaStateListener {
     @Builder.Default
     private List<Sabor> saboresInteresse = new LinkedList<>();
 
-    @Override
     public void notificarPedidoEmRota(PedidoEvent evento) {
         Pedido p = evento.getSource();
         String msg =    "[O Pedido realizado por " + p.getCliente().getNome() + " está em rota e será entregue pelo Entregador +{p.getEntregador().getNome()}+ em um(a) " + 

@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "estabelecimento")
-public class Estabelecimento extends EntregueStateListener {
+public class Estabelecimento implements EntregueStateListener {
 
     @JsonProperty("id")
     @Id
@@ -80,7 +80,6 @@ public class Estabelecimento extends EntregueStateListener {
         entregadorASerRemovido.getEstabelecimentos().remove(this);
     }
 
-    @Override
     public void notificarPedidoEntregue(PedidoEvent evento) {
         Pedido p = evento.getSource();
         String msg = "[O Pedido realizado no Estabelecimento " + p.getEstabelecimento().getNome() + " foi entregue ao Cliente " + p.getCliente().getNome() + "]";
