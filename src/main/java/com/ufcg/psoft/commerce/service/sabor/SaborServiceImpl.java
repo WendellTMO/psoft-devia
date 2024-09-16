@@ -33,11 +33,10 @@ public class SaborServiceImpl implements SaborService {
     @Transactional
     public SaborResponseDTO alterar(Long id, SaborPutRequestDTO saborPostPutDTO) {
         Sabor sabor = repository.findById(id).orElseThrow(SaborNaoExisteException::new);
-        Boolean statusAnteriorSabor = sabor.isDisponivel();
         
         modelMapper.map(saborPostPutDTO, sabor);
 
-        sabor.setDisponivel(statusAnteriorSabor, sabor.isDisponivel());
+        sabor.setDisponivel(sabor.isDisponivel());
         
         return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
     }

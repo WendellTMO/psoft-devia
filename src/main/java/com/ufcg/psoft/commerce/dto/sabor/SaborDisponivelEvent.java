@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.dto.sabor;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import com.ufcg.psoft.commerce.model.Sabor;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,19 +14,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SaborDisponivelEvent {
-    @JsonProperty("clienteNome")
-    @NotNull(message = "Cliente nome obrigatorio")
-    private String clienteNome;
-
-    @JsonProperty("clienteId")
-    @NotNull(message = "Cliente id obrigatorio")
-    private Long clienteId;
-
-    @JsonProperty("saborNome")
+    @JsonProperty("sabor")
     @NotNull(message = "Sabor nome obrigatorio")
-    private String saborNome;
-
-    @JsonProperty("estabelecimentoNome")
-    @NotNull(message = "estabelecimento obrigatorio")
-    private String estabelecimentoNome;
+    private Sabor sabor;
 }

@@ -66,23 +66,18 @@ public class Sabor {
         return this.disponivel;
     }
 
-    public void setDisponivel(boolean statusAnterior, boolean statusAtual){
-        SaborDisponivelEvent evento = new SaborDisponivelEvent();
-        evento.setSaborNome(this.nome);
-        evento.setEstabelecimentoNome(this.nome);
+    public void setDisponivel(boolean status){
+        SaborDisponivelEvent evento = new SaborDisponivelEvent(this);
 
-        if(statusAnterior == false && statusAtual == true){
+        if(this.disponivel == false && status == true){
             dispararEvento(evento);
         }
 
-       this.disponivel = statusAtual;
+       this.disponivel = status;
     }
 
     private void dispararEvento(SaborDisponivelEvent evento){
         for(Cliente listener : listenerNotificacaoDisponivel) {
-            evento.setClienteId(listener.getId());
-            evento.setClienteNome(listener.getNome());
-
             listener.notificar(evento);
         }
     }
