@@ -136,4 +136,14 @@ public class ClienteController {
                 .status(HttpStatus.OK)
                 .body(clienteService.confirmarRecebimento(id, pedidoId, codigoAcesso));
     }
+
+    @GetMapping("/{id}/pedidos/{pedidoId}")
+    public ResponseEntity<?> visualizarPedido(
+            @PathVariable Long id,
+            @PathVariable Long pedidoId,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(clienteService.visualizarPedido(id, pedidoId, codigoAcesso));
+    }
 }

@@ -19,6 +19,8 @@ public interface PedidoService {
 
     PedidoResponseDTO recuperar(Long id);
 
+    PedidoResponseDTO recuperar(Long id, Long clienteId);
+
     PedidoResponseDTO criar(Estabelecimento estabelecimento, Cliente cliente, PedidoPostPutRequestDTO pedidoPostPutRequestDTO);
 
     void remover(Long id);

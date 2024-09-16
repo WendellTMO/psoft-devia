@@ -176,4 +176,12 @@ public class PedidoServiceImpl implements PedidoService {
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
+
+    @Override
+    public PedidoResponseDTO recuperar(Long id, Long clienteId) {
+        Pedido pedido = pedidoRepository.findByIdAndClienteId(id, clienteId)
+                .orElseThrow(ClienteNaoCriouPedidoException::new);
+        
+        return modelMapper.map(pedido, PedidoResponseDTO.class);
+    }
 }

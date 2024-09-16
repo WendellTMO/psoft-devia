@@ -160,4 +160,11 @@ public class ClienteServiceImpl implements ClienteService {
         return pedidoService.confirmarRecebimento(pedidoId);
     }
 
+    @Override
+    public PedidoResponseDTO visualizarPedido(Long id, Long pedidoId, String codigoAcesso) {
+        clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
+
+        return pedidoService.recuperar(pedidoId, id);
+    }
+
 }

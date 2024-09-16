@@ -39,4 +39,6 @@ public interface ClienteService {
     void cancelarPedido(Long id, Long pedidoId, String codigoAcesso);
 
     PedidoResponseDTO confirmarRecebimento(Long id, Long pedidoId, String codigoAcesso);
+
+    PedidoResponseDTO visualizarPedido(Long id, Long pedidoId, String codigoAcesso);
 }
