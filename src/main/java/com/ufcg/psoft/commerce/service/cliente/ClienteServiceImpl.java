@@ -19,6 +19,7 @@ import com.ufcg.psoft.commerce.service.sabor.SaborService;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoSaborService;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 import org.modelmapper.ModelMapper;
@@ -165,6 +166,13 @@ public class ClienteServiceImpl implements ClienteService {
         clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
 
         return pedidoService.recuperar(pedidoId, id);
+    }
+
+    @Override
+    public List<PedidoResponseDTO> visualizarHistoricoPedidos(Long id, String codigoAcesso,
+            Optional<PedidoStatusEnum> status) {
+        return status.map(actualStatus -> pedidoService.listar(id, actualStatus))
+                .orElseGet(() -> pedidoService.listar(id));
     }
 
 }

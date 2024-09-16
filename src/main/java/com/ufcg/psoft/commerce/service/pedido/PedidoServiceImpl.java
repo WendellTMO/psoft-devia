@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.service.pedido;
 
 import java.util.List;
+import java.util.Comparator;
 
 import com.ufcg.psoft.commerce.exception.*;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
@@ -29,7 +30,10 @@ public class PedidoServiceImpl implements PedidoService {
     private SaborService saborService;
 
     @Autowired
-    ModelMapper modelMapper;
+    private ModelMapper modelMapper;
+
+    @Autowired
+    private Comparator<Pedido> pedidoComparator;
 
     @Override
     public PedidoResponseDTO alterar(Long id, PedidoPostPutRequestDTO pedidoPostPutRequestDTO) {
@@ -57,6 +61,28 @@ public class PedidoServiceImpl implements PedidoService {
 
         return pedidos
                 .stream()
+                .map((pedido) -> modelMapper.map(pedido, PedidoResponseDTO.class))
+                .toList();
+    }
+
+    @Override
+    public List<PedidoResponseDTO> listar(Long clienteId, PedidoStatusEnum actualStatus) {
+        List<Pedido> pedidos = pedidoRepository.findAllByClienteIdAndStatusOrderByDataPedidoDesc(clienteId,
+                actualStatus);
+
+        return pedidos
+                .stream()
+                .map((pedido) -> modelMapper.map(pedido, PedidoResponseDTO.class))
+                .toList();
+    }
+
+    @Override
+    public List<PedidoResponseDTO> listar(Long clienteId) {
+        List<Pedido> pedidos = pedidoRepository.findAllByClienteId(clienteId);
+
+        return pedidos
+                .stream()
+                .sorted(pedidoComparator)
                 .map((pedido) -> modelMapper.map(pedido, PedidoResponseDTO.class))
                 .toList();
     }
@@ -114,7 +140,6 @@ public class PedidoServiceImpl implements PedidoService {
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
-
 
     @Override
     public void cancelarPedido(Long id) {
@@ -181,7 +206,7 @@ public class PedidoServiceImpl implements PedidoService {
     public PedidoResponseDTO recuperar(Long id, Long clienteId) {
         Pedido pedido = pedidoRepository.findByIdAndClienteId(id, clienteId)
                 .orElseThrow(ClienteNaoCriouPedidoException::new);
-        
+
         return modelMapper.map(pedido, PedidoResponseDTO.class);
     }
 }
