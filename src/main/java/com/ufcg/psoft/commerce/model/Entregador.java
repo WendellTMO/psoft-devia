@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.model;
 
-import java.util.Set;
+import java.util.LinkedList;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -9,6 +10,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Data
@@ -36,6 +38,8 @@ public class Entregador {
     private String codigoAcesso;
 
     @JsonIgnore
-    @ManyToMany(mappedBy = "entregadores", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)   
-    private Set<Estabelecimento> estabelecimentos;
+    @ToString.Exclude
+    @ManyToMany(mappedBy = "entregadores", fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
+    @Builder.Default
+    private List<Estabelecimento> estabelecimentos = new LinkedList<>();
 }

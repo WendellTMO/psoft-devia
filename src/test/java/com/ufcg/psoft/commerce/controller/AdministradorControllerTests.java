@@ -2,12 +2,11 @@ package com.ufcg.psoft.commerce.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoDetailResponseDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
 import com.ufcg.psoft.commerce.model.*;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
-import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,22 +25,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DisplayName("Testes do controlador de Estabelecimentos")
 public class AdministradorControllerTests {
 
-    final String URI_ESTABELECIMENTOS = "/administrador/estabelecimento";
+    private final String URI_ESTABELECIMENTOS = "/administrador/estabelecimento";
     
     @Autowired
-    MockMvc driver;
+    private MockMvc driver;
 
     @Autowired
-    EstabelecimentoRepository estabelecimentoRepository;
+    private EstabelecimentoRepository estabelecimentoRepository;
 
     @Autowired
     private ModelMapper modelMapper;
 
-    ObjectMapper objectMapper = new ObjectMapper();
+    private ObjectMapper objectMapper = new ObjectMapper();
 
-    Estabelecimento estabelecimento;
+    private Estabelecimento estabelecimento;
 
-    EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO;
+    private EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO;
 
     @BeforeEach
     void setup() {
@@ -50,6 +49,7 @@ public class AdministradorControllerTests {
 
         estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
                 .codigoAcesso("123456")
+                .nome("Estabelecimento dos Testes")
                 .build());
 
         estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class);
@@ -154,8 +154,8 @@ public class AdministradorControllerTests {
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
-            EstabelecimentoResponseDTO resultado = objectMapper
-                    .readValue(responseJsonString, EstabelecimentoResponseDTO.EstabelecimentoResponseDTOBuilder.class)
+            EstabelecimentoDetailResponseDTO resultado = objectMapper
+                    .readValue(responseJsonString, EstabelecimentoDetailResponseDTO.EstabelecimentoDetailResponseDTOBuilder.class)
                     .build();
 
             // Assert
@@ -169,7 +169,6 @@ public class AdministradorControllerTests {
 
         @Test
         @DisplayName("Quando excluímos um estabelecimento salvo")
-        @Transactional
         void quandoExcluimosEstabelecimentoValido() throws Exception {
             // Arrange
             // nenhuma necessidade além do setup()

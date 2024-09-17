@@ -1,12 +1,19 @@
 package com.ufcg.psoft.commerce.model;
 
+import java.time.LocalDateTime;
+
+import org.hibernate.annotations.CreationTimestamp;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.factory.MetodoPagamentoFactory;
 import com.ufcg.psoft.commerce.model.enums.MetodoPagamentoEnum;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Data
@@ -21,13 +28,20 @@ public class Pagamento {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
-    @JsonProperty("realizado")
-    @Column(nullable = false)
-    @Builder.Default
-    private boolean realizado = false;
-
     @JsonProperty("metodoPagamento")
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    @Builder.Default
-    private MetodoPagamentoEnum metodoPagamento = MetodoPagamentoEnum.CREDITO;
+    private MetodoPagamentoEnum metodoPagamento;
+
+    @JsonProperty("dataPagamento")
+    @Column(nullable = false, updatable = false)
+    @Setter(value = AccessLevel.PRIVATE)
+    @CreationTimestamp
+    private LocalDateTime dataPagamento;
+
+    public double calcularValorFinal(double valor) {
+        return MetodoPagamentoFactory
+                .getMetodoPagamento(metodoPagamento)
+                .getDesconto(valor);
+    }
 }

@@ -1,6 +1,9 @@
 package com.ufcg.psoft.commerce.dto.sabor;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.dto.cliente.ClienteListResponseDTO;
 import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
@@ -32,6 +35,9 @@ public class SaborResponseDTO {
     @JsonProperty("disponivel")
     private boolean disponivel;
 
+    @JsonProperty("clientesInteressados")
+    private List<ClienteListResponseDTO> clientesInteressados;
+
     public SaborResponseDTO(Sabor sabor) {
         this.id = sabor.getId();
         this.nome = sabor.getNome();
@@ -39,5 +45,9 @@ public class SaborResponseDTO {
         this.valorG = sabor.getValorG();
         this.valorM = sabor.getValorM();
         this.disponivel = sabor.isDisponivel();
+        this.clientesInteressados = sabor.getClientesInteressados()
+                .stream()
+                .map(ClienteListResponseDTO::new)
+                .toList();
     }
 }

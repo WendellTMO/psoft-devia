@@ -1,19 +1,21 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoDetailResponseDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoListResponseDTO;
 
 import java.util.List;
 
 public interface EstabelecimentoCRUDService {
 
-    EstabelecimentoResponseDTO alterar(Long id, EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO);
+    EstabelecimentoDetailResponseDTO alterar(Long id,
+            EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO);
 
-    List<EstabelecimentoResponseDTO> listar();
+    List<EstabelecimentoListResponseDTO> listar();
 
-    EstabelecimentoResponseDTO recuperar(Long id);
+    EstabelecimentoDetailResponseDTO recuperar(Long id);
 
-    EstabelecimentoResponseDTO criar(EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO);
+    EstabelecimentoDetailResponseDTO criar(EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO);
 
     void remover(Long id);
 }

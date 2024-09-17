@@ -4,4 +4,8 @@ public class SaborNaoExisteException extends CommerceException {
     public SaborNaoExisteException() {
         super("O sabor consultado nao existe!");
     }
+
+    public SaborNaoExisteException(String message) {
+        super(message);
+    }
 }

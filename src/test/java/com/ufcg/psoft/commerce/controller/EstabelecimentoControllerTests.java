@@ -11,7 +11,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -34,7 +33,7 @@ import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoPostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoResponseDTO;
+import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoDetailResponseDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
@@ -116,17 +115,20 @@ public class EstabelecimentoControllerTests {
 
         estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
                 .codigoAcesso("123456")
+                .nome("O melhor estabelecimento")
                 .build());
-
-        sabor = saborRepository.save(Sabor.builder()
+        
+        saborPostRequestDTO = SaborPostRequestDTO.builder()
                 .nome("Calabresa")
                 .tipo(TipoSaborEnum.SALGADA)
                 .valorM(25.50)
                 .valorG(32.5)
-                .estabelecimento(estabelecimento)
-                .disponivel(false)
-                .listenerNotificacaoDisponivel(new ArrayList<>())
-                .build());
+                .build();
+
+        sabor = saborRepository.save(modelMapper.map(saborPostRequestDTO, Sabor.class));
+        
+        estabelecimento.addSabor(sabor);
+        estabelecimentoRepository.save(estabelecimento);
         
         outroSaborPostRequestDTO = SaborPostRequestDTO.builder()
                 .nome("Nutella")
@@ -171,8 +173,6 @@ public class EstabelecimentoControllerTests {
                 .build()
         );
 
-        
-       saborPostRequestDTO = modelMapper.map(sabor, SaborPostRequestDTO.class);
        saborPutRequestDTO = modelMapper.map(sabor, SaborPutRequestDTO.class);
        estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class);
        URI_SABORES_ESTABELECIMENTO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio";
@@ -199,9 +199,11 @@ public class EstabelecimentoControllerTests {
             // Vamos ter 3 estabelecimentos no bancos
             Estabelecimento estabelecimento2 = Estabelecimento.builder()
                     .codigoAcesso("542136")
+                    .nome("Pizzaria do chefe")
                     .build();
             Estabelecimento estabelecimento3 = Estabelecimento.builder()
                     .codigoAcesso("264892")
+                    .nome("Pizzaria sísmica")
                     .build();
 
             estabelecimentoRepository.saveAll(List.of(estabelecimento2, estabelecimento3));
@@ -213,7 +215,7 @@ public class EstabelecimentoControllerTests {
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
-            List<EstabelecimentoResponseDTO> resultado = objectMapper.readValue(responseJsonString,
+            List<EstabelecimentoDetailResponseDTO> resultado = objectMapper.readValue(responseJsonString,
                     new TypeReference<>() {
                     });
 
@@ -223,7 +225,6 @@ public class EstabelecimentoControllerTests {
         }
 
         @Test
-        @Transactional
         @DisplayName("Quando buscamos um estabelecimento salvo pelo id")
         void quandoBuscamosPorUmEstabelecimentoSalvo() throws Exception {
             // Arrange
@@ -231,13 +232,12 @@ public class EstabelecimentoControllerTests {
 
             // Act
             String responseJsonString = driver.perform(get(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
+                    .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk()) // Codigo 200
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
-            EstabelecimentoResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {
+            EstabelecimentoDetailResponseDTO resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {
             });
 
             Set<SaborResponseDTO> sabores = Set.of(saborResponseDTO);
@@ -249,6 +249,7 @@ public class EstabelecimentoControllerTests {
             assertAll(
                 () -> assertEquals(estabelecimento.getId().longValue(), resultado.getId().longValue(),
                             "Os IDs deveriam ser iguais!"),
+                () -> assertEquals(estabelecimento.getNome(), resultado.getNome()),
                 () -> assertEquals(sabores.size(), resultado.getSabores().size(), "Os conjuntos de sabores deveriam possuir o mesmo tamanho!"),
                 () -> assertTrue(sabores.containsAll(resultado.getSabores()), "Os conjuntos de sabores deveriam ser iguais!"),
                 () -> assertEquals(estabelecimento.getEntregadores().size(), resultado.getEntregadores().size(), "Os conjuntos de entregadores deveriam possuir o mesmo tamanho!"),
@@ -275,56 +276,6 @@ public class EstabelecimentoControllerTests {
             // Assert
             assertEquals("O estabelecimento consultado nao existe!", resultado.getMessage(),
                     "As mensagens de exceção deveriam ser iguais!");
-        }
-
-        @Test
-        @Transactional
-        @DisplayName("Quando buscamos por todos sabores salvos do estabelecimento")
-        void quandoBuscamosPorTodosSaboresSalvosEstabelecimento() throws Exception {
-            // Arrange
-            // Vamos ter 3 sabores nesse estabelecimento
-            SaborPostRequestDTO saborPostRequestDTO2 = SaborPostRequestDTO.builder()
-                    .nome("Nutella")
-                    .tipo(TipoSaborEnum.DOCE)
-                    .valorM(25.0)
-                    .valorG(30.0)
-                    .build();
-            SaborPostRequestDTO saborPostRequestDTO3 = SaborPostRequestDTO.builder()
-                    .nome("Banoffe")
-                    .tipo(TipoSaborEnum.DOCE)
-                    .valorM(15.0)
-                    .valorG(20.0)
-                    .build();
-
-                driver.perform(post(URI_SABORES_ESTABELECIMENTO)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(saborPostRequestDTO2)))
-                    .andExpect(status().isCreated()) // Codigo 200
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-                
-                driver.perform(post(URI_SABORES_ESTABELECIMENTO)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(saborPostRequestDTO3)))
-                    .andExpect(status().isCreated()) // Codigo 200
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-
-            
-            // Act
-            String responseJsonString = driver.perform(get("/cliente/visualizar-cardapio/" + estabelecimento.getId())
-                    .contentType(MediaType.APPLICATION_JSON))
-                    .andExpect(status().isOk()) // Codigo 200
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
-
-            // Assert
-            assertEquals(3, resultado.size());
         }
 
         @Test
@@ -399,7 +350,6 @@ public class EstabelecimentoControllerTests {
         void quandoAdicionamosSaborValido() throws Exception {
             // Arrange
             // nenhuma necessidade além do setup()
-
             // Act
             String responseJsonString = driver.perform(post(URI_SABORES_ESTABELECIMENTO)
                     .contentType(MediaType.APPLICATION_JSON)

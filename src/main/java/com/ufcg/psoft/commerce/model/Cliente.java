@@ -27,7 +27,7 @@ public class Cliente implements SaborDisponivelListener {
     private String nome;
 
     @JsonProperty("endereco")
-    @OneToOne(cascade = CascadeType.ALL) 
+    @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "endereco_id", referencedColumnName = "id", nullable = false)
     private Endereco endereco;
 
@@ -37,9 +37,10 @@ public class Cliente implements SaborDisponivelListener {
 
     @Override
     public void notificar(SaborDisponivelEvent evento) {
-        String mensagem = "[Notificacao enviada para cliente '" + this.getNome() + "' (id: " + this.getId() + ")]" 
-        +": O sabor '" + evento.getSabor().getNome() + "'' esta disponivel no estabelecimento '" +evento.getSabor().getNome()+ "'!";
-        
+        String mensagem = "[Notificacao enviada para cliente '" + nome + "' (id: " + id + ")]"
+                + ": O sabor '" + evento.getSabor().getNome() + "'' esta disponivel no estabelecimento '"
+                + evento.getSabor().getEstabelecimento().getNome() + "'!";
+
         System.out.println(mensagem);
     }
 }

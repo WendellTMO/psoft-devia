@@ -21,7 +21,7 @@ public class Endereco {
     private Long id;
 
     @JsonProperty("rua")
-    @Column(nullable = false)   
+    @Column(nullable = false)
     private String rua;
 
     @JsonProperty("numero")
@@ -29,7 +29,7 @@ public class Endereco {
     private String numero;
 
     @JsonProperty("complemento")
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String complemento;
 
     @JsonProperty("bairro")
@@ -39,4 +39,14 @@ public class Endereco {
     @JsonProperty("cep")
     @Column(nullable = false)
     private String cep;
+
+    public static Endereco from(Endereco endereco) {
+        return Endereco.builder()
+                .rua(endereco.getRua())
+                .numero(endereco.getNumero())
+                .complemento(endereco.getComplemento())
+                .bairro(endereco.getBairro())
+                .cep(endereco.getCep())
+                .build();
+    }
 }

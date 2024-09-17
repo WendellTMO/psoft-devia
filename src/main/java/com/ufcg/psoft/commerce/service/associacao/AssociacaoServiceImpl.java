@@ -25,11 +25,11 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     private AssociacaoRepository associacaoRepository;
     
     @Autowired
-    ModelMapper modelMapper;
+    private ModelMapper modelMapper;
 
     @Override
     public AssociacaoResponseDTO criar(Entregador entregador, Estabelecimento estabelecimento) {
-        if (associacaoRepository.findByEstabelecimentoIdAndEntregadorId(entregador.getId(), estabelecimento.getId()).isPresent()) {
+        if (associacaoRepository.existsByEstabelecimentoIdAndEntregadorId(estabelecimento.getId(), entregador.getId())) {
             throw new AssociacaoJaExisteException();
         }
 
@@ -38,9 +38,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
                 .estabelecimento(estabelecimento)
                 .build();
 
-        associacaoRepository.save(associacao);
-
-        return modelMapper.map(associacao, AssociacaoResponseDTO.class);
+        return modelMapper.map(associacaoRepository.save(associacao), AssociacaoResponseDTO.class);
     }
 
     @Override
@@ -109,15 +107,11 @@ public class AssociacaoServiceImpl implements AssociacaoService {
             associacao.setStatus(AssociacaoStatusEnum.REPROVADO);
         }
 
-        associacao = associacaoRepository.save(associacao);
-
-        return modelMapper.map(associacao, AssociacaoResponseDTO.class);
+        return modelMapper.map(associacaoRepository.save(associacao), AssociacaoResponseDTO.class);
     }
 
     @Override
     public void remover(Long estabelecimentoId) {
-        List<Associacao> deletar = associacaoRepository.findByEstabelecimentoId(estabelecimentoId);
-
         associacaoRepository.deleteAllByEstabelecimentoId(estabelecimentoId);
     }
 }
