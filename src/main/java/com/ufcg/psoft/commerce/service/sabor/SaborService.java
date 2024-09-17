@@ -26,11 +26,11 @@ public interface SaborService {
 
     SaborResponseDTO recuperar(Long id, Long estabelecimentoId);
 
+    SaborResponseDTO inscreverClienteInteressado(Long id, Cliente cliente);
+
     boolean existe(Long id, Long estabelecimentoId);
 
     void validarExistenciaSaboresPizzas(List<Pizza> pizzas, Long estabelecimentoId);
-
-    SaborResponseDTO adicionarClienteInteressado(Long id, Cliente cliente);
 
     List<SaborResponseDTO> recuperarInteressesCliente(Long clienteId);
 }

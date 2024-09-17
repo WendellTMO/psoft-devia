@@ -1712,9 +1712,9 @@ public class ClienteControllerTests {
                     .andReturn().getResponse().getContentAsString();
 
                 SaborResponseDTO resultado = objectMapper.readValue(responseJsonString, SaborResponseDTO.class);
+                
                 // Assert
                 assertAll(
-                    () -> assertTrue(cliente.getSaboresInteresse().contains(sabor)),
                     () -> assertTrue(sabor.getClientesInteressados().contains(cliente)),
                     () -> assertEquals(1, resultado.getClientesInteressados().size())
                 );
@@ -1727,7 +1727,7 @@ public class ClienteControllerTests {
                 // nenhuma necessidade além do setup()
 
                 // Act
-                String response1JsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+                String responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", cliente.getCodigoAcesso()))
                     .andExpect(status().isOk())
@@ -1743,7 +1743,7 @@ public class ClienteControllerTests {
 
                 // Assert
                 assertAll(
-                    () -> assertFalse(cliente.getSaboresInteresse().contains(sabor)),
+                    () -> assertFalse(sabor.getClientesInteressados().contains(cliente)),
                     () -> assertTrue(deleteSaborResponseJsonString.isBlank())
                 );
             }
@@ -1856,8 +1856,8 @@ public class ClienteControllerTests {
                     .andExpect(status().isOk()) // Codigo 200
                     .andReturn().getResponse().getContentAsString();
 
-                String textoEsperado = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" +
-                    ": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + "'!";
+                String textoEsperado = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
+                    + ": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + sabor.getEstabelecimento().getNome() + "'!";
 
                 // Assert
                 assertTrue(outContent.toString().contains(textoEsperado));

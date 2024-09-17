@@ -187,7 +187,6 @@ public class EstabelecimentoControllerTests {
                         .cep("12345-678")
                         .build()
                 )
-                .saboresInteresse(new ArrayList<>())
                 .codigoAcesso("123456")
                 .build()
         );

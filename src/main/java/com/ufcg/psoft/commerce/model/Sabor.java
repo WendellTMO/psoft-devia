@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.dto.sabor.SaborDisponivelEvent;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 import jakarta.persistence.*;
@@ -56,11 +57,32 @@ public class Sabor {
     @Builder.Default
     private boolean disponivel = true;
 
-    @ManyToMany(mappedBy = "saboresInteresse")
+    @ManyToMany
+    @JoinTable(
+        name = "sabor_cliente", 
+        joinColumns = @JoinColumn(name = "sabor_id"),
+        inverseJoinColumns = @JoinColumn(name = "cliente_id")
+    )
     @Builder.Default
     private List<Cliente> clientesInteressados = new LinkedList<>();
 
     public Boolean isDisponivel() {
-        return this.disponivel;
+        return disponivel;
+    }
+
+    public void setDisponivel(boolean novoDisponivel){
+        SaborDisponivelEvent evento = new SaborDisponivelEvent(this);
+
+        if(disponivel == false && novoDisponivel == true){
+            dispararEvento(evento);
+        }
+
+       disponivel = novoDisponivel;
+    }
+
+    private void dispararEvento(SaborDisponivelEvent evento){
+        for(Cliente listener : clientesInteressados) {
+            listener.notificar(evento);
+        }
     }
 }

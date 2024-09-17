@@ -1,9 +1,7 @@
 package com.ufcg.psoft.commerce.model;
 
-import java.util.LinkedList;
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.ufcg.psoft.commerce.dto.sabor.SaborDisponivelEvent;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoEvent;
 import com.ufcg.psoft.commerce.model.observers.EmRotaStateListener;
@@ -20,8 +18,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "cliente")
-public class Cliente implements EmRotaStateListener {
-
+public class Cliente implements SaborDisponivelListener, EmRotaStateListener {
     @JsonProperty("id")
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -32,7 +29,7 @@ public class Cliente implements EmRotaStateListener {
     private String nome;
 
     @JsonProperty("endereco")
-    @OneToOne(cascade = CascadeType.ALL) 
+    @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "endereco_id", referencedColumnName = "id", nullable = false)
     private Endereco endereco;
 
@@ -40,15 +37,7 @@ public class Cliente implements EmRotaStateListener {
     @Column(nullable = false)
     private String codigoAcesso;
 
-    @ManyToMany
-    @JoinTable(
-        name = "cliente_interessa_em_sabor",
-        joinColumns = @JoinColumn(name = "cliente_id"),
-        inverseJoinColumns = @JoinColumn(name = "sabor_id")
-    )
-    @Builder.Default
-    private List<Sabor> saboresInteresse = new LinkedList<>();
-
+    @Override
     public void notificarPedidoEmRota(PedidoEvent evento) {
         Pedido p = evento.getSource();
         String msg =    "[O Pedido-" + p.getId() + " realizado pelo " + p.getCliente().getNome() + "-" + p.getCliente().getId() + 
@@ -59,13 +48,12 @@ public class Cliente implements EmRotaStateListener {
         System.out.println(msg);
     }
 
-    public void addSaborInteresse(Sabor sabor) {
-        saboresInteresse.add(sabor);
-        sabor.getClientesInteressados().add(this);
-    }
+    @Override
+    public void notificar(SaborDisponivelEvent evento) {
+        String mensagem = "[Notificacao enviada para cliente '" + nome + "' (id: " + id + ")]"
+                + ": O sabor '" + evento.getSabor().getNome() + "'' esta disponivel no estabelecimento '"
+                + evento.getSabor().getEstabelecimento().getNome() + "'!";
 
-    public void removeSaborInteresse(Sabor sabor) {
-        saboresInteresse.remove(sabor);
-        sabor.getClientesInteressados().remove(this);
+        System.out.println(mensagem);
     }
 }
