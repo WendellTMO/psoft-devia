@@ -8,6 +8,7 @@ import com.ufcg.psoft.commerce.service.pedido.PedidoService;
 
 import jakarta.transaction.Transactional;
 
+import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoSaborService;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteDetailResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteListResponseDTO;
@@ -16,7 +17,6 @@ import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.service.sabor.SaborService;
 
-import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoSaborService;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
@@ -110,7 +110,7 @@ public class ClienteServiceImpl implements ClienteService {
     public SaborResponseDTO demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
         Cliente cliente = recuperarClienteValidado(id, codigoAcesso);
 
-        return saborService.adicionarClienteInteressado(saborId, cliente);
+        return saborService.inscreverClienteInteressado(saborId, cliente);
     }
     
     @Override

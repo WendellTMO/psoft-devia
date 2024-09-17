@@ -1,9 +1,7 @@
 package com.ufcg.psoft.commerce.model;
 
-import java.util.LinkedList;
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.ufcg.psoft.commerce.dto.sabor.SaborDisponivelEvent;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -17,7 +15,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "cliente")
-public class Cliente {
+public class Cliente implements SaborDisponivelListener {
 
     @JsonProperty("id")
     @Id
@@ -29,7 +27,7 @@ public class Cliente {
     private String nome;
 
     @JsonProperty("endereco")
-    @OneToOne(cascade = CascadeType.ALL) 
+    @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "endereco_id", referencedColumnName = "id", nullable = false)
     private Endereco endereco;
 
@@ -37,22 +35,12 @@ public class Cliente {
     @Column(nullable = false)
     private String codigoAcesso;
 
-    @ManyToMany
-    @JoinTable(
-        name = "cliente_interessa_em_sabor",
-        joinColumns = @JoinColumn(name = "cliente_id"),
-        inverseJoinColumns = @JoinColumn(name = "sabor_id")
-    )
-    @Builder.Default
-    private List<Sabor> saboresInteresse = new LinkedList<>();
+    @Override
+    public void notificar(SaborDisponivelEvent evento) {
+        String mensagem = "[Notificacao enviada para cliente '" + nome + "' (id: " + id + ")]"
+                + ": O sabor '" + evento.getSabor().getNome() + "'' esta disponivel no estabelecimento '"
+                + evento.getSabor().getEstabelecimento().getNome() + "'!";
 
-    public void addSaborInteresse(Sabor sabor) {
-        saboresInteresse.add(sabor);
-        sabor.getClientesInteressados().add(this);
-    }
-
-    public void removeSaborInteresse(Sabor sabor) {
-        saboresInteresse.remove(sabor);
-        sabor.getClientesInteressados().remove(this);
+        System.out.println(mensagem);
     }
 }

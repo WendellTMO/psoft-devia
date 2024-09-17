@@ -11,7 +11,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -170,7 +169,6 @@ public class EstabelecimentoControllerTests {
                         .cep("12345-678")
                         .build()
                 )
-                .saboresInteresse(new ArrayList<>())
                 .codigoAcesso("123456")
                 .build()
         );
