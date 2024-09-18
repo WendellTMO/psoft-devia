@@ -72,6 +72,7 @@ public class PedidoServiceImpl implements PedidoService {
 
         return pedidos
                 .stream()
+                .sorted(pedidoComparator)
                 .map((pedido) -> modelMapper.map(pedido, PedidoResponseDTO.class))
                 .toList();
     }
