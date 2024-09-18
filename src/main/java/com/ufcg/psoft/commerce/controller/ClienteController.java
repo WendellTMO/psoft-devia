@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.controller;
 
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
+import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
@@ -114,5 +115,46 @@ public class ClienteController {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(clienteService.confirmarPagamento(id, pedidoId, codigoAcesso, pagamentoPatchRequestDTO));
+    }
+
+    @DeleteMapping("/{id}/pedidos/{pedidoId}")
+    public ResponseEntity<?> cancelarPedido(
+            @PathVariable Long id,
+            @PathVariable Long pedidoId,
+            @RequestParam String codigoAcesso) {
+        clienteService.cancelarPedido(id, pedidoId, codigoAcesso);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body("");
+    }
+
+    @PatchMapping("/{id}/pedidos/receber/{pedidoId}")
+    public ResponseEntity<?> confirmarRecebimento(
+            @PathVariable Long id,
+            @PathVariable Long pedidoId,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(clienteService.confirmarRecebimento(id, pedidoId, codigoAcesso));
+    }
+
+    @GetMapping("/{id}/pedidos/{pedidoId}")
+    public ResponseEntity<?> visualizarPedido(
+            @PathVariable Long id,
+            @PathVariable Long pedidoId,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(clienteService.visualizarPedido(id, pedidoId, codigoAcesso));
+    }
+
+    @GetMapping("/{id}/pedidos")
+    public ResponseEntity<?> visualizarHistoricoPedidos(
+            @PathVariable Long id,
+            @RequestParam String codigoAcesso,
+            @RequestParam Optional<PedidoStatusEnum> status) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(clienteService.visualizarHistoricoPedidos(id, codigoAcesso, status));
     }
 }

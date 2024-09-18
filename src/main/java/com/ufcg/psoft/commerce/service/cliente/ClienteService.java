@@ -8,6 +8,7 @@ import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
+import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import java.util.Optional;
 import java.util.List;
@@ -35,4 +36,13 @@ public interface ClienteService {
     List<SaborResponseDTO> visualizarCardapio(Long idEstabelecimento, Optional<TipoSaborEnum> tipo);
 
     List<SaborResponseDTO> visualizarInteressesSabor(Long id, String codigoAcesso);
+
+    void cancelarPedido(Long id, Long pedidoId, String codigoAcesso);
+
+    PedidoResponseDTO confirmarRecebimento(Long id, Long pedidoId, String codigoAcesso);
+
+    PedidoResponseDTO visualizarPedido(Long id, Long pedidoId, String codigoAcesso);
+
+    List<PedidoResponseDTO> visualizarHistoricoPedidos(Long id, String codigoAcesso,
+            Optional<PedidoStatusEnum> status);
 }

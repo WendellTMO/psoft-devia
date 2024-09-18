@@ -3,6 +3,9 @@ package com.ufcg.psoft.commerce.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.ufcg.psoft.commerce.dto.sabor.SaborDisponivelEvent;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoEvent;
+import com.ufcg.psoft.commerce.model.observers.EmRotaStateListener;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,8 +18,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "cliente")
-public class Cliente implements SaborDisponivelListener {
-
+public class Cliente implements SaborDisponivelListener, EmRotaStateListener {
     @JsonProperty("id")
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -34,6 +36,17 @@ public class Cliente implements SaborDisponivelListener {
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;
+
+    @Override
+    public void notificarPedidoEmRota(PedidoEvent evento) {
+        Pedido p = evento.getSource();
+        String msg =    "[O Pedido-" + p.getId() + " realizado pelo " + p.getCliente().getNome() + "-" + p.getCliente().getId() + 
+                        " no Estabelecimento "+ p.getEstabelecimento().getNome() +"-"+ p.getEstabelecimento().getId() + 
+                        ", está em rota e será entregue pelo Entregador " + p.getEntregador().getNome() +"-"+ p.getEntregador().getId()+
+                        " em um(a) " + p.getEntregador().getVeiculo().getTipo() + " de cor " + p.getEntregador().getVeiculo().getCor() + 
+                        " e placa "+ p.getEntregador().getVeiculo().getPlaca() +"]";
+        System.out.println(msg);
+    }
 
     @Override
     public void notificar(SaborDisponivelEvent evento) {
