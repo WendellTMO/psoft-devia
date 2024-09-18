@@ -714,7 +714,7 @@ public class ClienteControllerTests {
 
             @BeforeEach
             void setupInteresse(){
-                    System.setOut(new PrintStream(outContent));
+                System.setOut(new PrintStream(outContent));
             }
 
             @AfterEach
@@ -1878,8 +1878,8 @@ public class ClienteControllerTests {
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
-                pedidoRepository.saveAll(List.of(pedidoRecebido, pedidoRecebido2, pedidoRecebido3,
-                    pedidoEmPreparo, pedidoPronto, pedidoEmRota, pedidoEntregue, pedidoEntregue2));
+                pedidoRepository.saveAll(List.of(pedidoEntregue2, pedidoRecebido, pedidoEmRota, pedidoRecebido3,
+                    pedidoEmPreparo, pedidoPronto, pedidoRecebido2, pedidoEntregue));
 
                 // Act
                 String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
@@ -1890,7 +1890,7 @@ public class ClienteControllerTests {
                     .andReturn().getResponse().getContentAsString();
 
                 List<PedidoResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
-                
+
                 // Assert
                 assertAll(
                     () -> assertEquals(resultado.size(), 9),
@@ -2030,8 +2030,8 @@ public class ClienteControllerTests {
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
-                pedidoRepository.saveAll(List.of(pedidoRecebido, pedidoRecebido2, pedidoRecebido3,
-                    pedidoEmPreparo, pedidoPronto, pedidoEmRota, pedidoEntregue, pedidoEntregue2));
+                pedidoRepository.saveAll(List.of(pedidoEntregue2, pedidoRecebido, pedidoEmRota, pedidoRecebido3,
+                    pedidoEmPreparo, pedidoPronto, pedidoRecebido2, pedidoEntregue));
 
                 // Act
                 String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
@@ -2043,6 +2043,7 @@ public class ClienteControllerTests {
                     .andReturn().getResponse().getContentAsString();
 
                 List<PedidoResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
+                System.out.println(resultado);
                 
                 // Assert
                 assertAll(
