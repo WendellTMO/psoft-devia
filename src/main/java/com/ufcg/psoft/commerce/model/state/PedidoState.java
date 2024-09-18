@@ -2,12 +2,17 @@ package com.ufcg.psoft.commerce.model.state;
 
 import java.io.Serializable;
 
+import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.Pedido;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 
-import jakarta.persistence.Embeddable;
-
 public interface PedidoState extends Serializable {
-    void mudarStatus();
+    void finalizarEtapa(Estabelecimento estabelecimento);
 
-    PedidoStatusEnum getStatus();
+    void finalizarEtapa(Cliente cliente);
+
+    PedidoStatusEnum toEnum();
+
+    void setPedido(Pedido pedido);
 }

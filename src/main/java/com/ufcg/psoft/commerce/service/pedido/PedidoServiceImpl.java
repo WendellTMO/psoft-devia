@@ -67,12 +67,11 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     public List<PedidoResponseDTO> listar(Long clienteId, PedidoStatusEnum actualStatus) {
-        List<Pedido> pedidos = pedidoRepository.findAllByClienteIdAndStatusOrderByDataPedidoDesc(clienteId,
-                actualStatus);
+        List<Pedido> pedidos = pedidoRepository.findAllByClienteIdOrderByDataPedidoDesc(clienteId);
 
         return pedidos
                 .stream()
-                .sorted(pedidoComparator)
+                .filter((pedido) -> pedido.getStatus().toString().equals(actualStatus.toString()))
                 .map((pedido) -> modelMapper.map(pedido, PedidoResponseDTO.class))
                 .toList();
     }
@@ -126,7 +125,7 @@ public class PedidoServiceImpl implements PedidoService {
     }
 
     @Override
-    public PedidoResponseDTO processarPagamento(Long pedidoId, Long clienteId,
+    public PedidoResponseDTO processarPagamento(Long clienteId, Long pedidoId,
             PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
         Pedido pedido = pedidoRepository.findByIdAndClienteId(pedidoId, clienteId)
                 .orElseThrow(ClienteNaoCriouPedidoException::new);
@@ -137,7 +136,7 @@ public class PedidoServiceImpl implements PedidoService {
 
         Pagamento pagamento = modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class);
         pedido.setPagamento(pagamento);
-        pedido.getState().mudarStatus();
+        pedido.finalizarEtapa(pedido.getEstabelecimento());
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
@@ -147,7 +146,7 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(PedidoNaoExisteException::new);
 
-        PedidoStatusEnum status = pedido.getState().getStatus();
+        PedidoStatusEnum status = pedido.getStatus();
 
         if (status != PedidoStatusEnum.RECEBIDO && status != PedidoStatusEnum.EM_PREPARO) {
             throw new PedidoNaoPodeSerCanceladoException();
@@ -161,13 +160,13 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(PedidoNaoExisteException::new);
 
-        PedidoStatusEnum status = pedido.getState().getStatus();
+        PedidoStatusEnum status = pedido.getStatus();
 
         if (status != PedidoStatusEnum.EM_PREPARO) {
             throw new PedidoNaoEstaSendoPreparadoException();
         }
 
-        pedido.getState().mudarStatus();
+        pedido.finalizarEtapa(pedido.getEstabelecimento());
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
@@ -177,12 +176,12 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(PedidoNaoExisteException::new);
 
-        PedidoStatusEnum status = pedido.getState().getStatus();
+        PedidoStatusEnum status = pedido.getStatus();
 
         if (status != PedidoStatusEnum.PRONTO) {
             throw new PedidoNaoEstaProntoException();
         }
-        pedido.getState().mudarStatus();
+        pedido.finalizarEtapa(pedido.getEstabelecimento());
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
@@ -192,13 +191,13 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(PedidoNaoExisteException::new);
 
-        PedidoStatusEnum status = pedido.getState().getStatus();
+        PedidoStatusEnum status = pedido.getStatus();
 
         if (status != PedidoStatusEnum.EM_ROTA) {
             throw new PedidoNaoEstaEmRotaException();
         }
 
-        pedido.getState().mudarStatus();
+        pedido.finalizarEtapa(pedido.getCliente());
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }

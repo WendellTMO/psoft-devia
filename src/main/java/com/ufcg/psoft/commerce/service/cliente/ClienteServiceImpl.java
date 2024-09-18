@@ -105,7 +105,7 @@ public class ClienteServiceImpl implements ClienteService {
             PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
         clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
 
-        return pedidoService.processarPagamento(pedidoId, id, pagamentoPatchRequestDTO);
+        return pedidoService.processarPagamento(id, pedidoId, pagamentoPatchRequestDTO);
     }
 
     public SaborResponseDTO demonstrarInteresseSabor(Long id, Long saborId, String codigoAcesso) {
