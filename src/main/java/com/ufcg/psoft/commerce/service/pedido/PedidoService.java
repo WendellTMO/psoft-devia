@@ -6,6 +6,7 @@ import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 
 import java.util.List;
 
@@ -17,7 +18,13 @@ public interface PedidoService {
 
     List<PedidoResponseDTO> listar();
 
+    List<PedidoResponseDTO> listar(Long clienteId, PedidoStatusEnum actualStatus);
+
+    List<PedidoResponseDTO> listar(Long clienteId);
+
     PedidoResponseDTO recuperar(Long id);
+
+    PedidoResponseDTO recuperar(Long id, Long clienteId);
 
     PedidoResponseDTO criar(Estabelecimento estabelecimento, Cliente cliente, PedidoPostPutRequestDTO pedidoPostPutRequestDTO);
 

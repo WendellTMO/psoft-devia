@@ -1681,6 +1681,378 @@ public class ClienteControllerTests {
                     () -> assertEquals("O pedido deve conter ao menos uma pizza.", resultado.getErrors().get(0))
                 );
             }
+
+            @Test
+            @DisplayName("Quando visualizamos o pedido de um cliente com dados válidos")
+            void quandoVisualizamosPedidoValido() throws Exception {
+                // Arrange
+                // nenhuma necessidade além do setup()
+
+                // Act
+                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + pedido.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                
+                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+                
+                // Assert
+                assertAll(
+                    () -> assertEquals(pedido.getId(), resultado.getId()),
+                    () -> assertEquals(cliente.getId(), resultado.getCliente().getId())
+                );
+            }
+
+            @Test
+            @DisplayName("Quando tentamos visualizar um pedido de um cliente com código de acesso inválido")
+            void quandoVisualizamosPedidoCodigoAcessoInvalido() throws Exception {
+                // Arrange
+                // nenhuma necessidade além do setup()
+
+                // Act
+                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + pedido.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", "999999"))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+                
+                // Assert
+                assertEquals("Codigo de acesso invalido!", resultado.getMessage());
+            }
+
+            @Test
+            @DisplayName("Quando tentamos visualizar um pedido de um cliente inexistente")
+            void quandoVisualizamosPedidoClienteInexistente() throws Exception {
+                // Arrange
+                // nenhuma necessidade além do setup()
+
+                // Act
+                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + 999999 + "/pedidos/" + pedido.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", "999999"))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+                
+                // Assert
+                assertEquals("O cliente consultado nao existe!", resultado.getMessage());
+            }
+
+            @Test
+            @DisplayName("Quando tentamos visualizar um pedido cujo id ainda não foi registrado")
+            void quandoVisualizamosPedidoInexistente() throws Exception {
+                // Arrange
+                // nenhuma necessidade além do setup()
+
+                // Act
+                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + 999999)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+                
+                // Assert
+                assertEquals("Nao foi encontrado registro do pedido consultado para este cliente!", resultado.getMessage());
+            }
+
+            @Test
+            @DisplayName("Quando tentamos visualizar um pedido de outro cliente")
+            void quandoVisualizamosPedidoCriadoPorOutroCliente() throws Exception {
+                // Arrange
+                // nenhuma necessidade além do setup()
+                Cliente cliente2 = modelMapper.map(clientePostPutRequestDTO, Cliente.class);
+                clienteRepository.save(cliente2);
+
+                // Act
+                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente2.getId() + "/pedidos/" + pedido.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente2.getCodigoAcesso()))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+                
+                // Assert
+                assertEquals("Nao foi encontrado registro do pedido consultado para este cliente!", resultado.getMessage());
+            }
+
+            @Test
+            @DisplayName("Quando visualizamos histórico de pedidos")
+            void quandoVisualizamosHistoricoPedidoValido() throws Exception {
+                // Arrange
+                // nenhuma necessidade além do setup()
+                Pedido pedidoRecebido = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                            .tamanho(TamanhoPizzaEnum.MEDIA)
+                            .saborUm(sabor)
+                            .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                Pedido pedidoRecebido2 = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                            .tamanho(TamanhoPizzaEnum.MEDIA)
+                            .saborUm(sabor)
+                            .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                Pedido pedidoEntregue = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                        .tamanho(TamanhoPizzaEnum.MEDIA)
+                        .saborUm(sabor)
+                        .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .status(PedidoStatusEnum.ENTREGUE)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                Pedido pedidoEmPreparo = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                        .tamanho(TamanhoPizzaEnum.MEDIA)
+                        .saborUm(sabor)
+                        .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .status(PedidoStatusEnum.EM_PREPARO)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                Pedido pedidoRecebido3 = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                            .tamanho(TamanhoPizzaEnum.MEDIA)
+                            .saborUm(sabor)
+                            .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                Pedido pedidoPronto = pedidoRepository.save(Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                        .tamanho(TamanhoPizzaEnum.MEDIA)
+                        .saborUm(sabor)
+                        .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .status(PedidoStatusEnum.PRONTO)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build());
+                
+                Pedido pedidoEmRota = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                        .tamanho(TamanhoPizzaEnum.MEDIA)
+                        .saborUm(sabor)
+                        .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .status(PedidoStatusEnum.EM_ROTA)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                Pedido pedidoEntregue2 = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                        .tamanho(TamanhoPizzaEnum.MEDIA)
+                        .saborUm(sabor)
+                        .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .status(PedidoStatusEnum.ENTREGUE)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                pedidoRepository.saveAll(List.of(pedidoRecebido, pedidoRecebido2, pedidoRecebido3,
+                    pedidoEmPreparo, pedidoPronto, pedidoEmRota, pedidoEntregue, pedidoEntregue2));
+
+                // Act
+                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso()))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                List<PedidoResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
+                
+                // Assert
+                assertAll(
+                    () -> assertEquals(resultado.size(), 9),
+                    () -> assertEquals(resultado.get(0).getStatus(), PedidoStatusEnum.ENTREGUE),
+                    () -> assertEquals(resultado.get(1).getStatus(), PedidoStatusEnum.ENTREGUE),
+                    () -> assertTrue(resultado.get(0).getDataPedido().isAfter(resultado.get(1).getDataPedido()))
+                );
+            }
+
+            @Test
+            @DisplayName("Quando visualizamos histórico de pedidos com código de acesso do cliente inválido")
+            void quandoVisualizamosHistoricoPedidoCodigoAcessoInvalido() throws Exception {
+                // Arrange
+                // nenhuma necessidade além do setup()
+
+                // Act
+                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", "999999"))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                // Assert
+                assertEquals("Codigo de acesso invalido!", resultado.getMessage());
+            }
+
+            @Test
+            @DisplayName("Quando visualizamos histórico de pedidos com código de acesso do cliente inexistente")
+            void quandoVisualizamosHistoricoPedidoClienteInexistente() throws Exception {
+                // Arrange
+                // nenhuma necessidade além do setup()
+
+                // Act
+                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + "99999" + "/pedidos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", "999999"))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                // Assert
+                assertEquals("O cliente consultado nao existe!", resultado.getMessage());
+            }
+
+            @Test
+            @DisplayName("Quando visualizamos histórico de pedidos filtrando os com estado RECEBIDO")
+            void quandoVisualizamosHistoricoPedidoValidoFiltrandoRecebido() throws Exception {
+                // Arrange
+                // nenhuma necessidade além do setup()
+                Pedido pedidoRecebido = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                            .tamanho(TamanhoPizzaEnum.MEDIA)
+                            .saborUm(sabor)
+                            .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                Pedido pedidoRecebido2 = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                            .tamanho(TamanhoPizzaEnum.MEDIA)
+                            .saborUm(sabor)
+                            .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                Pedido pedidoEntregue = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                        .tamanho(TamanhoPizzaEnum.MEDIA)
+                        .saborUm(sabor)
+                        .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .status(PedidoStatusEnum.ENTREGUE)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                Pedido pedidoEmPreparo = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                        .tamanho(TamanhoPizzaEnum.MEDIA)
+                        .saborUm(sabor)
+                        .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .status(PedidoStatusEnum.EM_PREPARO)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                Pedido pedidoRecebido3 = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                            .tamanho(TamanhoPizzaEnum.MEDIA)
+                            .saborUm(sabor)
+                            .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                Pedido pedidoPronto = pedidoRepository.save(Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                        .tamanho(TamanhoPizzaEnum.MEDIA)
+                        .saborUm(sabor)
+                        .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .status(PedidoStatusEnum.PRONTO)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build());
+                
+                Pedido pedidoEmRota = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                        .tamanho(TamanhoPizzaEnum.MEDIA)
+                        .saborUm(sabor)
+                        .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .status(PedidoStatusEnum.EM_ROTA)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                Pedido pedidoEntregue2 = Pedido.builder()
+                    .pizzas(List.of(Pizza.builder()
+                        .tamanho(TamanhoPizzaEnum.MEDIA)
+                        .saborUm(sabor)
+                        .build()))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .status(PedidoStatusEnum.ENTREGUE)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build();
+                
+                pedidoRepository.saveAll(List.of(pedidoRecebido, pedidoRecebido2, pedidoRecebido3,
+                    pedidoEmPreparo, pedidoPronto, pedidoEmRota, pedidoEntregue, pedidoEntregue2));
+
+                // Act
+                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso())
+                        .param("status", PedidoStatusEnum.RECEBIDO.name()))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                List<PedidoResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
+                
+                // Assert
+                assertAll(
+                    () -> assertEquals(resultado.size(), 4),
+                    () -> assertEquals(resultado.get(0).getStatus(), PedidoStatusEnum.RECEBIDO),
+                    () -> assertEquals(resultado.get(1).getStatus(), PedidoStatusEnum.RECEBIDO),
+                    () -> assertTrue(resultado.get(0).getDataPedido().isAfter(resultado.get(1).getDataPedido()))
+                );
+            }
+
         }
         @Nested
         @DisplayName("Conjunto de casos de verificação de interesse")
