@@ -171,6 +171,8 @@ public class ClienteServiceImpl implements ClienteService {
     @Override
     public List<PedidoResponseDTO> visualizarHistoricoPedidos(Long id, String codigoAcesso,
             Optional<PedidoStatusEnum> status) {
+        clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
+        
         return status.map(actualStatus -> pedidoService.listar(id, actualStatus))
                 .orElseGet(() -> pedidoService.listar(id));
     }
