@@ -137,7 +137,7 @@ public class PedidoServiceImpl implements PedidoService {
 
         Pagamento pagamento = modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class);
         pedido.setPagamento(pagamento);
-        pedido.getStatus().mudarStatus(pedido);
+        pedido.getState().mudarStatus();
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
@@ -147,7 +147,7 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(PedidoNaoExisteException::new);
 
-        PedidoStatusEnum status = pedido.getStatus();
+        PedidoStatusEnum status = pedido.getState().getStatus();
 
         if (status != PedidoStatusEnum.RECEBIDO && status != PedidoStatusEnum.EM_PREPARO) {
             throw new PedidoNaoPodeSerCanceladoException();
@@ -161,13 +161,13 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(PedidoNaoExisteException::new);
 
-        PedidoStatusEnum status = pedido.getStatus();
+        PedidoStatusEnum status = pedido.getState().getStatus();
 
         if (status != PedidoStatusEnum.EM_PREPARO) {
             throw new PedidoNaoEstaSendoPreparadoException();
         }
 
-        pedido.getStatus().mudarStatus(pedido);
+        pedido.getState().mudarStatus();
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
@@ -177,12 +177,12 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(PedidoNaoExisteException::new);
 
-        PedidoStatusEnum status = pedido.getStatus();
+        PedidoStatusEnum status = pedido.getState().getStatus();
 
         if (status != PedidoStatusEnum.PRONTO) {
             throw new PedidoNaoEstaProntoException();
         }
-        pedido.getStatus().mudarStatus(pedido);
+        pedido.getState().mudarStatus();
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
@@ -192,13 +192,13 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(PedidoNaoExisteException::new);
 
-        PedidoStatusEnum status = pedido.getStatus();
+        PedidoStatusEnum status = pedido.getState().getStatus();
 
         if (status != PedidoStatusEnum.EM_ROTA) {
             throw new PedidoNaoEstaEmRotaException();
         }
 
-        pedido.getStatus().mudarStatus(pedido);
+        pedido.getState().mudarStatus();
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }

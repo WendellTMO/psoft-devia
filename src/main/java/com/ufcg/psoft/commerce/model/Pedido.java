@@ -4,11 +4,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.ufcg.psoft.commerce.dto.pedido.PedidoEvent;
-import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
+import com.ufcg.psoft.commerce.model.state.PedidoRecebido;
+import com.ufcg.psoft.commerce.model.state.PedidoState;
+
 import org.hibernate.annotations.CreationTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -76,10 +79,16 @@ public class Pedido {
     @CreationTimestamp
     private LocalDateTime dataPedido;
 
-    @JsonProperty("status")
-    @Column(nullable = false)
-    @Builder.Default
-    private PedidoStatusEnum status = PedidoStatusEnum.RECEBIDO;
+    @JsonProperty("state")
+    @OneToOne(cascade = CascadeType.ALL)
+    // @OneToOne(optional = true, cascade = CascadeType.ALL)
+    // @JoinColumn(name = "state_id")
+    private PedidoState state;
+
+    @PostConstruct
+    public void postConstruction() {
+        this.state = new PedidoRecebido(this);
+    }
 
     @PrePersist
     private void onPrePersist(){
