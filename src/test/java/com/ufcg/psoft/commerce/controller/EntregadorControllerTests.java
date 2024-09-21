@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
@@ -506,7 +507,7 @@ public class EntregadorControllerTests {
                     () -> assertEquals(resultadoPostRequest.getId(), resultadoGetRequest.getId()),
                     () -> assertEquals(resultadoPostRequest.getNome(), resultadoGetRequest.getNome()),
                     () -> assertEquals(resultadoPostRequest.getVeiculo(), resultadoGetRequest.getVeiculo()),
-                    () -> assertEquals(resultadoPostRequest.isDisponivel(), false)
+                    () -> assertFalse(resultadoPostRequest.isDisponivel())
             );
         }
 
@@ -529,6 +530,8 @@ public class EntregadorControllerTests {
         @Test
         @DisplayName("Alterando disponibilidade")
         void alterandoDisponibilidade() throws Exception {
+            LocalDateTime inicio = LocalDateTime.now();
+
             String responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", entregador.getCodigoAcesso())
@@ -537,9 +540,14 @@ public class EntregadorControllerTests {
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
+            LocalDateTime fim = LocalDateTime.now();
+
             Entregador entregador = objectMapper.readValue(responseJsonString, Entregador.class);
 
-            assertTrue(entregador.isDisponivel());
+            assertAll(
+                    () -> assertTrue(entregador.isDisponivel()),
+                    () -> assertTrue(inicio.isBefore(entregador.getDisponivelDesde()) || fim.isAfter(entregador.getDisponivelDesde()))
+            );
         }
 
         @Nested

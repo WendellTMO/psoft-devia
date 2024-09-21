@@ -16,6 +16,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -135,6 +136,7 @@ public class EntregadorServiceImpl implements EntregadorService {
         }
 
         entregador.setDisponivel(disponivel);
+        entregador.setDisponivelDesde(LocalDateTime.now());
 
         return modelMapper.map(entregadorRepository.save(entregador), EntregadorResponseDTO.class);
     }

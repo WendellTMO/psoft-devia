@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -26,10 +27,14 @@ public class EntregadorResponseDTO {
     @JsonProperty("disponivel")
     private boolean disponivel;
 
+    @JsonProperty("disponivelDesde")
+    private LocalDateTime disponivelDesde;
+
     public EntregadorResponseDTO(Entregador entregador) {
         this.id = entregador.getId();
         this.nome = entregador.getNome();
         this.veiculo = entregador.getVeiculo();
         this.disponivel = entregador.isDisponivel();
+        this.disponivelDesde = entregador.getDisponivelDesde();
     }
 }

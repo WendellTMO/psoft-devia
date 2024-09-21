@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.model;
 
+import java.time.LocalDateTime;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -37,6 +38,10 @@ public class Entregador {
     @Column(nullable = false)
     @Builder.Default
     private boolean disponivel = false;
+
+    @JsonProperty("disponivelDesde")
+    @Column(nullable = true)
+    private LocalDateTime disponivelDesde;
 
     @JsonIgnore
     @Column(nullable = false)
