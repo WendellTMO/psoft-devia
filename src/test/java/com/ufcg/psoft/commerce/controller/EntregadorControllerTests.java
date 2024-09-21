@@ -546,7 +546,7 @@ public class EntregadorControllerTests {
 
             assertAll(
                     () -> assertTrue(entregador1.isDisponivel()),
-                    () -> assertTrue(inicio.isBefore(entregador1.getDisponivelDesde()) || fim.isAfter(entregador1.getDisponivelDesde()))
+                    () -> assertTrue(inicio.isBefore(entregador1.getDisponivelDesde()) && fim.isAfter(entregador1.getDisponivelDesde()))
             );
 
 
@@ -562,7 +562,7 @@ public class EntregadorControllerTests {
 
             assertAll(
                     () -> assertFalse(entregador2.isDisponivel()),
-                    () -> assertTrue(inicio.isBefore(entregador2.getDisponivelDesde()) || fim.isAfter(entregador2.getDisponivelDesde()))
+                    () -> assertTrue(inicio.isBefore(entregador2.getDisponivelDesde()) && fim.isAfter(entregador2.getDisponivelDesde()))
             );
         }
 
