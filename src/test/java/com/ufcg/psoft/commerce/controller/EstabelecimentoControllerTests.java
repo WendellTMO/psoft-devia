@@ -1,8 +1,6 @@
 package com.ufcg.psoft.commerce.controller;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -166,6 +164,7 @@ public class EstabelecimentoControllerTests {
                         .cor("vermelho")
                         .build()
                 )
+                .disponivel(true)
                 .codigoAcesso("000000")
                 .build());
 
@@ -596,7 +595,8 @@ public class EstabelecimentoControllerTests {
             // Assert
             assertAll(
                 () -> assertEquals(AssociacaoStatusEnum.APROVADO, resultado.getStatus()),
-                () -> assertEquals(resultado.getStatus(), associacaoRepository.findById(associacao.getId()).get().getStatus())
+                () -> assertEquals(resultado.getStatus(), associacaoRepository.findById(associacao.getId()).get().getStatus()),
+                () -> assertFalse(resultado.getEntregador().isDisponivel())
             );
         }
 

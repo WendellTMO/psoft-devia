@@ -86,4 +86,13 @@ public class EntregadorController {
                 .body(entregadorService.listarAssociacoesEntregador(id, codigoAcesso, status));
     }
 
+    @PatchMapping("/{id}")
+    public ResponseEntity<?> alterarDisponibilidadeEntregador(
+            @PathVariable Long id,
+            @RequestParam String codigoAcesso,
+            @RequestParam boolean disponivel) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(entregadorService.alterarDisponibilidade(id, codigoAcesso, disponivel));
+    }
 }

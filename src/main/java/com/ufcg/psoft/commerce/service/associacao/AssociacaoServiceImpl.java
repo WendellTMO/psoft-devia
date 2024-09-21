@@ -12,8 +12,10 @@ import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
 
+import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,9 +25,13 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
     @Autowired
     private AssociacaoRepository associacaoRepository;
-    
+
     @Autowired
     private ModelMapper modelMapper;
+
+    @Autowired
+    @Lazy
+    private EntregadorService entregadorService;
 
     @Override
     public AssociacaoResponseDTO criar(Entregador entregador, Estabelecimento estabelecimento) {
@@ -82,12 +88,12 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
     @Override
     public AssociacaoResponseDTO decidirStatusAssociacao(Long associacaoId, AssociacaoPatchRequestDTO associacaoPatchRequestDTO){
-        
+
         Associacao associacao = associacaoRepository.findById(associacaoId)
             .orElseThrow(AssociacaoNaoExisteException::new);
 
         Estabelecimento estabelecimento = associacao.getEstabelecimento();
-        
+
         if (AssociacaoStatusEnum.EM_ANALISE.equals(associacaoPatchRequestDTO.getStatus())) {
             throw new AssociacaoDecisaoInvalidaException();
         }
@@ -101,6 +107,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
         if (AssociacaoStatusEnum.APROVADO.equals(associacaoPatchRequestDTO.getStatus())) {
             estabelecimento.addEntregador(entregador);
             associacao.setStatus(AssociacaoStatusEnum.APROVADO);
+            entregadorService.alterarDisponibilidade(entregador.getId(), entregador.getCodigoAcesso(), false);
         }
         else if (AssociacaoStatusEnum.REPROVADO.equals(associacaoPatchRequestDTO.getStatus())) {
             estabelecimento.removeEntregador(entregador);

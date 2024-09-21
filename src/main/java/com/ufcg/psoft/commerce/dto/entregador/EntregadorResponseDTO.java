@@ -23,9 +23,13 @@ public class EntregadorResponseDTO {
     @JsonProperty("veiculo")
     private Veiculo veiculo;
 
+    @JsonProperty("disponivel")
+    private boolean disponivel;
+
     public EntregadorResponseDTO(Entregador entregador) {
         this.id = entregador.getId();
         this.nome = entregador.getNome();
         this.veiculo = entregador.getVeiculo();
+        this.disponivel = entregador.isDisponivel();
     }
 }

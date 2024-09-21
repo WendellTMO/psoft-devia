@@ -126,6 +126,19 @@ public class EntregadorServiceImpl implements EntregadorService {
                 .orElseGet(() -> listarAssociacoesEntregador(entregadorId, codigoAcesso));
     }
 
+    @Override
+    public EntregadorResponseDTO alterarDisponibilidade(Long entregadorId, String codigoAcesso, boolean disponivel) {
+        Entregador entregador = recuperarEntregadorValidado(entregadorId, codigoAcesso);
+
+        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        entregador.setDisponivel(disponivel);
+
+        return modelMapper.map(entregadorRepository.save(entregador), EntregadorResponseDTO.class);
+    }
+
     private Entregador recuperarEntregadorValidado(Long id, String codigoAcesso) {
         Entregador entregador = entregadorRepository.findById(id)
                 .orElseThrow(EntregadorNaoExisteException::new);

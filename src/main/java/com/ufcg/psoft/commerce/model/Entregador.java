@@ -33,6 +33,11 @@ public class Entregador {
     @OneToOne(optional = false, cascade = CascadeType.ALL)
     private Veiculo veiculo;
 
+    @JsonProperty("disponivel")
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean disponivel = false;
+
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;

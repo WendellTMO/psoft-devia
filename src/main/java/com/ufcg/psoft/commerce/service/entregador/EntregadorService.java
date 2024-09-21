@@ -33,4 +33,5 @@ public interface EntregadorService {
 
     AssociacaoResponseDTO requisitarAssociacao(String codigoAcesso, AssociacaoPostRequestDTO associacaoPostPutRequestDTO);
 
+    EntregadorResponseDTO alterarDisponibilidade(Long entregadorId, String codigoAcesso, boolean disponivel);
 }

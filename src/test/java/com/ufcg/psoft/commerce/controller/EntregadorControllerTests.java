@@ -1,13 +1,7 @@
 package com.ufcg.psoft.commerce.controller;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -56,7 +50,7 @@ public class EntregadorControllerTests {
 
     @Autowired
     private EntregadorRepository entregadorRepository;
-    
+
     private ModelMapper modelMapper = new ModelMapper();
     private ObjectMapper objectMapper = new ObjectMapper();
 
@@ -83,7 +77,7 @@ public class EntregadorControllerTests {
             .codigoAcesso("000000")
             .build()
         );
-        
+
         entregadorPostPutRequestDTO = modelMapper.map(entregador, EntregadorPostPutRequestDTO.class);
     }
 
@@ -101,7 +95,7 @@ public class EntregadorControllerTests {
         @DisplayName("Alteração de nome do entregador com dados válidos")
         void alteracaoNomeDoEntregadorValido() throws Exception {
             entregadorPostPutRequestDTO.setNome("Jose Entregas Rapidas");
-            
+
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", entregador.getCodigoAcesso())
@@ -127,13 +121,13 @@ public class EntregadorControllerTests {
                 .andExpect(status().isBadRequest())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
-            
+
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
             assertAll(
                 () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
                 () -> assertEquals("Nome obrigatorio", resultado.getErrors().get(0))
-            );       
+            );
         }
 
         @Test
@@ -231,7 +225,7 @@ public class EntregadorControllerTests {
             entregadorPostPutRequestDTO.setCodigoAcesso("#$%*(@");
 
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
-                            .contentType(MediaType.APPLICATION_JSON) 
+                            .contentType(MediaType.APPLICATION_JSON)
                             .param("codigoAcesso", entregador.getCodigoAcesso())
                             .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
                     .andExpect(status().isBadRequest())
@@ -281,7 +275,7 @@ public class EntregadorControllerTests {
                 .cor("rosa")
                 .build()
             );
-            
+
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", entregador.getCodigoAcesso())
@@ -303,7 +297,7 @@ public class EntregadorControllerTests {
         @DisplayName("Alteracao de veiculo do entregador com valor nulo")
         void alteracaoVeiculoEntregadorNulo() throws Exception {
             entregadorPostPutRequestDTO.setVeiculo(null);
-            
+
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", entregador.getCodigoAcesso())
@@ -330,7 +324,7 @@ public class EntregadorControllerTests {
                 .cor("")
                 .build()
             );
-            
+
             String responseJsonString = driver.perform(put(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", entregador.getCodigoAcesso())
@@ -379,16 +373,16 @@ public class EntregadorControllerTests {
                     .cor("Azul")
                     .build()
                 )
-                .codigoAcesso("654321")            
+                .codigoAcesso("654321")
                 .build();
             entregadorRepository.saveAll(List.of(entregador1, entregador2));
-            
+
             String responseJsonString = driver.perform(get(URL_ENTREGADOR)
                     .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
-            
+
             List<Entregador> resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
 
             assertEquals(3, resultado.size());
@@ -408,7 +402,7 @@ public class EntregadorControllerTests {
             assertAll(
                     () -> assertEquals(entregador.getId().longValue(), resultado.getId().longValue()),
                     () -> assertEquals(entregador.getNome(), resultado.getNome())
-            );       
+            );
         }
 
         @Test
@@ -434,7 +428,7 @@ public class EntregadorControllerTests {
             String responseJsonString = driver.perform(delete(URL_ENTREGADOR + "/" + id)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", entregador.getCodigoAcesso()))
-                .andExpect(status().isNoContent()) 
+                .andExpect(status().isNoContent())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
@@ -447,7 +441,7 @@ public class EntregadorControllerTests {
                 .andReturn().getResponse().getContentAsString();
 
             CustomErrorType resultado = objectMapper.readValue(responseJsonString2, CustomErrorType.class);
-        
+
             assertAll(
                 () -> assertTrue(responseJsonString.isBlank()),
                 () -> assertEquals("O entregador consultado nao existe!", resultado.getMessage())
@@ -475,7 +469,7 @@ public class EntregadorControllerTests {
             String responseJsonString = driver.perform(delete(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", "111111"))
-                .andExpect(status().isBadRequest()) 
+                .andExpect(status().isBadRequest())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
@@ -504,15 +498,16 @@ public class EntregadorControllerTests {
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
-            EntregadorResponseDTO resultadoGetRequest = objectMapper.readValue(responseJsonString2, new TypeReference<>() {});        
-            
+            EntregadorResponseDTO resultadoGetRequest = objectMapper.readValue(responseJsonString2, new TypeReference<>() {});
+
             assertAll(
                     () -> assertNotNull(resultadoPostRequest.getId()),
                     () -> assertEquals(entregadorPostPutRequestDTO.getNome(), resultadoPostRequest.getNome()),
                     () -> assertEquals(resultadoPostRequest.getId(), resultadoGetRequest.getId()),
                     () -> assertEquals(resultadoPostRequest.getNome(), resultadoGetRequest.getNome()),
-                    () -> assertEquals(resultadoPostRequest.getVeiculo(), resultadoGetRequest.getVeiculo())
-            );            
+                    () -> assertEquals(resultadoPostRequest.getVeiculo(), resultadoGetRequest.getVeiculo()),
+                    () -> assertEquals(resultadoPostRequest.isDisponivel(), false)
+            );
         }
 
         @Test
@@ -522,13 +517,29 @@ public class EntregadorControllerTests {
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", entregador.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(entregadorPostPutRequestDTO)))
-                .andExpect(status().isBadRequest()) 
+                .andExpect(status().isBadRequest())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
             CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
 
             assertEquals("O entregador consultado nao existe!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Alterando disponibilidade")
+        void alterandoDisponibilidade() throws Exception {
+            String responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .param("codigoAcesso", entregador.getCodigoAcesso())
+                    .param("disponivel", String.valueOf(true)))
+                .andExpect(status().isOk())
+                .andDo(print())
+                .andReturn().getResponse().getContentAsString();
+
+            Entregador entregador = objectMapper.readValue(responseJsonString, Entregador.class);
+
+            assertTrue(entregador.isDisponivel());
         }
 
         @Nested
