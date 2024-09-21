@@ -52,4 +52,13 @@ public class Entregador {
     @ManyToMany(mappedBy = "entregadores", fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
     @Builder.Default
     private List<Estabelecimento> estabelecimentos = new LinkedList<>();
+
+    public void setDisponivel(boolean disponivel) {
+        this.disponivel = disponivel;
+        if (disponivel) {
+            this.disponivelDesde = LocalDateTime.now();
+        } else {
+            this.disponivelDesde = null;
+        }
+    }
 }

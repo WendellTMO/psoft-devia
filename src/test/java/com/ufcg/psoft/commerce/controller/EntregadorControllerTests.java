@@ -562,7 +562,7 @@ public class EntregadorControllerTests {
 
             assertAll(
                     () -> assertFalse(entregador2.isDisponivel()),
-                    () -> assertTrue(inicio.isBefore(entregador2.getDisponivelDesde()) && fim.isAfter(entregador2.getDisponivelDesde()))
+                    () -> assertNull(entregador2.getDisponivelDesde())
             );
         }
 
