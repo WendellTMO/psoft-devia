@@ -131,10 +131,6 @@ public class EntregadorServiceImpl implements EntregadorService {
     public EntregadorResponseDTO alterarDisponibilidade(Long entregadorId, String codigoAcesso, boolean disponivel) {
         Entregador entregador = recuperarEntregadorValidado(entregadorId, codigoAcesso);
 
-        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
-
         entregador.setDisponivel(disponivel);
         entregador.setDisponivelDesde(LocalDateTime.now());
 
