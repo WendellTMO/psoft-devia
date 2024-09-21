@@ -132,7 +132,8 @@ public class EntregadorServiceImpl implements EntregadorService {
         Entregador entregador = recuperarEntregadorValidado(entregadorId, codigoAcesso);
 
         entregador.setDisponivel(disponivel);
-        entregador.setDisponivelDesde(LocalDateTime.now());
+
+        if (disponivel) entregador.setDisponivelDesde(LocalDateTime.now());
 
         return modelMapper.map(entregadorRepository.save(entregador), EntregadorResponseDTO.class);
     }
