@@ -542,11 +542,27 @@ public class EntregadorControllerTests {
 
             LocalDateTime fim = LocalDateTime.now();
 
-            Entregador entregador = objectMapper.readValue(responseJsonString, Entregador.class);
+            Entregador entregador1 = objectMapper.readValue(responseJsonString, Entregador.class);
 
             assertAll(
-                    () -> assertTrue(entregador.isDisponivel()),
-                    () -> assertTrue(inicio.isBefore(entregador.getDisponivelDesde()) || fim.isAfter(entregador.getDisponivelDesde()))
+                    () -> assertTrue(entregador1.isDisponivel()),
+                    () -> assertTrue(inicio.isBefore(entregador1.getDisponivelDesde()) || fim.isAfter(entregador1.getDisponivelDesde()))
+            );
+
+
+            responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", entregador.getCodigoAcesso())
+                            .param("disponivel", String.valueOf(false)))
+                    .andExpect(status().isOk())
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            Entregador entregador2 = objectMapper.readValue(responseJsonString, Entregador.class);
+
+            assertAll(
+                    () -> assertFalse(entregador2.isDisponivel()),
+                    () -> assertTrue(inicio.isBefore(entregador2.getDisponivelDesde()) || fim.isAfter(entregador2.getDisponivelDesde()))
             );
         }
 
