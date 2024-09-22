@@ -3,7 +3,9 @@ package com.ufcg.psoft.commerce.controller;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
-import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
+import com.ufcg.psoft.commerce.service.entregador.EntregadorAssociacaoService;
+import com.ufcg.psoft.commerce.service.entregador.EntregadorCRUDService;
+
 import jakarta.validation.Valid;
 
 import java.util.Optional;
@@ -22,21 +24,24 @@ import org.springframework.web.bind.annotation.*;
 public class EntregadorController {
 
     @Autowired
-    EntregadorService entregadorService;
+    private EntregadorCRUDService entregadorCRUDService;
+
+    @Autowired
+    private EntregadorAssociacaoService entregadorAssociacaoService;
 
     @GetMapping("/{id}")
     public ResponseEntity<?> recuperarEntregador(
             @PathVariable Long id) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(entregadorService.recuperar(id));
+                .body(entregadorCRUDService.recuperar(id));
     }
 
     @GetMapping
     public ResponseEntity<?> listarEntregadores() {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(entregadorService.listar());
+                .body(entregadorCRUDService.listar());
     }
 
     @PostMapping
@@ -44,7 +49,7 @@ public class EntregadorController {
             @RequestBody @Valid EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(entregadorService.criar(entregadorPostPutRequestDTO));
+                .body(entregadorCRUDService.criar(entregadorPostPutRequestDTO));
     }
 
     @PutMapping("/{id}")
@@ -54,14 +59,14 @@ public class EntregadorController {
             @RequestBody @Valid EntregadorPostPutRequestDTO entregadorPostPutRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(entregadorService.alterar(id, codigoAcesso, entregadorPostPutRequestDTO));
+                .body(entregadorCRUDService.alterar(id, codigoAcesso, entregadorPostPutRequestDTO));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> excluirEntregador(
             @PathVariable Long id,
             @RequestParam String codigoAcesso) {
-        entregadorService.remover(id, codigoAcesso);
+        entregadorCRUDService.remover(id, codigoAcesso);
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body("");
@@ -73,7 +78,7 @@ public class EntregadorController {
             @RequestBody @Valid AssociacaoPostRequestDTO associacaoPostRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(entregadorService.requisitarAssociacao(codigoAcesso, associacaoPostRequestDTO));
+                .body(entregadorAssociacaoService.requisitarAssociacao(codigoAcesso, associacaoPostRequestDTO));
     }
 
     @GetMapping("/{id}/associacoes")
@@ -83,7 +88,7 @@ public class EntregadorController {
             @RequestParam Optional<AssociacaoStatusEnum> status) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(entregadorService.listarAssociacoesEntregador(id, codigoAcesso, status));
+                .body(entregadorAssociacaoService.listarAssociacoesEntregador(id, codigoAcesso, status));
     }
 
 }

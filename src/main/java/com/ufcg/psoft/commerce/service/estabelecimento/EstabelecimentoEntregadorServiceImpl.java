@@ -11,7 +11,7 @@ import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
-import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
+import com.ufcg.psoft.commerce.service.entregador.EntregadorCRUDService;
 
 @Service
 public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntregadorService {
@@ -20,7 +20,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
     private EstabelecimentoRepository estabelecimentoRepository;
 
     @Autowired
-    private EntregadorService entregadorService;
+    private EntregadorCRUDService entregadorCRUDService;
 
     @Autowired
     private EstabelecimentoValidacaoService estabelecimentoValidacaoService;
@@ -29,7 +29,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
     public List<EntregadorResponseDTO> listarEntregadores(Long id, String codigoAcesso) {
         estabelecimentoValidacaoService.validarExistenciaEstabelecimento(id);
 
-        return entregadorService.recuperarPorEstabelecimentoId(id);
+        return entregadorCRUDService.listarPorEstabelecimentoId(id);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
         estabelecimento.addEntregador(entregador);
         estabelecimentoRepository.save(estabelecimento);
 
-        return entregadorService.recuperarPorEstabelecimentoId(id);
+        return entregadorCRUDService.listarPorEstabelecimentoId(id);
     }
 
     @Override
