@@ -10,6 +10,7 @@ import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.dto.estabelecimento.EstabelecimentoListResponseDTO;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoResponseDTO;
 import com.ufcg.psoft.commerce.dto.pizza.PizzaResponseDTO;
+import com.ufcg.psoft.commerce.model.Pedido;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 
 import lombok.AllArgsConstructor;
@@ -54,4 +55,21 @@ public class PedidoResponseDTO {
 
     @JsonProperty("status")
     private PedidoStatusEnum status;
+
+    public PedidoResponseDTO(Pedido pedido) {
+        id = pedido.getId();
+        pizzas = pedido.getPizzas()
+                .stream()
+                .map(PizzaResponseDTO::new)
+                .toList();
+        pagamento = new PagamentoResponseDTO(pedido.getPagamento());
+        estabelecimento = new EstabelecimentoListResponseDTO(pedido.getEstabelecimento());
+        cliente = new ClienteDetailResponseDTO(pedido.getCliente());
+        entregador = new EntregadorResponseDTO(pedido.getEntregador());
+        enderecoEntrega = new EnderecoResponseDTO(pedido.getEnderecoEntrega());
+        valorTotal = pedido.getValorTotal();
+        valorFinal = pedido.getValorFinal();
+        dataPedido = pedido.getDataPedido();
+        status = pedido.getStatus();
+    }
 }

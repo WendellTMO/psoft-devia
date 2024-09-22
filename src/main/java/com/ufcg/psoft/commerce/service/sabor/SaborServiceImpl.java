@@ -28,7 +28,15 @@ public class SaborServiceImpl implements SaborService {
     private SaborRepository repository;
 
     @Autowired
-    ModelMapper modelMapper;
+    private ModelMapper modelMapper;
+
+    @Override
+    public SaborResponseDTO criar(Estabelecimento estabelecimento, SaborPostRequestDTO saborPostRequestDTO) {
+        Sabor sabor = modelMapper.map(saborPostRequestDTO, Sabor.class);
+        sabor.setEstabelecimento(estabelecimento);
+
+        return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
+    }
 
     @Override
     public SaborResponseDTO alterar(Long id, SaborPutRequestDTO saborPutRequestDTO) {
@@ -50,7 +58,7 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public List<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor) {
+    public List<SaborResponseDTO> listar(Long estabelecimentoId, TipoSaborEnum tipoSabor) {
         return repository.findAllByEstabelecimentoIdAndTipoOrderByDisponivelDesc(estabelecimentoId, tipoSabor)
                 .stream()
                 .map(SaborResponseDTO::new)
@@ -58,7 +66,7 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public List<SaborResponseDTO> recuperar(Long estabelecimentoId) {
+    public List<SaborResponseDTO> listar(Long estabelecimentoId) {
         return repository.findAllByEstabelecimentoIdOrderByDisponivelDesc(estabelecimentoId)
                 .stream()
                 .map(SaborResponseDTO::new)
@@ -105,24 +113,16 @@ public class SaborServiceImpl implements SaborService {
             throw new SaborDisponivelException();
         }
         
-        sabor.getClientesInteressados().add(cliente);
+        sabor.addClienteInteressado(cliente);
 
         return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
     }
 
     @Override
-    public List<SaborResponseDTO> recuperarInteressesCliente(Long clienteId) {
+    public List<SaborResponseDTO> listarInteressesCliente(Long clienteId) {
         return repository.findAllByClientesInteressadosId(clienteId)
                 .stream()
                 .map(SaborResponseDTO::new)
                 .toList();
-    }
-
-    @Override
-    public SaborResponseDTO criar(Estabelecimento estabelecimento, SaborPostRequestDTO saborPostRequestDTO) {
-        Sabor sabor = modelMapper.map(saborPostRequestDTO, Sabor.class);
-        sabor.setEstabelecimento(estabelecimento);
-
-        return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
     }
 }

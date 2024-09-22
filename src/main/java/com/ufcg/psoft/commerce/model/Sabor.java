@@ -58,7 +58,11 @@ public class Sabor {
     private boolean disponivel = true;
 
     @ManyToMany
-    @JoinTable(name = "sabor_cliente", joinColumns = @JoinColumn(name = "sabor_id"), inverseJoinColumns = @JoinColumn(name = "cliente_id"))
+    @JoinTable(
+        name = "sabor_cliente", 
+        joinColumns = @JoinColumn(name = "sabor_id"),
+        inverseJoinColumns = @JoinColumn(name = "cliente_id")
+    )
     @Builder.Default
     private List<Cliente> clientesInteressados = new LinkedList<>();
 
@@ -79,6 +83,14 @@ public class Sabor {
     public void setEstabelecimento(Estabelecimento estabelecimento) {
         estabelecimento.getSabores().add(this);
         this.estabelecimento = estabelecimento;
+    }
+
+    public void addClienteInteressado(Cliente novoListener) {
+        clientesInteressados.add(novoListener);
+    }
+
+    public void removeClienteInteressado(Cliente listenerASerRemovido) {
+        clientesInteressados.remove(listenerASerRemovido);
     }
 
     private void dispararEvento(SaborDisponivelEvent evento) {

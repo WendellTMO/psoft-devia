@@ -12,7 +12,8 @@ import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
-import com.ufcg.psoft.commerce.service.pedido.PedidoService;
+import com.ufcg.psoft.commerce.service.pedido.PedidoCRUDService;
+import com.ufcg.psoft.commerce.service.pedido.PedidoProcessamentoService;
 
 @Service
 public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoService {
@@ -21,7 +22,10 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
     private EstabelecimentoRepository estabelecimentoRepository;
 
     @Autowired
-    private PedidoService pedidoService;
+    private PedidoCRUDService pedidoCRUDService;
+
+    @Autowired
+    private PedidoProcessamentoService pedidoProcessamentoService;
 
     @Autowired
     private EstabelecimentoValidacaoService estabelecimentoValidacaoService;
@@ -31,14 +35,14 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
                 .orElseThrow(EstabelecimentoNaoExisteException::new);
 
-        return pedidoService.criar(estabelecimento, cliente, pedidoPostPutRequestDTO);
+        return pedidoCRUDService.criar(estabelecimento, cliente, pedidoPostPutRequestDTO);
     }
 
     @Override
     public PedidoResponseDTO deixarPedidoPronto(Long id, Long pedidoId, String codigoAcesso) {
         estabelecimentoValidacaoService.validarEstabelecimentoAutenticado(id, codigoAcesso);
 
-        return pedidoService.deixarPedidoPronto(pedidoId);
+        return pedidoProcessamentoService.deixarPedidoPronto(pedidoId);
     }
 
     @Override
@@ -50,7 +54,7 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
                 .findFirst()
                 .orElseThrow(EntregadorNaoRegistradoException::new);
     
-        pedidoService.atribuirEntregador(pedidoId, entregador);
-        return pedidoService.enviarPedido(pedidoId);
+        pedidoProcessamentoService.atribuirEntregador(pedidoId, entregador);
+        return pedidoProcessamentoService.enviarPedido(pedidoId);
     }    
 }

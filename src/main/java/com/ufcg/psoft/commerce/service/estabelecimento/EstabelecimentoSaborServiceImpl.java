@@ -62,14 +62,14 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
     public List<SaborResponseDTO> listarSabores(Long estabelecimentoId) {
         estabelecimentoValidacaoService.validarExistenciaEstabelecimento(estabelecimentoId);
 
-        return saborService.recuperar(estabelecimentoId);
+        return saborService.listar(estabelecimentoId);
     }
 
     @Override
     public List<SaborResponseDTO> listarSabores(Long estabelecimentoId, TipoSaborEnum tipo) {
         estabelecimentoValidacaoService.validarExistenciaEstabelecimento(estabelecimentoId);
 
-        return saborService.recuperar(estabelecimentoId, tipo);
+        return saborService.listar(estabelecimentoId, tipo);
     }
 
     @Override

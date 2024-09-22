@@ -12,16 +12,20 @@ import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoPedidoService;
-import com.ufcg.psoft.commerce.service.pedido.PedidoService;
+import com.ufcg.psoft.commerce.service.pedido.PedidoCRUDService;
+import com.ufcg.psoft.commerce.service.pedido.PedidoProcessamentoService;
 
 @Service
 public class ClientePedidoServiceImpl implements ClientePedidoService {
-    
+
     @Autowired
     private EstabelecimentoPedidoService estabelecimentoPedidoService;
 
     @Autowired
-    private PedidoService pedidoService;
+    private PedidoCRUDService pedidoCRUDService;
+
+    @Autowired
+    private PedidoProcessamentoService pedidoProcessamentoService;
 
     @Autowired
     private ClienteValidacaoService clienteValidacaoService;
@@ -39,37 +43,37 @@ public class ClientePedidoServiceImpl implements ClientePedidoService {
             PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
         clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
 
-        return pedidoService.processarPagamento(pedidoId, id, pagamentoPatchRequestDTO);
+        return pedidoProcessamentoService.processarPagamento(pedidoId, id, pagamentoPatchRequestDTO);
     }
 
     @Override
     public void cancelarPedido(Long id, Long pedidoId, String codigoAcesso) {
         clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
 
-        pedidoService.cancelarPedido(pedidoId);
+        pedidoProcessamentoService.cancelarPedido(pedidoId);
     }
 
     @Override
     public PedidoResponseDTO confirmarRecebimento(Long id, Long pedidoId, String codigoAcesso) {
         clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
 
-        return pedidoService.confirmarRecebimento(pedidoId);
+        return pedidoProcessamentoService.confirmarRecebimento(pedidoId);
     }
 
     @Override
     public PedidoResponseDTO visualizarPedido(Long id, Long pedidoId, String codigoAcesso) {
         clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
 
-        return pedidoService.recuperar(pedidoId, id);
+        return pedidoCRUDService.recuperar(pedidoId, id);
     }
 
     @Override
     public List<PedidoResponseDTO> visualizarHistoricoPedidos(Long id, String codigoAcesso,
             Optional<PedidoStatusEnum> status) {
         clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
-        
-        return status.map(actualStatus -> pedidoService.listar(id, actualStatus))
-                .orElseGet(() -> pedidoService.listar(id));
+
+        return status.map(actualStatus -> pedidoCRUDService.listar(id, actualStatus))
+                .orElseGet(() -> pedidoCRUDService.listar(id));
     }
 
 }

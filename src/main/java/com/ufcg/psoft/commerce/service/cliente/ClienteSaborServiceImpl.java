@@ -41,7 +41,7 @@ public class ClienteSaborServiceImpl implements ClienteSaborService {
     public List<SaborResponseDTO> visualizarInteressesSabor(Long id, String codigoAcesso) {
         clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
 
-        return saborService.recuperarInteressesCliente(id);
+        return saborService.listarInteressesCliente(id);
     }
 
 }

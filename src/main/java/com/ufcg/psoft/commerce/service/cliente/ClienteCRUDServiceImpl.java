@@ -12,7 +12,7 @@ import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import com.ufcg.psoft.commerce.exception.ClienteNaoExisteException;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.repository.ClienteRepository;
-import com.ufcg.psoft.commerce.service.pedido.PedidoService;
+import com.ufcg.psoft.commerce.service.pedido.PedidoCRUDService;
 
 import jakarta.transaction.Transactional;
 
@@ -29,7 +29,7 @@ public class ClienteCRUDServiceImpl implements ClienteCRUDService {
     private ClienteValidacaoService clienteValidacaoService;
 
     @Autowired
-    private PedidoService pedidoService;
+    private PedidoCRUDService pedidoCRUDService;
 
     @Override
     public ClienteDetailResponseDTO alterar(Long id, String codigoAcesso,
@@ -53,7 +53,7 @@ public class ClienteCRUDServiceImpl implements ClienteCRUDService {
     public void remover(Long id, String codigoAcesso) {
         clienteValidacaoService.validarClienteAutenticado(id, codigoAcesso);
 
-        pedidoService.removerTodosPorCliente(id);
+        pedidoCRUDService.removerTodosPorCliente(id);
         clienteRepository.deleteById(id);
     }
 

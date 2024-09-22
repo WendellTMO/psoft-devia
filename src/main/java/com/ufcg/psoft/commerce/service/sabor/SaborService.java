@@ -23,9 +23,9 @@ public interface SaborService {
 
     void removerTodosPorEstabelecimento(Long estabelecimentoId);
 
-    List<SaborResponseDTO> recuperar(Long estabelecimentoId);
+    List<SaborResponseDTO> listar(Long estabelecimentoId);
 
-    List<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor);
+    List<SaborResponseDTO> listar(Long estabelecimentoId, TipoSaborEnum tipoSabor);
 
     SaborResponseDTO recuperar(Long id, Long estabelecimentoId);
 
@@ -35,5 +35,5 @@ public interface SaborService {
 
     void validarExistenciaSaboresPizzas(List<Pizza> pizzas, Long estabelecimentoId);
 
-    List<SaborResponseDTO> recuperarInteressesCliente(Long clienteId);
+    List<SaborResponseDTO> listarInteressesCliente(Long clienteId);
 }
