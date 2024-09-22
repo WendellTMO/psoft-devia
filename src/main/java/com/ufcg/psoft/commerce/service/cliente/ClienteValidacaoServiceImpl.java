@@ -29,5 +29,17 @@ public class ClienteValidacaoServiceImpl implements ClienteValidacaoService {
             throw new CodigoDeAcessoInvalidoException();
         }
     }
+
+    @Override
+    public Cliente recuperarClienteValidado(Long id, String codigoAcesso){
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(ClienteNaoExisteException::new);
+        
+        if (!cliente.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        return cliente;
+    }
     
 }
