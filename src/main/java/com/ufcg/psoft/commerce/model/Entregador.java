@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -34,14 +35,14 @@ public class Entregador {
     @OneToOne(optional = false, cascade = CascadeType.ALL)
     private Veiculo veiculo;
 
-    @JsonProperty("disponivel")
+    @JsonProperty("status")
     @Column(nullable = false)
     @Builder.Default
-    private boolean disponivel = false;
+    private EntregadorStatusEnum status = EntregadorStatusEnum.DESCANSO;
 
-    @JsonProperty("disponivelDesde")
+    @JsonProperty("ativoDesde")
     @Column(nullable = true)
-    private LocalDateTime disponivelDesde;
+    private LocalDateTime ativoDesde;
 
     @JsonIgnore
     @Column(nullable = false)
@@ -53,12 +54,12 @@ public class Entregador {
     @Builder.Default
     private List<Estabelecimento> estabelecimentos = new LinkedList<>();
 
-    public void setDisponivel(boolean disponivel) {
-        this.disponivel = disponivel;
-        if (disponivel) {
-            this.disponivelDesde = LocalDateTime.now();
+    public void setStatus(EntregadorStatusEnum status) {
+        this.status = status;
+        if (status.equals(EntregadorStatusEnum.ATIVO)) {
+            this.ativoDesde = LocalDateTime.now();
         } else {
-            this.disponivelDesde = null;
+            this.ativoDesde = null;
         }
     }
 }

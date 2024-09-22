@@ -10,9 +10,11 @@ import java.util.List;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
+import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -59,6 +61,10 @@ public class EntregadorControllerTests {
 
     private EntregadorPostPutRequestDTO entregadorPostPutRequestDTO;
 
+    private EntregadorPatchRequestDTO entregadorPatchRequestDTOAtivo;
+
+    private EntregadorPatchRequestDTO entregadorPatchRequestDTODescanso;
+
     @Autowired
     private VeiculoRepository veiculoRepository;
 
@@ -80,6 +86,8 @@ public class EntregadorControllerTests {
         );
 
         entregadorPostPutRequestDTO = modelMapper.map(entregador, EntregadorPostPutRequestDTO.class);
+        entregadorPatchRequestDTOAtivo = EntregadorPatchRequestDTO.builder().status(EntregadorStatusEnum.ATIVO).build();
+        entregadorPatchRequestDTODescanso = EntregadorPatchRequestDTO.builder().status(EntregadorStatusEnum.DESCANSO).build();
     }
 
     @AfterEach
@@ -507,7 +515,7 @@ public class EntregadorControllerTests {
                     () -> assertEquals(resultadoPostRequest.getId(), resultadoGetRequest.getId()),
                     () -> assertEquals(resultadoPostRequest.getNome(), resultadoGetRequest.getNome()),
                     () -> assertEquals(resultadoPostRequest.getVeiculo(), resultadoGetRequest.getVeiculo()),
-                    () -> assertFalse(resultadoPostRequest.isDisponivel())
+                    () -> assertEquals(EntregadorStatusEnum.DESCANSO, resultadoPostRequest.getStatus())
             );
         }
 
@@ -535,7 +543,7 @@ public class EntregadorControllerTests {
             String responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId())
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", entregador.getCodigoAcesso())
-                    .param("disponivel", String.valueOf(true)))
+                    .content(objectMapper.writeValueAsString(entregadorPatchRequestDTOAtivo)))
                 .andExpect(status().isOk())
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
@@ -545,15 +553,14 @@ public class EntregadorControllerTests {
             Entregador entregador1 = objectMapper.readValue(responseJsonString, Entregador.class);
 
             assertAll(
-                    () -> assertTrue(entregador1.isDisponivel()),
-                    () -> assertTrue(inicio.isBefore(entregador1.getDisponivelDesde()) && fim.isAfter(entregador1.getDisponivelDesde()))
+                    () -> assertEquals(EntregadorStatusEnum.ATIVO, entregador1.getStatus()),
+                    () -> assertTrue(inicio.isBefore(entregador1.getAtivoDesde()) && fim.isAfter(entregador1.getAtivoDesde()))
             );
-
 
             responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId())
                             .contentType(MediaType.APPLICATION_JSON)
                             .param("codigoAcesso", entregador.getCodigoAcesso())
-                            .param("disponivel", String.valueOf(false)))
+                            .content(objectMapper.writeValueAsString(entregadorPatchRequestDTODescanso)))
                     .andExpect(status().isOk())
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -561,8 +568,8 @@ public class EntregadorControllerTests {
             Entregador entregador2 = objectMapper.readValue(responseJsonString, Entregador.class);
 
             assertAll(
-                    () -> assertFalse(entregador2.isDisponivel()),
-                    () -> assertNull(entregador2.getDisponivelDesde())
+                    () -> assertEquals(EntregadorStatusEnum.DESCANSO, entregador2.getStatus()),
+                    () -> assertNull(entregador2.getAtivoDesde())
             );
         }
 

@@ -1,8 +1,10 @@
 package com.ufcg.psoft.commerce.controller;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
+import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
 import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
 import jakarta.validation.Valid;
 
@@ -90,9 +92,9 @@ public class EntregadorController {
     public ResponseEntity<?> alterarDisponibilidadeEntregador(
             @PathVariable Long id,
             @RequestParam String codigoAcesso,
-            @RequestParam boolean disponivel) {
+            @RequestBody EntregadorPatchRequestDTO entregadorPatchRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(entregadorService.alterarDisponibilidade(id, codigoAcesso, disponivel));
+                .body(entregadorService.alterarDisponibilidade(id, codigoAcesso, entregadorPatchRequestDTO));
     }
 }

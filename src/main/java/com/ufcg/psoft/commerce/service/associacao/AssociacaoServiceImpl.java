@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.service.associacao;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
+import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
 import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoExistenteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoInvalidaException;
 import com.ufcg.psoft.commerce.exception.AssociacaoJaExisteException;
@@ -10,6 +11,7 @@ import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
 
 import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
@@ -107,7 +109,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
         if (AssociacaoStatusEnum.APROVADO.equals(associacaoPatchRequestDTO.getStatus())) {
             estabelecimento.addEntregador(entregador);
             associacao.setStatus(AssociacaoStatusEnum.APROVADO);
-            entregadorService.alterarDisponibilidade(entregador.getId(), entregador.getCodigoAcesso(), false);
+            entregadorService.alterarDisponibilidade(entregador.getId(), entregador.getCodigoAcesso(), EntregadorPatchRequestDTO.builder().status(EntregadorStatusEnum.DESCANSO).build());
         }
         else if (AssociacaoStatusEnum.REPROVADO.equals(associacaoPatchRequestDTO.getStatus())) {
             estabelecimento.removeEntregador(entregador);

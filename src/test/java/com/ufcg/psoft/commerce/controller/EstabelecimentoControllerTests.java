@@ -11,7 +11,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -46,9 +45,6 @@ import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
-import com.ufcg.psoft.commerce.exception.EntregadorNaoRegistradoException;
-import com.ufcg.psoft.commerce.exception.PedidoNaoEstaProntoException;
-import com.ufcg.psoft.commerce.exception.PedidoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Endereco;
@@ -164,7 +160,6 @@ public class EstabelecimentoControllerTests {
                         .cor("vermelho")
                         .build()
                 )
-                .disponivel(true)
                 .codigoAcesso("000000")
                 .build());
 
@@ -596,7 +591,7 @@ public class EstabelecimentoControllerTests {
             assertAll(
                 () -> assertEquals(AssociacaoStatusEnum.APROVADO, resultado.getStatus()),
                 () -> assertEquals(resultado.getStatus(), associacaoRepository.findById(associacao.getId()).get().getStatus()),
-                () -> assertFalse(resultado.getEntregador().isDisponivel())
+                () -> assertEquals(EntregadorStatusEnum.DESCANSO, resultado.getEntregador().getStatus())
             );
         }
 
