@@ -19,7 +19,7 @@ public class StatusAndDatePedidoComparator implements Comparator<Pedido> {
                 return 1; // If only outroPedido is ENTREGUE, outroPedido comes first
         }
 
-        return -pedido.getDataPedido().compareTo(outroPedido.getDataPedido());
+        return Comparator.comparing(Pedido::getDataPedido, Comparator.reverseOrder()).compare(pedido, outroPedido);
     }
 
 }
