@@ -35,15 +35,6 @@ public class Entregador {
     @OneToOne(optional = false, cascade = CascadeType.ALL)
     private Veiculo veiculo;
 
-    @JsonProperty("status")
-    @Column(nullable = false)
-    @Builder.Default
-    private EntregadorStatusEnum status = EntregadorStatusEnum.DESCANSO;
-
-    @JsonProperty("ativoDesde")
-    @Column(nullable = true)
-    private LocalDateTime ativoDesde;
-
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;
@@ -53,13 +44,4 @@ public class Entregador {
     @ManyToMany(mappedBy = "entregadores", fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
     @Builder.Default
     private List<Estabelecimento> estabelecimentos = new LinkedList<>();
-
-    public void setStatus(EntregadorStatusEnum status) {
-        this.status = status;
-        if (status.equals(EntregadorStatusEnum.ATIVO)) {
-            this.ativoDesde = LocalDateTime.now();
-        } else {
-            this.ativoDesde = null;
-        }
-    }
 }

@@ -86,8 +86,8 @@ public class EntregadorControllerTests {
         );
 
         entregadorPostPutRequestDTO = modelMapper.map(entregador, EntregadorPostPutRequestDTO.class);
-        entregadorPatchRequestDTOAtivo = EntregadorPatchRequestDTO.builder().status(EntregadorStatusEnum.ATIVO).build();
-        entregadorPatchRequestDTODescanso = EntregadorPatchRequestDTO.builder().status(EntregadorStatusEnum.DESCANSO).build();
+        entregadorPatchRequestDTOAtivo = EntregadorPatchRequestDTO.builder().entregadorStatus(EntregadorStatusEnum.ATIVO).build();
+        entregadorPatchRequestDTODescanso = EntregadorPatchRequestDTO.builder().entregadorStatus(EntregadorStatusEnum.DESCANSO).build();
     }
 
     @AfterEach
@@ -514,8 +514,7 @@ public class EntregadorControllerTests {
                     () -> assertEquals(entregadorPostPutRequestDTO.getNome(), resultadoPostRequest.getNome()),
                     () -> assertEquals(resultadoPostRequest.getId(), resultadoGetRequest.getId()),
                     () -> assertEquals(resultadoPostRequest.getNome(), resultadoGetRequest.getNome()),
-                    () -> assertEquals(resultadoPostRequest.getVeiculo(), resultadoGetRequest.getVeiculo()),
-                    () -> assertEquals(EntregadorStatusEnum.DESCANSO, resultadoPostRequest.getStatus())
+                    () -> assertEquals(resultadoPostRequest.getVeiculo(), resultadoGetRequest.getVeiculo())
             );
         }
 
@@ -534,43 +533,6 @@ public class EntregadorControllerTests {
 
             assertEquals("O entregador consultado nao existe!", resultado.getMessage());
         }
-
-        @Test
-        @DisplayName("Alterando disponibilidade")
-        void alterandoDisponibilidade() throws Exception {
-            LocalDateTime inicio = LocalDateTime.now();
-
-            String responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .param("codigoAcesso", entregador.getCodigoAcesso())
-                    .content(objectMapper.writeValueAsString(entregadorPatchRequestDTOAtivo)))
-                .andExpect(status().isOk())
-                .andDo(print())
-                .andReturn().getResponse().getContentAsString();
-
-            LocalDateTime fim = LocalDateTime.now();
-
-            Entregador entregador1 = objectMapper.readValue(responseJsonString, Entregador.class);
-
-            assertAll(
-                    () -> assertEquals(EntregadorStatusEnum.ATIVO, entregador1.getStatus()),
-                    () -> assertTrue(inicio.isBefore(entregador1.getAtivoDesde()) && fim.isAfter(entregador1.getAtivoDesde()))
-            );
-
-            responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId())
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .param("codigoAcesso", entregador.getCodigoAcesso())
-                            .content(objectMapper.writeValueAsString(entregadorPatchRequestDTODescanso)))
-                    .andExpect(status().isOk())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-            Entregador entregador2 = objectMapper.readValue(responseJsonString, Entregador.class);
-
-            assertAll(
-                    () -> assertEquals(EntregadorStatusEnum.DESCANSO, entregador2.getStatus()),
-                    () -> assertNull(entregador2.getAtivoDesde())
-            );
         }
 
         @Nested
@@ -622,7 +584,7 @@ public class EntregadorControllerTests {
                 assertAll(
                         () -> assertEquals(entregador.getId(), resultado.getEntregador().getId()),
                         () -> assertEquals(estabelecimento.getId(), resultado.getEstabelecimento().getId()),
-                        () -> assertEquals(AssociacaoStatusEnum.EM_ANALISE, resultado.getStatus()),
+                        () -> assertEquals(AssociacaoStatusEnum.EM_ANALISE, resultado.getAssociacaoStatus()),
                         () -> assertTrue(associacaoRepository
                                 .existsByEstabelecimentoIdAndEntregadorId(resultado.getEstabelecimento().getId(), resultado.getEntregador().getId()))
                 );
@@ -764,9 +726,52 @@ public class EntregadorControllerTests {
                 assertAll(
                         () -> assertEquals(1, associacoes.size()),
                         () -> assertEquals(associacao.getId(), associacoes.get(0).getId()),
-                        () -> assertEquals(AssociacaoStatusEnum.EM_ANALISE, associacoes.get(0).getStatus())
+                        () -> assertEquals(AssociacaoStatusEnum.EM_ANALISE, associacoes.get(0).getAssociacaoStatus())
                 );
             }
+
+            @Test
+            @DisplayName("Alterando disponibilidade")
+            void alterandoDisponibilidade() throws Exception {
+               driver.perform(post(URL_ENTREGADOR + "/associacoes")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .param("codigoAcesso", entregador.getCodigoAcesso())
+                                .content(objectMapper.writeValueAsString(associacaoPostRequestDTO)))
+                        .andExpect(status().isOk())
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+
+               LocalDateTime inicio = LocalDateTime.now();
+
+               String responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId() + "/" + estabelecimento.getId())
+                               .contentType(MediaType.APPLICATION_JSON)
+                               .param("codigoAcesso", entregador.getCodigoAcesso())
+                               .content(objectMapper.writeValueAsString(entregadorPatchRequestDTOAtivo)))
+                       .andExpect(status().isOk())
+                       .andDo(print())
+                       .andReturn().getResponse().getContentAsString();
+
+               LocalDateTime fim = LocalDateTime.now();
+
+               Associacao associacao1 = objectMapper.readValue(responseJsonString, Associacao.class);
+
+               assertAll(
+                       () -> assertEquals(EntregadorStatusEnum.ATIVO, associacao1.getEntregadorStatus()),
+                       () -> assertTrue(inicio.isBefore(associacao1.getEntregadorAtivoDesde()) && fim.isAfter(associacao1.getEntregadorAtivoDesde()))
+               );
+
+               responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId() + "/" + estabelecimento.getId())
+                               .contentType(MediaType.APPLICATION_JSON)
+                               .param("codigoAcesso", entregador.getCodigoAcesso())
+                               .content(objectMapper.writeValueAsString(entregadorPatchRequestDTODescanso)))
+                       .andExpect(status().isOk())
+                       .andDo(print())
+                       .andReturn().getResponse().getContentAsString();
+                    Associacao associacao2 = objectMapper.readValue(responseJsonString, Associacao.class);
+                    assertAll(
+                       () -> assertEquals(EntregadorStatusEnum.DESCANSO, associacao2.getEntregadorStatus()),
+                       () -> assertNull(associacao2.getEntregadorAtivoDesde())
+               );
         }
     }
 }

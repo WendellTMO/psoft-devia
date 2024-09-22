@@ -1,15 +1,12 @@
 package com.ufcg.psoft.commerce.dto.entregador;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufcg.psoft.commerce.model.Entregador;
-import com.ufcg.psoft.commerce.model.Veiculo;
 import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -17,6 +14,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class EntregadorPatchRequestDTO {
 
-    @JsonProperty("status")
-    private EntregadorStatusEnum status;
+    @JsonProperty("entregadorStatus")
+    @NotNull(message = "Status do entregador obrigatorio")
+    private EntregadorStatusEnum entregadorStatus;
 }

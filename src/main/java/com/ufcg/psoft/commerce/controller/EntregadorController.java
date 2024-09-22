@@ -88,13 +88,14 @@ public class EntregadorController {
                 .body(entregadorService.listarAssociacoesEntregador(id, codigoAcesso, status));
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{id}/{estabelecimentoId}")
     public ResponseEntity<?> alterarDisponibilidadeEntregador(
             @PathVariable Long id,
+            @PathVariable Long estabelecimentoId,
             @RequestParam String codigoAcesso,
-            @RequestBody EntregadorPatchRequestDTO entregadorPatchRequestDTO) {
+            @RequestBody @Valid EntregadorPatchRequestDTO entregadorPatchRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(entregadorService.alterarDisponibilidade(id, codigoAcesso, entregadorPatchRequestDTO));
+                .body(entregadorService.alterarDisponibilidade(id, estabelecimentoId, codigoAcesso, entregadorPatchRequestDTO));
     }
 }

@@ -17,7 +17,6 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -129,12 +128,10 @@ public class EntregadorServiceImpl implements EntregadorService {
     }
 
     @Override
-    public EntregadorResponseDTO alterarDisponibilidade(Long entregadorId, String codigoAcesso, EntregadorPatchRequestDTO entregadorPatchRequestDTO) {
-        Entregador entregador = recuperarEntregadorValidado(entregadorId, codigoAcesso);
+    public AssociacaoResponseDTO alterarDisponibilidade(Long id, Long estabelecimentoId, String codigoAcesso, EntregadorPatchRequestDTO entregadorPatchRequestDTO) {
+        entregadorValidacaoService.validarEntregadorAutenticado(id, codigoAcesso);
 
-        entregador.setStatus(entregadorPatchRequestDTO.getStatus());
-
-        return modelMapper.map(entregadorRepository.save(entregador), EntregadorResponseDTO.class);
+        return associacaoService.alterarDisponibilidadeEntregador(id, estabelecimentoId, entregadorPatchRequestDTO);
     }
 
     private Entregador recuperarEntregadorValidado(Long id, String codigoAcesso) {

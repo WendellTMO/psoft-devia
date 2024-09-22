@@ -25,17 +25,9 @@ public class EntregadorResponseDTO {
     @JsonProperty("veiculo")
     private Veiculo veiculo;
 
-    @JsonProperty("status")
-    private EntregadorStatusEnum status;
-
-    @JsonProperty("ativoDesde")
-    private LocalDateTime ativoDesde;
-
     public EntregadorResponseDTO(Entregador entregador) {
         this.id = entregador.getId();
         this.nome = entregador.getNome();
         this.veiculo = entregador.getVeiculo();
-        this.status = entregador.getStatus();
-        this.ativoDesde = entregador.getAtivoDesde();
     }
 }
