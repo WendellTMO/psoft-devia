@@ -6,8 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
-import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
-import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
@@ -34,28 +32,22 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
 
     @Override
     public List<EntregadorResponseDTO> adicionarEntregador(Long id, String codigoAcesso, Entregador entregador) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        Estabelecimento estabelecimento = estabelecimentoValidacaoService.recuperarEstabelecimentoValidado(id, codigoAcesso);
 
         estabelecimento.addEntregador(entregador);
-        estabelecimentoRepository.save(estabelecimento);
+        
+        estabelecimento = estabelecimentoRepository.save(estabelecimento);
 
-        return entregadorCRUDService.listarPorEstabelecimentoId(id);
+        return estabelecimento.getEntregadores()
+                .stream()
+                .map(EntregadorResponseDTO::new)
+                .toList();
     }
 
     @Override
     // TODO: Should return a List?
     public void removerEntregador(Long id, String codigoAcesso, Entregador entregador) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        Estabelecimento estabelecimento = estabelecimentoValidacaoService.recuperarEstabelecimentoValidado(id, codigoAcesso);
 
         estabelecimento.removeEntregador(entregador);
         estabelecimentoRepository.save(estabelecimento);

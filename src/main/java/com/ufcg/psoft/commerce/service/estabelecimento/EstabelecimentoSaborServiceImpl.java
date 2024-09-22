@@ -2,17 +2,14 @@ package com.ufcg.psoft.commerce.service.estabelecimento;
 
 import java.util.List;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
-import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
-import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
+import com.ufcg.psoft.commerce.exception.SaborNaoRegistradoException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
-import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.service.sabor.SaborService;
@@ -27,32 +24,28 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
     private SaborService saborService;
 
     @Autowired
-    private ModelMapper modelMapper;
-
-    @Autowired
     private EstabelecimentoValidacaoService estabelecimentoValidacaoService;
 
     @Override
     public SaborResponseDTO adicionarSabor(Long estabelecimentoId, String codigoAcesso,
             SaborPostRequestDTO saborPostRequestDTO) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
+        Estabelecimento estabelecimento = estabelecimentoValidacaoService
+                .recuperarEstabelecimentoValidado(estabelecimentoId, codigoAcesso);
 
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
-
-        Sabor sabor = modelMapper.map(saborPostRequestDTO, Sabor.class);
-        estabelecimento.addSabor(sabor);
+        SaborResponseDTO saborCriado = saborService.criar(estabelecimento, saborPostRequestDTO); 
 
         estabelecimentoRepository.save(estabelecimento);
 
-        return modelMapper.map(sabor, SaborResponseDTO.class);
+        return saborCriado;
     }
 
     @Override
     public void removerSabor(Long estabelecimentoId, String codigoAcesso, Long saborId) {
         estabelecimentoValidacaoService.validarEstabelecimentoAutenticado(estabelecimentoId, codigoAcesso);
+
+        if(!estabelecimentoRepository.existsBySabores_Id(saborId)){
+            throw new SaborNaoRegistradoException();
+        }
 
         saborService.remover(saborId);
     }
@@ -69,18 +62,14 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
     public List<SaborResponseDTO> listarSabores(Long estabelecimentoId) {
         estabelecimentoValidacaoService.validarExistenciaEstabelecimento(estabelecimentoId);
 
-        return saborService.recuperar(estabelecimentoId)
-                .stream()
-                .toList();
+        return saborService.recuperar(estabelecimentoId);
     }
 
     @Override
     public List<SaborResponseDTO> listarSabores(Long estabelecimentoId, TipoSaborEnum tipo) {
         estabelecimentoValidacaoService.validarExistenciaEstabelecimento(estabelecimentoId);
 
-        return saborService.recuperar(estabelecimentoId, tipo)
-                .stream()
-                .toList();
+        return saborService.recuperar(estabelecimentoId, tipo);
     }
 
     @Override

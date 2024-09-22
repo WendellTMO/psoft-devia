@@ -1,6 +1,5 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
-import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EntregadorNaoRegistradoException;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +23,9 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
     @Autowired
     private PedidoService pedidoService;
 
+    @Autowired
+    private EstabelecimentoValidacaoService estabelecimentoValidacaoService;
+
     @Override
     public PedidoResponseDTO processarPedido(Long id, Cliente cliente, PedidoPostPutRequestDTO pedidoPostPutRequestDTO) {
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
@@ -34,24 +36,14 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
 
     @Override
     public PedidoResponseDTO deixarPedidoPronto(Long id, Long pedidoId, String codigoAcesso) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        estabelecimentoValidacaoService.validarEstabelecimentoAutenticado(id, codigoAcesso);
 
         return pedidoService.deixarPedidoPronto(pedidoId);
     }
 
     @Override
     public PedidoResponseDTO enviarPedido(Long id, Long pedidoId, Long entregadorId, String codigoAcesso) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-        
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        Estabelecimento estabelecimento = estabelecimentoValidacaoService.recuperarEstabelecimentoValidado(id, codigoAcesso);
 
         Entregador entregador = estabelecimento.getEntregadores().stream()
                 .filter(e -> e.getId().equals(entregadorId))

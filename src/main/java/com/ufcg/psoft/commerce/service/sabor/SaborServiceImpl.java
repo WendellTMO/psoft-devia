@@ -3,9 +3,11 @@ package com.ufcg.psoft.commerce.service.sabor;
 import com.ufcg.psoft.commerce.repository.SaborRepository;
 
 import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Pizza;
 import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.SaborNaoExisteException;
@@ -72,7 +74,7 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public void removerPorEstabelecimento(Long id) {
+    public void removerTodosPorEstabelecimento(Long id) {
         repository.deleteAllByEstabelecimentoId(id);
     }
 
@@ -114,5 +116,13 @@ public class SaborServiceImpl implements SaborService {
                 .stream()
                 .map(SaborResponseDTO::new)
                 .toList();
+    }
+
+    @Override
+    public SaborResponseDTO criar(Estabelecimento estabelecimento, SaborPostRequestDTO saborPostRequestDTO) {
+        Sabor sabor = modelMapper.map(saborPostRequestDTO, Sabor.class);
+        sabor.setEstabelecimento(estabelecimento);
+
+        return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
     }
 }

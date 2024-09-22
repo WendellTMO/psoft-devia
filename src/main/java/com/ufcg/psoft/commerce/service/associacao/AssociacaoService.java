@@ -21,6 +21,6 @@ public interface AssociacaoService {
 
     AssociacaoResponseDTO decidirStatusAssociacao(Long associacaoId, AssociacaoPatchRequestDTO associacaoPutRequestDTO);
 
-    void remover(Long estabelecimentoId);
+    void removerTodosPorEstabelecimento(Long estabelecimentoId);
 
 }

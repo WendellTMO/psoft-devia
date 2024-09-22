@@ -57,7 +57,7 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     public void remover(Long id) {
         estabelecimentoValidacaoService.validarExistenciaEstabelecimento(id);
 
-        associacaoService.remover(id);
+        associacaoService.removerTodosPorEstabelecimento(id);
 
         pedidoService.removerTodosPorEstabelecimento(id);
 

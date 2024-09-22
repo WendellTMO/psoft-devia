@@ -107,7 +107,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     }
 
     @Override
-    public void remover(Long estabelecimentoId) {
+    public void removerTodosPorEstabelecimento(Long estabelecimentoId) {
         associacaoRepository.deleteAllByEstabelecimentoId(estabelecimentoId);
     }
 }
