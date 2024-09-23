@@ -85,7 +85,8 @@ public class AdministradorControllerTests {
             assertAll(
                     () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
                     () -> assertEquals("Codigo de acesso deve ter exatamente 6 digitos numericos",
-                            resultado.getErrors().get(0)));
+                            resultado.getErrors().get(0))
+                );
         }
 
         @Test
@@ -155,8 +156,7 @@ public class AdministradorControllerTests {
                     .andReturn().getResponse().getContentAsString();
 
             EstabelecimentoDetailResponseDTO resultado = objectMapper
-                    .readValue(responseJsonString, EstabelecimentoDetailResponseDTO.EstabelecimentoDetailResponseDTOBuilder.class)
-                    .build();
+                    .readValue(responseJsonString, EstabelecimentoDetailResponseDTO.class);
 
             // Assert
             assertAll(
