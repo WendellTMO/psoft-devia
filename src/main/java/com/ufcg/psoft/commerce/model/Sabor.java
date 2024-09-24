@@ -1,9 +1,11 @@
 package com.ufcg.psoft.commerce.model;
 
+import java.util.LinkedList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.dto.sabor.SaborDisponivelEvent;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
 import jakarta.persistence.*;
@@ -12,6 +14,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Data
@@ -30,6 +33,7 @@ public class Sabor {
     private String nome;
 
     @JsonProperty("tipo")
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TipoSaborEnum tipo;
 
@@ -44,19 +48,41 @@ public class Sabor {
     private double valorM;
 
     @JsonIgnore
+    @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "estabelecimento_id", nullable = false) 
+    @JoinColumn(name = "estabelecimento_id")
     private Estabelecimento estabelecimento;
 
     @JsonProperty("disponivel")
     @Builder.Default
     private boolean disponivel = true;
 
-    @JsonIgnore
-    @ManyToMany(mappedBy = "saboresInteresse")
-    private List<Cliente> clientesInteressados;
+    @ManyToMany
+    @JoinTable(
+        name = "sabor_cliente", 
+        joinColumns = @JoinColumn(name = "sabor_id"),
+        inverseJoinColumns = @JoinColumn(name = "cliente_id")
+    )
+    @Builder.Default
+    private List<Cliente> clientesInteressados = new LinkedList<>();
 
     public Boolean isDisponivel() {
-        return this.disponivel;
+        return disponivel;
+    }
+
+    public void setDisponivel(boolean novoDisponivel){
+        SaborDisponivelEvent evento = new SaborDisponivelEvent(this);
+
+        if(disponivel == false && novoDisponivel == true){
+            dispararEvento(evento);
+        }
+
+       disponivel = novoDisponivel;
+    }
+
+    private void dispararEvento(SaborDisponivelEvent evento){
+        for(Cliente listener : clientesInteressados) {
+            listener.notificar(evento);
+        }
     }
 }

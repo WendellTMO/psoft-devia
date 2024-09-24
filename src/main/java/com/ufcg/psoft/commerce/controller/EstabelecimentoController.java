@@ -2,11 +2,11 @@ package com.ufcg.psoft.commerce.controller;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
-import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoAssociacaoService;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoCRUDService;
+import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoPedidoService;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoSaborService;
 import jakarta.validation.Valid;
 
@@ -27,6 +27,9 @@ public class EstabelecimentoController {
 
     @Autowired
     EstabelecimentoCRUDService estabelecimentoCRUDService;
+
+    @Autowired
+    EstabelecimentoPedidoService estabelecimentoPedidoService;
 
     @Autowired
     EstabelecimentoSaborService estabelecimentoSaborService;
@@ -110,5 +113,26 @@ public class EstabelecimentoController {
         return ResponseEntity
             .status(HttpStatus.OK)
             .body(estabelecimentoAssociacaoService.alterarStatusAssociacao(id, codigoAcesso, associacaoId, associacaoPatchRequestDTO));
-    }       
+    }
+
+    @PatchMapping("/{id}/pedidos/{pedidoId}")
+    public ResponseEntity<?> deixarPedidoPronto(
+            @PathVariable Long id,
+            @PathVariable Long pedidoId,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(estabelecimentoPedidoService.deixarPedidoPronto(id, pedidoId, codigoAcesso));
+    }
+
+    @PatchMapping("/{id}/pedidos/enviar/{pedidoId}")
+    public ResponseEntity<?> enviarPedido(
+            @PathVariable Long id,
+            @PathVariable Long pedidoId,
+            @RequestParam Long entregadorId,
+            @RequestParam String codigoAcesso) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(estabelecimentoPedidoService.enviarPedido(id, pedidoId, entregadorId, codigoAcesso));
+    }
 }

@@ -3,8 +3,6 @@ package com.ufcg.psoft.commerce.dto.sabor;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -23,7 +21,6 @@ public class SaborPostRequestDTO {
     private String nome;
 
     @JsonProperty("tipo")
-    @Enumerated(EnumType.STRING)
     @NotNull(message = "Tipo obrigatorio")
     private TipoSaborEnum tipo;
 

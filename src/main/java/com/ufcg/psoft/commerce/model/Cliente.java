@@ -1,9 +1,11 @@
 package com.ufcg.psoft.commerce.model;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.ufcg.psoft.commerce.dto.sabor.SaborDisponivelEvent;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoEvent;
+import com.ufcg.psoft.commerce.model.observers.EmRotaStateListener;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,8 +18,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "cliente")
-public class Cliente {
-
+public class Cliente implements SaborDisponivelListener, EmRotaStateListener {
     @JsonProperty("id")
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -28,7 +29,7 @@ public class Cliente {
     private String nome;
 
     @JsonProperty("endereco")
-    @OneToOne(cascade = CascadeType.ALL) 
+    @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "endereco_id", referencedColumnName = "id", nullable = false)
     private Endereco endereco;
 
@@ -36,12 +37,23 @@ public class Cliente {
     @Column(nullable = false)
     private String codigoAcesso;
 
-    @JsonProperty("saboresInteresse")
-    @ManyToMany
-    @JoinTable(
-        name = "cliente_sabor",
-        joinColumns = @JoinColumn(name = "cliente_id"),
-        inverseJoinColumns = @JoinColumn(name = "sabor_id")
-    )
-    private List<Sabor> saboresInteresse;
+    @Override
+    public void notificarPedidoEmRota(PedidoEvent evento) {
+        Pedido p = evento.getSource();
+        String msg =    "[O Pedido-" + p.getId() + " realizado pelo " + p.getCliente().getNome() + "-" + p.getCliente().getId() + 
+                        " no Estabelecimento "+ p.getEstabelecimento().getNome() +"-"+ p.getEstabelecimento().getId() + 
+                        ", está em rota e será entregue pelo Entregador " + p.getEntregador().getNome() +"-"+ p.getEntregador().getId()+
+                        " em um(a) " + p.getEntregador().getVeiculo().getTipo() + " de cor " + p.getEntregador().getVeiculo().getCor() + 
+                        " e placa "+ p.getEntregador().getVeiculo().getPlaca() +"]";
+        System.out.println(msg);
+    }
+
+    @Override
+    public void notificar(SaborDisponivelEvent evento) {
+        String mensagem = "[Notificacao enviada para cliente '" + nome + "' (id: " + id + ")]"
+                + ": O sabor '" + evento.getSabor().getNome() + "'' esta disponivel no estabelecimento '"
+                + evento.getSabor().getEstabelecimento().getNome() + "'!";
+
+        System.out.println(mensagem);
+    }
 }
