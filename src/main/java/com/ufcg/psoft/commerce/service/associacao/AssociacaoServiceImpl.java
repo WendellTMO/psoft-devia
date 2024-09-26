@@ -120,6 +120,12 @@ public class AssociacaoServiceImpl implements AssociacaoService {
         EntregadorStatusEnum entregadorStatus = entregadorPatchRequestDTO.getEntregadorStatus();
         associacao.setEntregadorStatus(entregadorStatus);
 
+        if(entregadorStatus.equals(EntregadorStatusEnum.ATIVO)){
+            Estabelecimento estabelecimento = associacao.getEstabelecimento();
+            
+
+        }
+
         return modelMapper.map(associacaoRepository.save(associacao), AssociacaoResponseDTO.class);
     }
 

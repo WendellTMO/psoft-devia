@@ -81,6 +81,10 @@ public class Pedido {
     @Builder.Default
     private PedidoStatusEnum status = PedidoStatusEnum.RECEBIDO;
 
+    @JsonProperty("pedidoProntoDesde")
+    @Column(nullable = true)
+    private LocalDateTime pedidoProntoDesde;
+
     @PrePersist
     private void onPrePersist(){
         if(enderecoEntrega == null)

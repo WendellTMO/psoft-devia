@@ -1,6 +1,7 @@
 package com.ufcg.psoft.commerce.service.pedido;
 
 import java.util.List;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 
 import com.ufcg.psoft.commerce.exception.*;
@@ -168,6 +169,8 @@ public class PedidoServiceImpl implements PedidoService {
         }
 
         pedido.getStatus().mudarStatus(pedido);
+        LocalDateTime inicio = LocalDateTime.now();
+        pedido.setPedidoProntoDesde(inicio);
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
