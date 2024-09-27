@@ -61,24 +61,24 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
             .map(AssociacaoResponseDTO::getEntregador);
 
 
-        if (entregadorDTO.isPresent()) {
-            EntregadorResponseDTO entregadorEncontrado = entregadorDTO.get();
-            Long entregadorId = entregadorEncontrado.getId();
-
-            Entregador entregador = estabelecimento.getEntregadores().stream()
-                .filter(e -> e.getId().equals(entregadorId))
-                .findFirst()
-                .orElseThrow(EntregadorNaoRegistradoException::new);
-
-            pedidoService.deixarPedidoPronto(pedidoId);
-
-            pedidoService.atribuirEntregador(pedidoId, entregador);
-            EntregadorPatchRequestDTO entregadorPatchRequestDTOAtivo = EntregadorPatchRequestDTO.builder().entregadorStatus(EntregadorStatusEnum.ATIVO).build();
-            associacaoService.alterarDisponibilidadeEntregador(entregadorId, id, entregadorPatchRequestDTOAtivo);
-            return pedidoService.enviarPedido(pedidoId);
-        } else {
+        if (!entregadorDTO.isPresent()) {
             return pedidoService.deixarPedidoPronto(pedidoId);
-        }
+        } 
+        
+        EntregadorResponseDTO entregadorEncontrado = entregadorDTO.get();
+        Long entregadorId = entregadorEncontrado.getId();
+
+        Entregador entregador = estabelecimento.getEntregadores().stream()
+            .filter(e -> e.getId().equals(entregadorId))
+            .findFirst()
+            .orElseThrow(EntregadorNaoRegistradoException::new);
+
+        pedidoService.deixarPedidoPronto(pedidoId);
+
+        pedidoService.atribuirEntregador(pedidoId, entregador);
+        EntregadorPatchRequestDTO entregadorPatchRequestDTOAtivo = EntregadorPatchRequestDTO.builder().entregadorStatus(EntregadorStatusEnum.ATIVO).build();
+        associacaoService.alterarDisponibilidadeEntregador(entregadorId, id, entregadorPatchRequestDTOAtivo);
+        return pedidoService.enviarPedido(pedidoId);
 
     }
 }
