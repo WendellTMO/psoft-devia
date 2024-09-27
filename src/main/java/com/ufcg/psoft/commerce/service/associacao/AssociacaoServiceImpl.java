@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.service.associacao;
 
+import com.ufcg.psoft.commerce.comparator.StatusAndDatePedidoComparator;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
@@ -10,21 +11,28 @@ import com.ufcg.psoft.commerce.exception.AssociacaoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.Pedido;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
+import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
+import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoPedidoService;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AssociacaoServiceImpl implements AssociacaoService {
 
     @Autowired
     private AssociacaoRepository associacaoRepository;
+
+    @Autowired
+    private EstabelecimentoPedidoService estabelecimentoPedidoService;
 
     @Autowired
     private ModelMapper modelMapper;
@@ -122,8 +130,16 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         if(entregadorStatus.equals(EntregadorStatusEnum.ATIVO)){
             Estabelecimento estabelecimento = associacao.getEstabelecimento();
-            
 
+            Optional<Pedido> oldestPedido = estabelecimento.getPedidos().stream()
+                .min(new StatusAndDatePedidoComparator());
+
+            if(oldestPedido.isPresent()){
+                estabelecimentoPedidoService.colocarEmRota(entregadorId, oldestPedido.get().getId(), estabelecimento);
+            }
+
+            EntregadorPatchRequestDTO entregadorPatchRequestDTOAtivo = EntregadorPatchRequestDTO.builder().entregadorStatus(EntregadorStatusEnum.ATIVO).build();
+            this.alterarDisponibilidadeEntregador(entregadorId, estabelecimentoId, entregadorPatchRequestDTOAtivo);
         }
 
         return modelMapper.map(associacaoRepository.save(associacao), AssociacaoResponseDTO.class);
