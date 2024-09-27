@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.service.entregador;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
+import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
@@ -124,6 +125,13 @@ public class EntregadorServiceImpl implements EntregadorService {
             Optional<AssociacaoStatusEnum> status) {
         return status.map(actualStatus -> listarAssociacoesEntregador(entregadorId, codigoAcesso, actualStatus))
                 .orElseGet(() -> listarAssociacoesEntregador(entregadorId, codigoAcesso));
+    }
+
+    @Override
+    public AssociacaoResponseDTO alterarDisponibilidade(Long id, Long estabelecimentoId, String codigoAcesso, EntregadorPatchRequestDTO entregadorPatchRequestDTO) {
+        entregadorValidacaoService.validarEntregadorAutenticado(id, codigoAcesso);
+
+        return associacaoService.alterarDisponibilidadeEntregador(id, estabelecimentoId, entregadorPatchRequestDTO);
     }
 
     private Entregador recuperarEntregadorValidado(Long id, String codigoAcesso) {

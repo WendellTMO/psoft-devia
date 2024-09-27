@@ -832,7 +832,7 @@ public class ClienteControllerTests {
             @DisplayName("Quando confirmamos pedido")
             void quandoConfirmamosPedido() throws Exception {
                 AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                    .status(AssociacaoStatusEnum.APROVADO)
+                    .associacaoStatus(AssociacaoStatusEnum.APROVADO)
                     .build();
 
                 String responseJsonString0 = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
@@ -1136,7 +1136,7 @@ public class ClienteControllerTests {
             @DisplayName("Quando cancelamos pedido em rota")
             void quandoCancelamosPedidoEmRota() throws Exception {
                 AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                    .status(AssociacaoStatusEnum.APROVADO)
+                    .associacaoStatus(AssociacaoStatusEnum.APROVADO)
                     .build();
 
                 String responseJsonString0 = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
@@ -1213,7 +1213,7 @@ public class ClienteControllerTests {
             @DisplayName("Quando cancelamos pedido entregue")
             void quandoCancelamosPedidoEntregue() throws Exception {
                 AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                    .status(AssociacaoStatusEnum.APROVADO)
+                    .associacaoStatus(AssociacaoStatusEnum.APROVADO)
                     .build();
 
                 String responseJsonString0 = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
