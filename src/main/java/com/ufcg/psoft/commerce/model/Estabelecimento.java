@@ -51,6 +51,16 @@ public class Estabelecimento implements EntregueStateListener {
     @Builder.Default
     private List<Sabor> sabores = new LinkedList<>();
 
+    @JsonProperty("pedidos")
+    @OneToMany(
+        mappedBy = "estabelecimento",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true,
+        fetch = FetchType.LAZY
+    )
+    @Builder.Default
+    private List<Pedido> pedidos = new LinkedList<>();
+
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;
@@ -63,6 +73,11 @@ public class Estabelecimento implements EntregueStateListener {
     public void removeSabor(Sabor sabor) {
         sabores.remove(sabor);
         sabor.setEstabelecimento(null);
+    }
+
+    public void addPedido(Pedido pedido) {
+        pedidos.add(pedido);
+        pedido.setEstabelecimento(this);
     }
 
     // Shortcut for .getEntregadores().add(), by doing this we have a better control

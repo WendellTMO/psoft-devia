@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
+import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
@@ -72,7 +73,8 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
             pedidoService.deixarPedidoPronto(pedidoId);
 
             pedidoService.atribuirEntregador(pedidoId, entregador);
-
+            EntregadorPatchRequestDTO entregadorPatchRequestDTOAtivo = EntregadorPatchRequestDTO.builder().entregadorStatus(EntregadorStatusEnum.ATIVO).build();
+            associacaoService.alterarDisponibilidadeEntregador(entregadorId, id, entregadorPatchRequestDTOAtivo);
             return pedidoService.enviarPedido(pedidoId);
         } else {
             return pedidoService.deixarPedidoPronto(pedidoId);
