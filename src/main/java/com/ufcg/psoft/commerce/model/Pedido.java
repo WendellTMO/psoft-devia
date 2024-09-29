@@ -82,15 +82,11 @@ public class Pedido {
 
     @JsonProperty("state")
     @Column(nullable = false)
-    @Getter(AccessLevel.NONE)
+    @Getter(value = AccessLevel.NONE)
     private PedidoState state;
 
-    public void finalizarEtapa(Estabelecimento estabelecimento){
-        state.finalizarEtapa(estabelecimento);
-    }
-
-    public void finalizarEtapa(Cliente cliente){
-        state.finalizarEtapa(cliente);
+    public void finalizarEtapa(){
+        state.finalizarEtapa();
     }
 
     public PedidoStatusEnum getStatus(){

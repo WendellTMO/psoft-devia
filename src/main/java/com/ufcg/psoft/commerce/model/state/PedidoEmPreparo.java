@@ -3,8 +3,6 @@ package com.ufcg.psoft.commerce.model.state;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufcg.psoft.commerce.model.Cliente;
-import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Pedido;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 
@@ -22,15 +20,11 @@ public class PedidoEmPreparo implements PedidoState {
     private transient Pedido pedido;
 
     @Override
-    public void finalizarEtapa(Estabelecimento estabelecimento) {
+    public void finalizarEtapa() {
         PedidoState state = PedidoPronto.builder()
                 .pedido(pedido)
                 .build();
         pedido.setState(state);
-    }
-
-    @Override
-    public void finalizarEtapa(Cliente cliente) {
     }
 
     @Override
