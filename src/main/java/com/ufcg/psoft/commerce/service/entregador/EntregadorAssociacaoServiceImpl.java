@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.service.entregador;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
+import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
@@ -55,6 +56,14 @@ public class EntregadorAssociacaoServiceImpl implements EntregadorAssociacaoServ
             Optional<AssociacaoStatusEnum> status) {
         return status.map(actualStatus -> listarAssociacoesEntregador(entregadorId, codigoAcesso, actualStatus))
                 .orElseGet(() -> listarAssociacoesEntregador(entregadorId, codigoAcesso));
+    }
+
+    @Override
+    public AssociacaoResponseDTO alterarDisponibilidade(Long id, Long estabelecimentoId, String codigoAcesso,
+            EntregadorPatchRequestDTO entregadorPatchRequestDTO) {
+        entregadorValidacaoService.validarEntregadorAutenticado(id, codigoAcesso);
+
+        return associacaoService.alterarDisponibilidadeEntregador(id, estabelecimentoId, entregadorPatchRequestDTO);
     }
 
 }

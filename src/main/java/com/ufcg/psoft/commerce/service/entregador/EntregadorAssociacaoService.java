@@ -10,13 +10,17 @@ import java.util.Optional;
 
 public interface EntregadorAssociacaoService {
 
-    List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, String codigoAcesso, Optional<AssociacaoStatusEnum> status);
+    List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, String codigoAcesso,
+            Optional<AssociacaoStatusEnum> status);
 
     List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, String codigoAcesso);
 
-    List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, String codigoAcesso, AssociacaoStatusEnum status);
+    List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, String codigoAcesso,
+            AssociacaoStatusEnum status);
 
-    AssociacaoResponseDTO requisitarAssociacao(String codigoAcesso, AssociacaoPostRequestDTO associacaoPostPutRequestDTO);
+    AssociacaoResponseDTO requisitarAssociacao(String codigoAcesso,
+            AssociacaoPostRequestDTO associacaoPostPutRequestDTO);
 
-    AssociacaoResponseDTO alterarDisponibilidade(Long id, Long estabelecimentoId, String codigoAcesso, EntregadorPatchRequestDTO entregadorPatchRequestDTO);
+    AssociacaoResponseDTO alterarDisponibilidade(Long id, Long estabelecimentoId, String codigoAcesso,
+            EntregadorPatchRequestDTO entregadorPatchRequestDTO);
 }

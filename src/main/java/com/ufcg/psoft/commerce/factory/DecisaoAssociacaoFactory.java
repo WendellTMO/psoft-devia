@@ -7,21 +7,21 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.ufcg.psoft.commerce.model.command.StatusAssociacaoCommand;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.model.strategy.DecisaoAssociacaoStrategy;
 
 @Component
-public class StatusAssociacaoCommandFactory {
-    private static final Map<AssociacaoStatusEnum, StatusAssociacaoCommand> decisaoAssociacaoCommands = new HashMap<>();
+public class DecisaoAssociacaoFactory {
+    private static final Map<AssociacaoStatusEnum, DecisaoAssociacaoStrategy> decisaoAssociacaoCommands = new HashMap<>();
 
     @Autowired
-    private StatusAssociacaoCommandFactory(List<StatusAssociacaoCommand> decisaoAssociacaoCommandsList) {
+    private DecisaoAssociacaoFactory(List<DecisaoAssociacaoStrategy> decisaoAssociacaoCommandsList) {
         decisaoAssociacaoCommandsList
                 .forEach((decisaoAssociacaoCommand) -> decisaoAssociacaoCommands
                         .put(decisaoAssociacaoCommand.toAssociacaoStatusEnum(), decisaoAssociacaoCommand));
     }
 
-    public static StatusAssociacaoCommand getCommand(AssociacaoStatusEnum associacaoStatus) {
+    public static DecisaoAssociacaoStrategy getDecisao(AssociacaoStatusEnum associacaoStatus) {
         return decisaoAssociacaoCommands.get(associacaoStatus);
     }
 }

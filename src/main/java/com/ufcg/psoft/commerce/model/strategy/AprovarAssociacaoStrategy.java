@@ -1,4 +1,4 @@
-package com.ufcg.psoft.commerce.model.command;
+package com.ufcg.psoft.commerce.model.strategy;
 
 import org.springframework.stereotype.Component;
 
@@ -6,14 +6,16 @@ import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
 
 @Component
-public class AprovarCommand implements StatusAssociacaoCommand {
+public class AprovarAssociacaoStrategy implements DecisaoAssociacaoStrategy {
 
     @Override
     public void decidir(Estabelecimento estabelecimento, Entregador entregador, Associacao associacao) {
-        associacao.setStatus(AssociacaoStatusEnum.APROVADO);
+        associacao.setAssociacaoStatus(AssociacaoStatusEnum.APROVADO);
         estabelecimento.addEntregador(entregador);
+        associacao.setEntregadorStatus(EntregadorStatusEnum.DESCANSO);
     }
 
     @Override

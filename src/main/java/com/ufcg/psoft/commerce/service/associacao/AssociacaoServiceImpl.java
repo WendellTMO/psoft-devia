@@ -7,13 +7,13 @@ import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoExistenteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoInvalidaException;
 import com.ufcg.psoft.commerce.exception.AssociacaoJaExisteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoNaoExisteException;
-import com.ufcg.psoft.commerce.factory.StatusAssociacaoCommandFactory;
+import com.ufcg.psoft.commerce.factory.DecisaoAssociacaoFactory;
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
-import com.ufcg.psoft.commerce.model.command.StatusAssociacaoCommand;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
+import com.ufcg.psoft.commerce.model.strategy.DecisaoAssociacaoStrategy;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
 
 import org.modelmapper.ModelMapper;
@@ -102,8 +102,8 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         Entregador entregador = associacao.getEntregador();
 
-        StatusAssociacaoCommand statusCommand = StatusAssociacaoCommandFactory.getCommand(associacaoPatchRequestDTO.getStatus());
-        statusCommand.decidir(estabelecimento, entregador, associacao);
+        DecisaoAssociacaoStrategy decisaoStrategy = DecisaoAssociacaoFactory.getDecisao(associacaoPatchRequestDTO.getAssociacaoStatus());
+        decisaoStrategy.decidir(estabelecimento, entregador, associacao);
 
         return modelMapper.map(associacaoRepository.save(associacao), AssociacaoResponseDTO.class);
     }

@@ -17,7 +17,8 @@ public interface EntregadorCRUDService {
 
     List<EntregadorResponseDTO> listarPorEstabelecimentoId(Long estabelecimentoId);
 
-    EntregadorResponseDTO alterar(Long id, String codigoAcesso, EntregadorPostPutRequestDTO entregadorPostPutRequestDTO);
+    EntregadorResponseDTO alterar(Long id, String codigoAcesso,
+            EntregadorPostPutRequestDTO entregadorPostPutRequestDTO);
 
     void remover(Long id, String codigoAcesso);
 }
