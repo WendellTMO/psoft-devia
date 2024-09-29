@@ -19,6 +19,11 @@ import java.util.List;
 
 import com.ufcg.psoft.commerce.model.*;
 import com.ufcg.psoft.commerce.model.enums.*;
+import com.ufcg.psoft.commerce.model.state.PedidoEmPreparo;
+import com.ufcg.psoft.commerce.model.state.PedidoEmRota;
+import com.ufcg.psoft.commerce.model.state.PedidoEntregue;
+import com.ufcg.psoft.commerce.model.state.PedidoPronto;
+import com.ufcg.psoft.commerce.model.state.PedidoRecebido;
 import com.ufcg.psoft.commerce.repository.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -690,6 +695,8 @@ public class ClienteControllerTests {
 
             Pedido pedido;
 
+            Pedido pedidoEntregue;
+
             List<Pizza> pizzasPedido;
 
             @Autowired
@@ -769,15 +776,29 @@ public class ClienteControllerTests {
 
                 saborResponseDTO3 = modelMapper.map(sabor3, SaborResponseDTO.class);
 
-                Pizza pizza = Pizza.builder()
+                PizzaPostPutRequestDTO pizzaPedidoPostPutRequestDTO = PizzaPostPutRequestDTO.builder()
                     .tamanho(TamanhoPizzaEnum.GRANDE)
-                    .saborUm(sabor)
+                    .saborUm(saborResponseDTO)
+                    .build();
+                
+                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                    .metodoPagamento(MetodoPagamentoEnum.PIX)
                     .build();
 
                 pedido = pedidoRepository.save(Pedido.builder()
-                    .pizzas(List.of(pizza))
+                    .pizzas(List.of(modelMapper.map(pizzaPedidoPostPutRequestDTO, Pizza.class)))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build());
+                
+                pedidoEntregue = pedidoRepository.save(Pedido.builder()
+                    .pizzas(List.of(modelMapper.map(pizzaPedidoPostPutRequestDTO, Pizza.class)))
+                    .pagamento(modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .entregador(entregador)
+                    .state(new PedidoEntregue())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build());
 
@@ -911,6 +932,23 @@ public class ClienteControllerTests {
                     () -> assertEquals(PedidoStatusEnum.ENTREGUE, resultado2.getStatus()),
                     () -> assertTrue(outContent.toString().contains(expectedMsg))
                 );
+            }
+
+            @Test
+            @DisplayName("Quando confirmamos a entrega de um pedido que já foi entregue")
+            void quandoConfirmamosEntregaPedidoEntregue() throws Exception {
+
+                String responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/receber/" + pedidoEntregue.getId())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .param("codigoAcesso", cliente.getCodigoAcesso()))
+                        .andExpect(status().isBadRequest()) // Codigo 400
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                // Assert
+                assertEquals("Pedido ja esta entregue!", resultadoError.getMessage());
             }
 
             @Test
@@ -1800,6 +1838,7 @@ public class ClienteControllerTests {
                             .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
+                    .state(new PedidoRecebido())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -1810,6 +1849,7 @@ public class ClienteControllerTests {
                             .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
+                    .state(new PedidoRecebido())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -1820,7 +1860,7 @@ public class ClienteControllerTests {
                         .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
-                    .status(PedidoStatusEnum.ENTREGUE)
+                    .state(new PedidoEntregue())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -1831,7 +1871,7 @@ public class ClienteControllerTests {
                         .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
-                    .status(PedidoStatusEnum.EM_PREPARO)
+                    .state(new PedidoEmPreparo())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -1842,6 +1882,7 @@ public class ClienteControllerTests {
                             .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
+                    .state(new PedidoRecebido())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -1852,7 +1893,7 @@ public class ClienteControllerTests {
                         .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
-                    .status(PedidoStatusEnum.PRONTO)
+                    .state(new PedidoPronto())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build());
                 
@@ -1863,7 +1904,7 @@ public class ClienteControllerTests {
                         .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
-                    .status(PedidoStatusEnum.EM_ROTA)
+                    .state(new PedidoEmRota())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -1874,7 +1915,7 @@ public class ClienteControllerTests {
                         .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
-                    .status(PedidoStatusEnum.ENTREGUE)
+                    .state(new PedidoEntregue())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -1893,7 +1934,7 @@ public class ClienteControllerTests {
 
                 // Assert
                 assertAll(
-                    () -> assertEquals(resultado.size(), 9),
+                    () -> assertEquals(resultado.size(), 10),
                     () -> assertEquals(resultado.get(0).getStatus(), PedidoStatusEnum.ENTREGUE),
                     () -> assertEquals(resultado.get(1).getStatus(), PedidoStatusEnum.ENTREGUE),
                     () -> assertTrue(resultado.get(0).getDataPedido().isAfter(resultado.get(1).getDataPedido()))
@@ -1952,6 +1993,7 @@ public class ClienteControllerTests {
                             .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
+                    .state(new PedidoRecebido())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -1962,6 +2004,7 @@ public class ClienteControllerTests {
                             .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
+                    .state(new PedidoRecebido())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -1972,7 +2015,7 @@ public class ClienteControllerTests {
                         .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
-                    .status(PedidoStatusEnum.ENTREGUE)
+                    .state(new PedidoEntregue())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -1983,7 +2026,7 @@ public class ClienteControllerTests {
                         .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
-                    .status(PedidoStatusEnum.EM_PREPARO)
+                    .state(new PedidoEmPreparo())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -1994,6 +2037,7 @@ public class ClienteControllerTests {
                             .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
+                    .state(new PedidoRecebido())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -2004,7 +2048,7 @@ public class ClienteControllerTests {
                         .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
-                    .status(PedidoStatusEnum.PRONTO)
+                    .state(new PedidoPronto())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build());
                 
@@ -2015,7 +2059,7 @@ public class ClienteControllerTests {
                         .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
-                    .status(PedidoStatusEnum.EM_ROTA)
+                    .state(new PedidoEmRota())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -2026,7 +2070,7 @@ public class ClienteControllerTests {
                         .build()))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
-                    .status(PedidoStatusEnum.ENTREGUE)
+                    .state(new PedidoEntregue())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 

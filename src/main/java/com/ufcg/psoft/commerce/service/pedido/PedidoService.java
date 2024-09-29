@@ -34,7 +34,7 @@ public interface PedidoService {
 
     void removerTodosPorCliente(Long clienteId);
 
-    PedidoResponseDTO processarPagamento(Long pedidoId, Long clienteId, PagamentoPatchRequestDTO pagamentoPatchRequestDTO);
+    PedidoResponseDTO processarPagamento(Long clienteId, Long pedidoId, PagamentoPatchRequestDTO pagamentoPatchRequestDTO);
 
     void cancelarPedido(Long id);
 
