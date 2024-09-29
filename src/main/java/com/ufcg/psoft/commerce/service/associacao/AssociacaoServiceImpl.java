@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.service.associacao;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
+import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
 import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoExistenteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoInvalidaException;
 import com.ufcg.psoft.commerce.exception.AssociacaoJaExisteException;
@@ -12,6 +13,7 @@ import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.command.StatusAssociacaoCommand;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
 
 import org.modelmapper.ModelMapper;
@@ -25,7 +27,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
     @Autowired
     private AssociacaoRepository associacaoRepository;
-    
+
     @Autowired
     private ModelMapper modelMapper;
 
@@ -55,7 +57,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
     public List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, AssociacaoStatusEnum status) {
 
-        List<Associacao> associacoes = associacaoRepository.findByEstabelecimentoIdAndStatus(estabelecimentoId, status);
+        List<Associacao> associacoes = associacaoRepository.findByEstabelecimentoIdAndAssociacaoStatus(estabelecimentoId, status);
 
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
@@ -75,7 +77,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     @Override
     public List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, AssociacaoStatusEnum status) {
 
-        List<Associacao> associacoes = associacaoRepository.findByEntregadorIdAndStatus(entregadorId, status);
+        List<Associacao> associacoes = associacaoRepository.findByEntregadorIdAndAssociacaoStatus(entregadorId, status);
 
         return associacoes.stream()
                 .map(AssociacaoResponseDTO::new)
@@ -84,17 +86,17 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
     @Override
     public AssociacaoResponseDTO decidirStatusAssociacao(Long associacaoId, AssociacaoPatchRequestDTO associacaoPatchRequestDTO){
-        
+
         Associacao associacao = associacaoRepository.findById(associacaoId)
             .orElseThrow(AssociacaoNaoExisteException::new);
 
         Estabelecimento estabelecimento = associacao.getEstabelecimento();
-        
-        if (AssociacaoStatusEnum.EM_ANALISE.equals(associacaoPatchRequestDTO.getStatus())) {
+
+        if (AssociacaoStatusEnum.EM_ANALISE.equals(associacaoPatchRequestDTO.getAssociacaoStatus())) {
             throw new AssociacaoDecisaoInvalidaException();
         }
 
-        if(!associacao.getStatus().equals(AssociacaoStatusEnum.EM_ANALISE)){
+        if(!associacao.getAssociacaoStatus().equals(AssociacaoStatusEnum.EM_ANALISE)){
             throw new AssociacaoDecisaoExistenteException();
         }
 
@@ -102,6 +104,16 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         StatusAssociacaoCommand statusCommand = StatusAssociacaoCommandFactory.getCommand(associacaoPatchRequestDTO.getStatus());
         statusCommand.decidir(estabelecimento, entregador, associacao);
+
+        return modelMapper.map(associacaoRepository.save(associacao), AssociacaoResponseDTO.class);
+    }
+
+    public AssociacaoResponseDTO alterarDisponibilidadeEntregador(Long entregadorId, Long estabelecimentoId, EntregadorPatchRequestDTO entregadorPatchRequestDTO) {
+        Associacao associacao = associacaoRepository.findByEstabelecimentoIdAndEntregadorId(estabelecimentoId, entregadorId)
+                .orElseThrow(AssociacaoNaoExisteException::new);
+
+        EntregadorStatusEnum entregadorStatus = entregadorPatchRequestDTO.getEntregadorStatus();
+        associacao.setEntregadorStatus(entregadorStatus);
 
         return modelMapper.map(associacaoRepository.save(associacao), AssociacaoResponseDTO.class);
     }
