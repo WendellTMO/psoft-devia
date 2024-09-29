@@ -4,6 +4,7 @@ import com.ufcg.psoft.commerce.comparator.StatusAndDatePedidoComparator;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
+import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoExistenteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoInvalidaException;
@@ -26,6 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -166,5 +168,15 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     @Override
     public void remover(Long estabelecimentoId) {
         associacaoRepository.deleteAllByEstabelecimentoId(estabelecimentoId);
+    }
+
+    @Override
+    public List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, EntregadorStatusEnum status){
+        List<Associacao> associacoes = associacaoRepository.findByEstabelecimentoIdAndEntregadorStatus(estabelecimentoId, status);
+
+        return associacoes.stream()
+                .map(AssociacaoResponseDTO::new)
+                .toList();
+
     }
 }

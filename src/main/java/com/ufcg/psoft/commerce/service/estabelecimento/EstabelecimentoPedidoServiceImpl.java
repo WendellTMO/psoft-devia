@@ -21,6 +21,7 @@ import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
@@ -55,10 +56,10 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
             throw new CodigoDeAcessoInvalidoException();
         }
 
-        Optional<EntregadorResponseDTO> entregadorDTO = associacaoService.listarAssociacoesEstabelecimento(id).stream()
-            .filter(associacao -> associacao.getEntregadorStatus() == EntregadorStatusEnum.ATIVO)
+        Optional<EntregadorResponseDTO> entregadorDTO = associacaoService.listarAssociacoesEstabelecimento(id, EntregadorStatusEnum.ATIVO).stream()
             .min(Comparator.comparing(AssociacaoResponseDTO::getEntregadorAtivoDesde))
             .map(AssociacaoResponseDTO::getEntregador);
+
         if (!entregadorDTO.isPresent()) {
             // TODO notify Cliente
             return pedidoService.deixarPedidoPronto(pedidoId);
