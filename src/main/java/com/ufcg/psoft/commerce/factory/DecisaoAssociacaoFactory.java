@@ -12,16 +12,16 @@ import com.ufcg.psoft.commerce.model.strategy.DecisaoAssociacaoStrategy;
 
 @Component
 public class DecisaoAssociacaoFactory {
-    private static final Map<AssociacaoStatusEnum, DecisaoAssociacaoStrategy> decisaoAssociacaoCommands = new HashMap<>();
+    private static final Map<AssociacaoStatusEnum, DecisaoAssociacaoStrategy> decisaoAssociacaoStrategies = new HashMap<>();
 
     @Autowired
-    private DecisaoAssociacaoFactory(List<DecisaoAssociacaoStrategy> decisaoAssociacaoCommandsList) {
-        decisaoAssociacaoCommandsList
-                .forEach((decisaoAssociacaoCommand) -> decisaoAssociacaoCommands
-                        .put(decisaoAssociacaoCommand.toAssociacaoStatusEnum(), decisaoAssociacaoCommand));
+    private DecisaoAssociacaoFactory(List<DecisaoAssociacaoStrategy> decisaoAssociacaoStrategiesList) {
+        decisaoAssociacaoStrategiesList
+                .forEach((decisaoAssociacaoStrategy) -> decisaoAssociacaoStrategies
+                        .put(decisaoAssociacaoStrategy.toAssociacaoStatusEnum(), decisaoAssociacaoStrategy));
     }
 
     public static DecisaoAssociacaoStrategy getDecisao(AssociacaoStatusEnum associacaoStatus) {
-        return decisaoAssociacaoCommands.get(associacaoStatus);
+        return decisaoAssociacaoStrategies.get(associacaoStatus);
     }
 }
