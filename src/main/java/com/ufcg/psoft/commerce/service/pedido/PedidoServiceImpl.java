@@ -192,6 +192,11 @@ public class PedidoServiceImpl implements PedidoService {
                 .orElseThrow(PedidoNaoExisteException::new);
 
         PedidoStatusEnum status = pedido.getStatus();
+        System.out.println(status);
+
+        if (status == PedidoStatusEnum.ENTREGUE) {
+            throw new PedidoJaEntregueException();
+        }
 
         if (status != PedidoStatusEnum.EM_ROTA) {
             throw new PedidoNaoEstaEmRotaException();
