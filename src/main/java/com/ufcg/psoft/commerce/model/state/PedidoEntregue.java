@@ -3,6 +3,7 @@ package com.ufcg.psoft.commerce.model.state;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.ufcg.psoft.commerce.exception.PedidoJaEntregueException;
 import com.ufcg.psoft.commerce.model.Pedido;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 
@@ -21,6 +22,7 @@ public class PedidoEntregue implements PedidoState {
 
     @Override
     public void finalizarEtapa() {
+        throw new PedidoJaEntregueException();
     }
 
     @Override
