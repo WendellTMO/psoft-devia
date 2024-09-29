@@ -45,5 +45,6 @@ public class AssociacaoResponseDTO {
         this.entregador = new ModelMapper().map(associacao.getEntregador(), EntregadorResponseDTO.class);
         this.associacaoStatus = associacao.getAssociacaoStatus();
         this.entregadorStatus = associacao.getEntregadorStatus();
+        this.entregadorAtivoDesde = associacao.getEntregadorAtivoDesde();
     }
 }

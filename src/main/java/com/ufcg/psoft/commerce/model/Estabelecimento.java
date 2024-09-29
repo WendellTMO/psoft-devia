@@ -75,11 +75,6 @@ public class Estabelecimento implements EntregueStateListener {
         sabor.setEstabelecimento(null);
     }
 
-    public void addPedido(Pedido pedido) {
-        pedidos.add(pedido);
-        pedido.setEstabelecimento(this);
-    }
-
     // Shortcut for .getEntregadores().add(), by doing this we have a better control
     // to what is added to the Set and, also, we may
     // prevent the use of .getEntregadores() in the future, if it becomes needed at

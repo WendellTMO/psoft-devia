@@ -59,33 +59,19 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
             .filter(associacao -> associacao.getEntregadorStatus() == EntregadorStatusEnum.ATIVO)
             .min(Comparator.comparing(AssociacaoResponseDTO::getEntregadorAtivoDesde))
             .map(AssociacaoResponseDTO::getEntregador);
-
-
         if (!entregadorDTO.isPresent()) {
             // TODO notify Cliente
             return pedidoService.deixarPedidoPronto(pedidoId);
         } 
-
         EntregadorResponseDTO entregadorEncontrado = entregadorDTO.get();
         Long entregadorId = entregadorEncontrado.getId();
 
         pedidoService.deixarPedidoPronto(pedidoId);
-
         return this.colocarEmRota(entregadorId, pedidoId, estabelecimento);
     }
     
     @Override
     public PedidoResponseDTO colocarEmRota(Long entregadorId, Long pedidoId, Estabelecimento estabelecimento){
-        Entregador entregador = estabelecimento.getEntregadores().stream()
-            .filter(e -> e.getId().equals(entregadorId))
-            .findFirst()
-            .orElseThrow(EntregadorNaoRegistradoException::new);
-
-        pedidoService.atribuirEntregador(pedidoId, entregador);
-        
-        EntregadorPatchRequestDTO entregadorPatchRequestDTOAtivo = EntregadorPatchRequestDTO.builder().entregadorStatus(EntregadorStatusEnum.ATIVO).build();
-        associacaoService.alterarDisponibilidadeEntregador(entregadorId, estabelecimento.getId(), entregadorPatchRequestDTOAtivo);
-        
-        return pedidoService.enviarPedido(pedidoId);
+        return associacaoService.colocarEmRota(entregadorId, pedidoId, estabelecimento);
     }
 }

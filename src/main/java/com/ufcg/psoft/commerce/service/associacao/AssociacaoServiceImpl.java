@@ -4,10 +4,12 @@ import com.ufcg.psoft.commerce.comparator.StatusAndDatePedidoComparator;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
+import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoExistenteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoDecisaoInvalidaException;
 import com.ufcg.psoft.commerce.exception.AssociacaoJaExisteException;
 import com.ufcg.psoft.commerce.exception.AssociacaoNaoExisteException;
+import com.ufcg.psoft.commerce.exception.EntregadorNaoRegistradoException;
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
@@ -17,9 +19,11 @@ import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
 import com.ufcg.psoft.commerce.repository.AssociacaoRepository;
 import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoPedidoService;
+import com.ufcg.psoft.commerce.service.pedido.PedidoService;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -32,7 +36,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
     private AssociacaoRepository associacaoRepository;
 
     @Autowired
-    private EstabelecimentoPedidoService estabelecimentoPedidoService;
+    private PedidoService pedidoService;
 
     @Autowired
     private ModelMapper modelMapper;
@@ -112,6 +116,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
             estabelecimento.addEntregador(entregador);
             associacao.setAssociacaoStatus(AssociacaoStatusEnum.APROVADO);
             associacao.setEntregadorStatus(EntregadorStatusEnum.DESCANSO);
+            associacaoRepository.save(associacao);
         }
         else if (AssociacaoStatusEnum.REPROVADO.equals(associacaoPatchRequestDTO.getAssociacaoStatus())) {
             estabelecimento.removeEntregador(entregador);
@@ -135,14 +140,27 @@ public class AssociacaoServiceImpl implements AssociacaoService {
                 .min(new StatusAndDatePedidoComparator());
 
             if(oldestPedido.isPresent()){
-                estabelecimentoPedidoService.colocarEmRota(entregadorId, oldestPedido.get().getId(), estabelecimento);
+                this.colocarEmRota(entregadorId, oldestPedido.get().getId(), estabelecimento);
+                EntregadorPatchRequestDTO entregadorPatchRequestDTODescanso = EntregadorPatchRequestDTO.builder().entregadorStatus(EntregadorStatusEnum.DESCANSO).build();
+                this.alterarDisponibilidadeEntregador(entregadorId, estabelecimentoId, entregadorPatchRequestDTODescanso);
             }
-
-            EntregadorPatchRequestDTO entregadorPatchRequestDTOAtivo = EntregadorPatchRequestDTO.builder().entregadorStatus(EntregadorStatusEnum.ATIVO).build();
-            this.alterarDisponibilidadeEntregador(entregadorId, estabelecimentoId, entregadorPatchRequestDTOAtivo);
         }
-
         return modelMapper.map(associacaoRepository.save(associacao), AssociacaoResponseDTO.class);
+    }
+
+    @Override
+    public PedidoResponseDTO colocarEmRota(Long entregadorId, Long pedidoId, Estabelecimento estabelecimento){
+        Entregador entregador = estabelecimento.getEntregadores().stream()
+            .filter(e -> e.getId().equals(entregadorId))
+            .findFirst()
+            .orElseThrow(EntregadorNaoRegistradoException::new);
+
+        pedidoService.atribuirEntregador(pedidoId, entregador);
+        
+        EntregadorPatchRequestDTO entregadorPatchRequestDTODescanso = EntregadorPatchRequestDTO.builder().entregadorStatus(EntregadorStatusEnum.DESCANSO).build();
+        this.alterarDisponibilidadeEntregador(entregadorId, estabelecimento.getId(), entregadorPatchRequestDTODescanso);
+        
+        return pedidoService.enviarPedido(pedidoId);
     }
 
     @Override
