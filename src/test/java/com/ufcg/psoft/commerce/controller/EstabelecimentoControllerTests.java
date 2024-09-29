@@ -1,8 +1,6 @@
 package com.ufcg.psoft.commerce.controller;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -593,7 +591,7 @@ public class EstabelecimentoControllerTests {
         void aceitarEntregador() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .status(AssociacaoStatusEnum.APROVADO)
+                .associacaoStatus(AssociacaoStatusEnum.APROVADO)
                 .build();
 
             // Act
@@ -608,8 +606,9 @@ public class EstabelecimentoControllerTests {
             
             // Assert
             assertAll(
-                () -> assertEquals(AssociacaoStatusEnum.APROVADO, resultado.getStatus()),
-                () -> assertEquals(resultado.getStatus(), associacaoRepository.findById(associacao.getId()).get().getStatus())
+                () -> assertEquals(AssociacaoStatusEnum.APROVADO, resultado.getAssociacaoStatus()),
+                () -> assertEquals(resultado.getAssociacaoStatus(), associacaoRepository.findById(associacao.getId()).get().getAssociacaoStatus()),
+                () -> assertEquals(EntregadorStatusEnum.DESCANSO, resultado.getEntregadorStatus())
             );
         }
 
@@ -618,7 +617,7 @@ public class EstabelecimentoControllerTests {
         void recusarEntregador() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .status(AssociacaoStatusEnum.REPROVADO)
+                .associacaoStatus(AssociacaoStatusEnum.REPROVADO)
                 .build();
 
             // Act
@@ -634,8 +633,8 @@ public class EstabelecimentoControllerTests {
 
             // Assert
             assertAll(
-                () -> assertEquals(AssociacaoStatusEnum.REPROVADO, resultado.getStatus()),
-                () -> assertEquals(resultado.getStatus(), associacaoRepository.findById(associacao.getId()).get().getStatus())
+                () -> assertEquals(AssociacaoStatusEnum.REPROVADO, resultado.getAssociacaoStatus()),
+                () -> assertEquals(resultado.getAssociacaoStatus(), associacaoRepository.findById(associacao.getId()).get().getAssociacaoStatus())
             );
         }
 
@@ -644,7 +643,7 @@ public class EstabelecimentoControllerTests {
         void recusarAssociacaoNulo() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .status(AssociacaoStatusEnum.REPROVADO)
+                .associacaoStatus(AssociacaoStatusEnum.REPROVADO)
                 .build();
 
             // Act
@@ -665,7 +664,7 @@ public class EstabelecimentoControllerTests {
         void recusarAssociacaoInexistente() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .status(AssociacaoStatusEnum.REPROVADO)
+                .associacaoStatus(AssociacaoStatusEnum.REPROVADO)
                 .build();
 
             // Act
@@ -688,7 +687,7 @@ public class EstabelecimentoControllerTests {
         void recusarAssociacaoCodigoInvalido() throws Exception {
             // Arrange
             AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .status(AssociacaoStatusEnum.REPROVADO)
+                .associacaoStatus(AssociacaoStatusEnum.REPROVADO)
                 .build();
 
             // Act
@@ -784,7 +783,7 @@ public class EstabelecimentoControllerTests {
         @DisplayName("Enviar pedido para entrega")
         void EnviarPedidoParaEntrega() throws Exception {
                 AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                    .status(AssociacaoStatusEnum.APROVADO)
+                    .associacaoStatus(AssociacaoStatusEnum.APROVADO)
                     .build();
 
                 String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
@@ -858,7 +857,7 @@ public class EstabelecimentoControllerTests {
         @DisplayName("Enviar pedido para entrega com entregador inexistente")
         void EnviarPedidoParaEntregaComEntregadorInexistente() throws Exception {
         AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .status(AssociacaoStatusEnum.APROVADO)
+                .associacaoStatus(AssociacaoStatusEnum.APROVADO)
                 .build();
 
         String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
@@ -923,7 +922,7 @@ public class EstabelecimentoControllerTests {
         @DisplayName("Enviar pedido para entrega que ainda nao esta pronto")
         void EnviarPedidoQueNaoEstaPronto() throws Exception {
         AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .status(AssociacaoStatusEnum.APROVADO)
+                .associacaoStatus(AssociacaoStatusEnum.APROVADO)
                 .build();
 
         String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
@@ -982,7 +981,7 @@ public class EstabelecimentoControllerTests {
         @DisplayName("Enviar pedido para entrega com ID de pedido inexistente")
         void EnviarPedidoParaEntregaComPedidoInexistente() throws Exception {
         AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                .status(AssociacaoStatusEnum.APROVADO)
+                .associacaoStatus(AssociacaoStatusEnum.APROVADO)
                 .build();
 
         String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())

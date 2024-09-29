@@ -735,7 +735,7 @@ public class ClienteControllerTests {
                     Associacao.builder()
                         .entregador(entregador)
                         .estabelecimento(estabelecimento)
-                        .status(AssociacaoStatusEnum.APROVADO)
+                        .associacaoStatus(AssociacaoStatusEnum.APROVADO)
                         .build()
                 );
                 estabelecimento.addEntregador(entregador);
@@ -763,26 +763,25 @@ public class ClienteControllerTests {
 
                 saborResponseDTO3 = modelMapper.map(sabor3, SaborResponseDTO.class);
 
-                Pizza pizza = Pizza.builder()
-                    .tamanho(TamanhoPizzaEnum.GRANDE)
-                    .saborUm(sabor)
+                pizzaPostPutRequestDTO = PizzaPostPutRequestDTO.builder()
+                    .tamanho(TamanhoPizzaEnum.MEDIA)
+                    .saborUm(saborResponseDTO)
+                    .build();
+                
+                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                    .metodoPagamento(MetodoPagamentoEnum.PIX)
                     .build();
 
                 pedidoRecebido = pedidoRepository.save(Pedido.builder()
-                    .pizzas(List.of(pizza))
+                    .pizzas(List.of(modelMapper.map(pizzaPostPutRequestDTO, Pizza.class)))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build());
                 
                 pedidoEmPreparo = pedidoRepository.save(Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                        .tamanho(TamanhoPizzaEnum.MEDIA)
-                        .saborUm(sabor)
-                        .build()))
-                    .pagamento(Pagamento.builder()
-                            .metodoPagamento(MetodoPagamentoEnum.PIX)
-                            .build())
+                    .pizzas(List.of(modelMapper.map(pizzaPostPutRequestDTO, Pizza.class)))
+                    .pagamento(modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
                     .status(PedidoStatusEnum.EM_PREPARO)
@@ -790,13 +789,8 @@ public class ClienteControllerTests {
                     .build());
                 
                 pedidoPronto = pedidoRepository.save(Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                        .tamanho(TamanhoPizzaEnum.MEDIA)
-                        .saborUm(sabor)
-                        .build()))
-                    .pagamento(Pagamento.builder()
-                            .metodoPagamento(MetodoPagamentoEnum.CREDITO)
-                            .build())
+                    .pizzas(List.of(modelMapper.map(pizzaPostPutRequestDTO, Pizza.class)))
+                    .pagamento(modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
                     .status(PedidoStatusEnum.PRONTO)
@@ -804,13 +798,8 @@ public class ClienteControllerTests {
                     .build());
                 
                 pedidoEmRota = pedidoRepository.save(Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                        .tamanho(TamanhoPizzaEnum.MEDIA)
-                        .saborUm(sabor)
-                        .build()))
-                    .pagamento(Pagamento.builder()
-                            .metodoPagamento(MetodoPagamentoEnum.CREDITO)
-                            .build())
+                    .pizzas(List.of(modelMapper.map(pizzaPostPutRequestDTO, Pizza.class)))
+                    .pagamento(modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
                     .entregador(entregador)
@@ -819,24 +808,14 @@ public class ClienteControllerTests {
                     .build());
                 
                 pedidoEntregue = pedidoRepository.save(Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                        .tamanho(TamanhoPizzaEnum.MEDIA)
-                        .saborUm(sabor)
-                        .build()))
-                    .pagamento(Pagamento.builder()
-                            .metodoPagamento(MetodoPagamentoEnum.CREDITO)
-                            .build())
+                    .pizzas(List.of(modelMapper.map(pizzaPostPutRequestDTO, Pizza.class)))
+                    .pagamento(modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
                     .entregador(entregador)
                     .status(PedidoStatusEnum.ENTREGUE)
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build());
-
-                pizzaPostPutRequestDTO = PizzaPostPutRequestDTO.builder()
-                    .tamanho(TamanhoPizzaEnum.MEDIA)
-                    .saborUm(saborResponseDTO)
-                    .build();
 
                 pizzaPostPutRequestDTO2 = PizzaPostPutRequestDTO.builder()
                     .tamanho(TamanhoPizzaEnum.GRANDE)
@@ -1113,8 +1092,8 @@ public class ClienteControllerTests {
                 
                 assertAll(
                     () -> assertEquals(pedidoRecebidoId, resultado.getId()),
-                    () -> assertEquals(32.5, resultado.getValorTotal()),
-                    () -> assertEquals(32.5 * 0.95, resultado.getValorFinal()),
+                    () -> assertEquals(25.5, resultado.getValorTotal()),
+                    () -> assertEquals(25.5 * 0.95, resultado.getValorFinal()),
                     () -> assertEquals(PedidoStatusEnum.EM_PREPARO, resultado.getStatus())
                 );
             }
@@ -1143,7 +1122,7 @@ public class ClienteControllerTests {
 
                 assertAll(
                     () -> assertEquals(pedidoRecebidoId, resultado.getId()),
-                    () -> assertEquals(32.5, resultado.getValorTotal()),
+                    () -> assertEquals(25.5, resultado.getValorTotal()),
                     () -> assertEquals(resultado.getValorTotal(), resultado.getValorFinal()),
                     () -> assertEquals(PedidoStatusEnum.EM_PREPARO, resultado.getStatus())
                 );
@@ -1173,8 +1152,8 @@ public class ClienteControllerTests {
 
                 assertAll(
                     () -> assertEquals(pedidoRecebidoId, resultado.getId()),
-                    () -> assertEquals(32.5, resultado.getValorTotal()),
-                    () -> assertEquals(32.5 * 0.975, resultado.getValorFinal()),
+                    () -> assertEquals(25.5, resultado.getValorTotal()),
+                    () -> assertEquals(25.5 * 0.975, resultado.getValorFinal()),
                     () -> assertEquals(PedidoStatusEnum.EM_PREPARO, resultado.getStatus())
                 );
 

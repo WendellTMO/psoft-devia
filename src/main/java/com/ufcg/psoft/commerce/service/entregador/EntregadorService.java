@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.service.entregador;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
+import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
@@ -33,4 +34,5 @@ public interface EntregadorService {
 
     AssociacaoResponseDTO requisitarAssociacao(String codigoAcesso, AssociacaoPostRequestDTO associacaoPostPutRequestDTO);
 
+    AssociacaoResponseDTO alterarDisponibilidade(Long id, Long estabelecimentoId, String codigoAcesso, EntregadorPatchRequestDTO entregadorPatchRequestDTO);
 }

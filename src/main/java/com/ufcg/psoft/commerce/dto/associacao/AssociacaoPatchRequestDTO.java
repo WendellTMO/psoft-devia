@@ -16,8 +16,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AssociacaoPatchRequestDTO {
-    @JsonProperty("status")
+    
+    @JsonProperty("associacaoStatus")
     @Enumerated(EnumType.STRING)
     @NotNull(message = "Fornecer um novo status é obrigatorio")
-    private AssociacaoStatusEnum status;
+    private AssociacaoStatusEnum associacaoStatus;
 }
