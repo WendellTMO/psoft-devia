@@ -55,6 +55,7 @@ public class AssociacaoServiceImpl implements AssociacaoService {
                 .toList();
     }
 
+    @Override
     public List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, AssociacaoStatusEnum status) {
 
         List<Associacao> associacoes = associacaoRepository.findByEstabelecimentoIdAndAssociacaoStatus(estabelecimentoId, status);
@@ -90,8 +91,6 @@ public class AssociacaoServiceImpl implements AssociacaoService {
         Associacao associacao = associacaoRepository.findById(associacaoId)
             .orElseThrow(AssociacaoNaoExisteException::new);
 
-        Estabelecimento estabelecimento = associacao.getEstabelecimento();
-
         if (AssociacaoStatusEnum.EM_ANALISE.equals(associacaoPatchRequestDTO.getAssociacaoStatus())) {
             throw new AssociacaoDecisaoInvalidaException();
         }
@@ -100,14 +99,13 @@ public class AssociacaoServiceImpl implements AssociacaoService {
             throw new AssociacaoDecisaoExistenteException();
         }
 
-        Entregador entregador = associacao.getEntregador();
-
         DecisaoAssociacaoStrategy decisaoStrategy = DecisaoAssociacaoFactory.getDecisao(associacaoPatchRequestDTO.getAssociacaoStatus());
-        decisaoStrategy.decidir(estabelecimento, entregador, associacao);
+        decisaoStrategy.decidir(associacao);
 
         return modelMapper.map(associacaoRepository.save(associacao), AssociacaoResponseDTO.class);
     }
 
+    @Override
     public AssociacaoResponseDTO alterarDisponibilidadeEntregador(Long entregadorId, Long estabelecimentoId, EntregadorPatchRequestDTO entregadorPatchRequestDTO) {
         Associacao associacao = associacaoRepository.findByEstabelecimentoIdAndEntregadorId(estabelecimentoId, entregadorId)
                 .orElseThrow(AssociacaoNaoExisteException::new);
