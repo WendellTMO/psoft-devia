@@ -20,6 +20,7 @@ import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.dto.pizza.PizzaPostPutRequestDTO;
 import com.ufcg.psoft.commerce.model.enums.*;
+import com.ufcg.psoft.commerce.model.state.PedidoEmPreparo;
 import com.ufcg.psoft.commerce.repository.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -215,7 +216,7 @@ public class EstabelecimentoControllerTests {
                         .build())
                 .cliente(cliente)
                 .estabelecimento(estabelecimento)
-                .status(PedidoStatusEnum.EM_PREPARO)
+                .state(new PedidoEmPreparo())
                 .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                 .build());
         
