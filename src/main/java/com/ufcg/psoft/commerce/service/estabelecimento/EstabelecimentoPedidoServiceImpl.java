@@ -1,7 +1,6 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
 import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
-import com.ufcg.psoft.commerce.exception.EntregadorNaoDisponivelException;
 import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
 import com.ufcg.psoft.commerce.exception.EntregadorNaoRegistradoException;
 
