@@ -169,8 +169,7 @@ public class PedidoServiceImpl implements PedidoService {
         }
 
         pedido.getStatus().mudarStatus(pedido);
-        LocalDateTime inicio = LocalDateTime.now();
-        pedido.setPedidoProntoDesde(inicio);
+        pedido.setPedidoProntoDesde(LocalDateTime.now());
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }

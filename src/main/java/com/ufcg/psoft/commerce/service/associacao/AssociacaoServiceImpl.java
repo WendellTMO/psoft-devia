@@ -1,5 +1,6 @@
 package com.ufcg.psoft.commerce.service.associacao;
 
+import com.ufcg.psoft.commerce.comparator.StatusAndDatePedidoProntoComparator;
 import com.ufcg.psoft.commerce.comparator.StatusAndDatePedidoComparator;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
@@ -139,11 +140,14 @@ public class AssociacaoServiceImpl implements AssociacaoService {
             Estabelecimento estabelecimento = associacao.getEstabelecimento();
 
             Optional<Pedido> oldestPedido = estabelecimento.getPedidos().stream()
-                .min(new StatusAndDatePedidoComparator());
+                .min(new StatusAndDatePedidoProntoComparator());
 
             if(oldestPedido.isPresent()){
                 this.colocarEmRota(entregadorId, oldestPedido.get().getId(), estabelecimento);
-                EntregadorPatchRequestDTO entregadorPatchRequestDTODescanso = EntregadorPatchRequestDTO.builder().entregadorStatus(EntregadorStatusEnum.DESCANSO).build();
+
+                EntregadorPatchRequestDTO entregadorPatchRequestDTODescanso = EntregadorPatchRequestDTO.builder()
+                    .entregadorStatus(EntregadorStatusEnum.DESCANSO)
+                    .build();
                 this.alterarDisponibilidadeEntregador(entregadorId, estabelecimentoId, entregadorPatchRequestDTODescanso);
             }
         }
@@ -159,7 +163,9 @@ public class AssociacaoServiceImpl implements AssociacaoService {
 
         pedidoService.atribuirEntregador(pedidoId, entregador);
         
-        EntregadorPatchRequestDTO entregadorPatchRequestDTODescanso = EntregadorPatchRequestDTO.builder().entregadorStatus(EntregadorStatusEnum.DESCANSO).build();
+        EntregadorPatchRequestDTO entregadorPatchRequestDTODescanso = EntregadorPatchRequestDTO.builder()
+            .entregadorStatus(EntregadorStatusEnum.DESCANSO)
+            .build();
         this.alterarDisponibilidadeEntregador(entregadorId, estabelecimento.getId(), entregadorPatchRequestDTODescanso);
         
         return pedidoService.enviarPedido(pedidoId);
