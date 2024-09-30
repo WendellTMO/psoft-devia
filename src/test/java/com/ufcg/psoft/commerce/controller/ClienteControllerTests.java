@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.ufcg.psoft.commerce.model.*;
@@ -866,6 +867,12 @@ public class ClienteControllerTests {
                 objectMapper.readValue(responseJsonString0, new TypeReference<>() {
                 });
 
+                LocalDateTime inicio = LocalDateTime.now();
+
+                associacao.setEntregadorAtivoDesde(inicio);
+                associacao.setEntregadorStatus(EntregadorStatusEnum.ATIVO);
+                associacaoRepository.save(associacao);
+
                 PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
@@ -905,13 +912,6 @@ public class ClienteControllerTests {
                         .andReturn().getResponse().getContentAsString();
 
                 //assertEquals(entregador.getId(), estabelecimento.getEntregadores().get(0));
-                driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("entregadorId", entregador.getId().toString())
-                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
 
                 responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/receber/" + resultado.getId())
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -1187,6 +1187,12 @@ public class ClienteControllerTests {
                 objectMapper.readValue(responseJsonString0, new TypeReference<>() {
                 });
 
+                LocalDateTime inicio = LocalDateTime.now();
+
+                associacao.setEntregadorAtivoDesde(inicio);
+                associacao.setEntregadorStatus(EntregadorStatusEnum.ATIVO);
+                associacaoRepository.save(associacao);
+
                 PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
@@ -1220,14 +1226,6 @@ public class ClienteControllerTests {
 
                 driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado.getId())
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("entregadorId", entregador.getId().toString())
                                 .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                         .andExpect(status().isOk())
                         .andDo(print())
@@ -1264,6 +1262,12 @@ public class ClienteControllerTests {
                 objectMapper.readValue(responseJsonString0, new TypeReference<>() {
                 });
 
+                LocalDateTime inicio = LocalDateTime.now();
+
+                associacao.setEntregadorAtivoDesde(inicio);
+                associacao.setEntregadorStatus(EntregadorStatusEnum.ATIVO);
+                associacaoRepository.save(associacao);
+
                 PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                         .enderecoEntrega(enderecoPostPutRequestDTO)
@@ -1302,13 +1306,6 @@ public class ClienteControllerTests {
                         .andDo(print())
                         .andReturn().getResponse().getContentAsString();
 
-                driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("entregadorId", entregador.getId().toString())
-                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
 
                 driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/receber/" + resultado.getId())
                                 .contentType(MediaType.APPLICATION_JSON)

@@ -51,6 +51,16 @@ public class Estabelecimento implements EntregueStateListener {
     @Builder.Default
     private List<Sabor> sabores = new LinkedList<>();
 
+    @JsonProperty("pedidos")
+    @OneToMany(
+        mappedBy = "estabelecimento",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true,
+        fetch = FetchType.LAZY
+    )
+    @Builder.Default
+    private List<Pedido> pedidos = new LinkedList<>();
+
     @JsonIgnore
     @Column(nullable = false)
     private String codigoAcesso;

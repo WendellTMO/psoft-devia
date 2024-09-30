@@ -102,6 +102,10 @@ public class Pedido {
         state.setPedido(this);
     }
 
+    @JsonProperty("pedidoProntoDesde")
+    @Column(nullable = true)
+    private LocalDateTime pedidoProntoDesde;
+
     @PrePersist
     private void onPrePersist(){
         if(state == null)
