@@ -167,7 +167,6 @@ public class PedidoServiceImpl implements PedidoService {
             throw new PedidoNaoEstaSendoPreparadoException();
         }
 
-        pedido.getStatus().mudarStatus(pedido);
         pedido.setPedidoProntoDesde(LocalDateTime.now());
         pedido.finalizarEtapa();
 
