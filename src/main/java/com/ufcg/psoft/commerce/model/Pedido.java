@@ -5,6 +5,9 @@ import java.util.List;
 
 import com.ufcg.psoft.commerce.dto.pedido.PedidoEvent;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
+import com.ufcg.psoft.commerce.model.state.PedidoRecebido;
+import com.ufcg.psoft.commerce.model.state.PedidoState;
+
 import org.hibernate.annotations.CreationTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -14,6 +17,7 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
@@ -76,10 +80,27 @@ public class Pedido {
     @CreationTimestamp
     private LocalDateTime dataPedido;
 
-    @JsonProperty("status")
+    @JsonProperty("state")
     @Column(nullable = false)
-    @Builder.Default
-    private PedidoStatusEnum status = PedidoStatusEnum.RECEBIDO;
+    @Getter(value = AccessLevel.NONE)
+    private PedidoState state;
+
+    public void finalizarEtapa(){
+        state.finalizarEtapa();
+    }
+
+    public PedidoStatusEnum getStatus(){
+        return state.toEnum();
+    }
+
+    public void setState(PedidoState novoState){
+        state = novoState;
+    }
+    
+    @PostLoad
+    private void onPostLoad(){
+        state.setPedido(this);
+    }
 
     @JsonProperty("pedidoProntoDesde")
     @Column(nullable = true)
@@ -87,6 +108,10 @@ public class Pedido {
 
     @PrePersist
     private void onPrePersist(){
+        if(state == null)
+            state = PedidoRecebido.builder()
+                    .pedido(this)
+                    .build();
         if(enderecoEntrega == null)
             enderecoEntrega = Endereco.from(cliente.getEndereco());
 
