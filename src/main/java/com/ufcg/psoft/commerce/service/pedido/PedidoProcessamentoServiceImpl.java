@@ -34,7 +34,7 @@ public class PedidoProcessamentoServiceImpl implements PedidoProcessamentoServic
 
         Pagamento pagamento = modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class);
         pedido.setPagamento(pagamento);
-        pedido.getStatus().mudarStatus(pedido);
+        pedido.finalizarEtapa();
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
@@ -64,7 +64,7 @@ public class PedidoProcessamentoServiceImpl implements PedidoProcessamentoServic
             throw new PedidoNaoEstaSendoPreparadoException();
         }
 
-        pedido.getStatus().mudarStatus(pedido);
+        pedido.finalizarEtapa();
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
@@ -81,7 +81,7 @@ public class PedidoProcessamentoServiceImpl implements PedidoProcessamentoServic
         }
 
         pedido.setEntregador(entregador);
-        pedido.getStatus().mudarStatus(pedido);
+        pedido.finalizarEtapa();
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }
@@ -93,11 +93,15 @@ public class PedidoProcessamentoServiceImpl implements PedidoProcessamentoServic
 
         PedidoStatusEnum status = pedido.getStatus();
 
+        if (status == PedidoStatusEnum.ENTREGUE) {
+            throw new PedidoJaEntregueException();
+        }
+
         if (status != PedidoStatusEnum.EM_ROTA) {
             throw new PedidoNaoEstaEmRotaException();
         }
 
-        pedido.getStatus().mudarStatus(pedido);
+        pedido.finalizarEtapa();
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
     }

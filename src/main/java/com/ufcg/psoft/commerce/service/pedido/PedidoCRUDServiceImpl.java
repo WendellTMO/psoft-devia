@@ -74,10 +74,11 @@ public class PedidoCRUDServiceImpl implements PedidoCRUDService {
 
     @Override
     public List<PedidoResponseDTO> listar(Long clienteId, PedidoStatusEnum status) {
-        List<Pedido> pedidos = pedidoRepository.findAllByClienteIdAndStatusOrderByDataPedidoDesc(clienteId, status);
+        List<Pedido> pedidos = pedidoRepository.findAllByClienteIdOrderByDataPedidoDesc(clienteId);
 
         return pedidos
                 .stream()
+                .filter((pedido) -> pedido.getStatus().equals(status))
                 .map(PedidoResponseDTO::new)
                 .toList();
     }
