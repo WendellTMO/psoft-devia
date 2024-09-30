@@ -10,7 +10,7 @@ import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 
 @Service
 public class EntregadorValidacaoServiceImpl implements EntregadorValidacaoService {
-    
+
     @Autowired
     private EntregadorRepository entregadorRepository;
 
@@ -41,5 +41,5 @@ public class EntregadorValidacaoServiceImpl implements EntregadorValidacaoServic
 
         return entregador;
     }
-    
+
 }

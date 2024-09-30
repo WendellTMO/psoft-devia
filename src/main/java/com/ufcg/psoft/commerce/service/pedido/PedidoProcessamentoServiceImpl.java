@@ -23,16 +23,6 @@ public class PedidoProcessamentoServiceImpl implements PedidoProcessamentoServic
     private ModelMapper modelMapper;
 
     @Override
-    public PedidoResponseDTO atribuirEntregador(Long id, Entregador entregador) {
-        Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(PedidoNaoExisteException::new);
-
-        pedido.setEntregador(entregador);
-
-        return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
-    }
-
-    @Override
     public PedidoResponseDTO processarPagamento(Long pedidoId, Long clienteId,
             PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
         Pedido pedido = pedidoRepository.findByIdAndClienteId(pedidoId, clienteId)
@@ -80,7 +70,7 @@ public class PedidoProcessamentoServiceImpl implements PedidoProcessamentoServic
     }
 
     @Override
-    public PedidoResponseDTO enviarPedido(Long id) {
+    public PedidoResponseDTO enviarPedido(Long id, Entregador entregador) {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(PedidoNaoExisteException::new);
 
@@ -89,6 +79,8 @@ public class PedidoProcessamentoServiceImpl implements PedidoProcessamentoServic
         if (status != PedidoStatusEnum.PRONTO) {
             throw new PedidoNaoEstaProntoException();
         }
+
+        pedido.setEntregador(entregador);
         pedido.getStatus().mudarStatus(pedido);
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);

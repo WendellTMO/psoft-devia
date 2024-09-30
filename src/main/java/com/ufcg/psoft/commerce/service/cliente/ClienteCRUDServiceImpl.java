@@ -61,7 +61,7 @@ public class ClienteCRUDServiceImpl implements ClienteCRUDService {
     public List<ClienteListResponseDTO> listar() {
         List<Cliente> clientes = clienteRepository.findAll();
         return clientes.stream()
-                .map((cliente) -> modelMapper.map(cliente, ClienteListResponseDTO.class))
+                .map(ClienteListResponseDTO::new)
                 .toList();
     }
 

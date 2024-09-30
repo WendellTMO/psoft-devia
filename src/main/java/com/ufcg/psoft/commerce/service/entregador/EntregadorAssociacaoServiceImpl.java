@@ -5,6 +5,7 @@ import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 import com.ufcg.psoft.commerce.service.estabelecimento.EstabelecimentoAssociacaoService;
 
@@ -16,6 +17,9 @@ import java.util.Optional;
 
 @Service
 public class EntregadorAssociacaoServiceImpl implements EntregadorAssociacaoService {
+
+    @Autowired
+    private EntregadorRepository entregadorRepository;
 
     @Autowired
     private EstabelecimentoAssociacaoService estabelecimentoService;
@@ -64,6 +68,11 @@ public class EntregadorAssociacaoServiceImpl implements EntregadorAssociacaoServ
         entregadorValidacaoService.validarEntregadorAutenticado(id, codigoAcesso);
 
         return associacaoService.alterarDisponibilidadeEntregador(id, estabelecimentoId, entregadorPatchRequestDTO);
+    }
+
+    @Override
+    public boolean existeAssociacao(Long id, Long estabelecimentoId) {
+        return entregadorRepository.existsByIdAndEstabelecimentosId(id, estabelecimentoId);
     }
 
 }

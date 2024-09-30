@@ -23,4 +23,6 @@ public interface EntregadorAssociacaoService {
 
     AssociacaoResponseDTO alterarDisponibilidade(Long id, Long estabelecimentoId, String codigoAcesso,
             EntregadorPatchRequestDTO entregadorPatchRequestDTO);
+
+    boolean existeAssociacao(Long id, Long estabelecimentoId);
 }

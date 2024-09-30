@@ -6,8 +6,6 @@ import com.ufcg.psoft.commerce.model.Entregador;
 
 public interface PedidoProcessamentoService {
 
-    PedidoResponseDTO atribuirEntregador(Long id, Entregador entregador);
-
     PedidoResponseDTO processarPagamento(Long pedidoId, Long clienteId, PagamentoPatchRequestDTO pagamentoPatchRequestDTO);
 
     void cancelarPedido(Long id);
@@ -16,5 +14,5 @@ public interface PedidoProcessamentoService {
 
     PedidoResponseDTO confirmarRecebimento(Long id);
 
-    PedidoResponseDTO enviarPedido(Long id);
+    PedidoResponseDTO enviarPedido(Long id, Entregador entregador);
 }
