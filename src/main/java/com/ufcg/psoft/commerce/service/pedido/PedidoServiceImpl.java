@@ -216,4 +216,11 @@ public class PedidoServiceImpl implements PedidoService {
 
         return modelMapper.map(pedido, PedidoResponseDTO.class);
     }
+
+    @Override
+    public void notificarPedidoNaoPodeSerEntregue(Long pedidoId) {
+        Pedido pedido = this.pedidoRepository.findById(pedidoId)
+            .orElseThrow(PedidoNaoExisteException::new);
+        pedido.notificarPedidoNaoPodeSerEnviado();
+    }
 }

@@ -2270,8 +2270,11 @@ public class ClienteControllerTests {
                     .andExpect(status().isOk()) // Codigo 200
                     .andReturn().getResponse().getContentAsString();
 
-                String textoEsperado = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
-                    + ": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + sabor.getEstabelecimento().getNome() + "'!";
+                String textoEsperado = "[Atenção Cliente "+ cliente.getNome() 
+                                        + "! O sabor " + sabor.getNome() + "-" + sabor.getId() 
+                                        + " do estabelecimento " + sabor.getEstabelecimento().getNome() + "-" 
+                                        + sabor.getEstabelecimento().getId() +", encontra-se disponível para novos"
+                                        + " pedidos de pizza]";
 
                 // Assert
                 assertTrue(outContent.toString().contains(textoEsperado));

@@ -61,6 +61,7 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
 
         if (!entregadorDTO.isPresent()) {
             // TODO notify Cliente
+            this.pedidoService.notificarPedidoNaoPodeSerEntregue(pedidoId);
             return pedidoService.deixarPedidoPronto(pedidoId);
         } 
         EntregadorResponseDTO entregadorEncontrado = entregadorDTO.get();

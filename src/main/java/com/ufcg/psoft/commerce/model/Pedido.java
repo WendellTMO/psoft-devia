@@ -138,21 +138,30 @@ public class Pedido {
             setValorFinal(calcularValorFinal());
     }
 
-    public void notificarCliente() {
+    public void notificarPedidoEmRota() {
         PedidoEvent evento = PedidoEvent.builder().source(this).build();
-        this.dispararNotificarCliente(evento);
+        this.dispararPedidoEmRota(evento);
     }
 
-    public void notificarEstabelecimento() {
+    public void notificarPedidoEntregue() {
         PedidoEvent evento = PedidoEvent.builder().source(this).build();
-        this.dispararNotificarEstabelecimento(evento);
+        this.dispararPedidoEntregue(evento);
     }
 
-    private void dispararNotificarCliente(PedidoEvent evento) {
+    public void notificarPedidoNaoPodeSerEnviado(){
+        PedidoEvent evento = PedidoEvent.builder().source(this).build();
+        this.dispararPedidoNaoPodeSerEnviado(evento);        
+    }
+
+    private void dispararPedidoNaoPodeSerEnviado(PedidoEvent evento) {
+        this.cliente.notificarPedidoNaoPodeSerEnviado(evento);
+    }
+
+    private void dispararPedidoEmRota(PedidoEvent evento) {
         this.cliente.notificarPedidoEmRota(evento);
     }
 
-    private void dispararNotificarEstabelecimento(PedidoEvent evento) {
+    private void dispararPedidoEntregue(PedidoEvent evento) {
         this.estabelecimento.notificarPedidoEntregue(evento);
     }
 
