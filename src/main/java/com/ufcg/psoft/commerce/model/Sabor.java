@@ -93,9 +93,9 @@ public class Sabor {
         clientesInteressados.remove(listenerASerRemovido);
     }
 
-    private void dispararEvento(SaborDisponivelEvent evento) {
-        for (Cliente listener : clientesInteressados) {
-            listener.notificar(evento);
+    private void dispararEvento(SaborDisponivelEvent evento){
+        for(Cliente listener : clientesInteressados) {
+            listener.notificarSaborDisponivel(evento);
         }
     }
 }

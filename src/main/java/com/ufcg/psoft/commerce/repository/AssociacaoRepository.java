@@ -2,6 +2,8 @@ package com.ufcg.psoft.commerce.repository;
 
 import com.ufcg.psoft.commerce.model.Associacao;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -21,4 +23,6 @@ public interface AssociacaoRepository extends JpaRepository<Associacao, Long> {
     boolean existsByEstabelecimentoIdAndEntregadorId(Long estabelecimentoId, Long entregadorId);
 
     void deleteAllByEstabelecimentoId(Long estabelecimentoId);
+
+    List<Associacao> findByEstabelecimentoIdAndEntregadorStatus(Long estabelecimentoId, EntregadorStatusEnum status);
 }

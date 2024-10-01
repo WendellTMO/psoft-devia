@@ -1,19 +1,24 @@
 package com.ufcg.psoft.commerce.service.estabelecimento;
 
+import java.util.Comparator;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
+import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
-import com.ufcg.psoft.commerce.exception.EntregadorNaoRegistradoException;
 import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Cliente;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
+import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
-import com.ufcg.psoft.commerce.service.entregador.EntregadorAssociacaoService;
 import com.ufcg.psoft.commerce.service.entregador.EntregadorPedidoService;
 import com.ufcg.psoft.commerce.service.pedido.PedidoCRUDService;
 import com.ufcg.psoft.commerce.service.pedido.PedidoProcessamentoService;
+import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
 
 @Service
 public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoService {
@@ -34,7 +39,7 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
     private EntregadorPedidoService entregadorPedidoService;
 
     @Autowired
-    private EntregadorAssociacaoService entregadorAssociacaoService;
+    private AssociacaoService associacaoService;
 
     @Override
     public PedidoResponseDTO processarPedido(Long id, Cliente cliente, PedidoPostPutRequestDTO pedidoPostPutRequestDTO) {
@@ -44,20 +49,22 @@ public class EstabelecimentoPedidoServiceImpl implements EstabelecimentoPedidoSe
         return pedidoCRUDService.criar(estabelecimento, cliente, pedidoPostPutRequestDTO);
     }
 
-    @Override
-    public PedidoResponseDTO deixarPedidoPronto(Long id, Long pedidoId, String codigoAcesso) {
+    public PedidoResponseDTO finalizarPreparo(Long id, Long pedidoId, String codigoAcesso) {
         estabelecimentoValidacaoService.validarEstabelecimentoAutenticado(id, codigoAcesso);
 
-        return pedidoProcessamentoService.deixarPedidoPronto(pedidoId);
+        Optional<EntregadorResponseDTO> entregadorDTO = associacaoService.listarAssociacoesEstabelecimento(id, EntregadorStatusEnum.ATIVO)
+            .stream()
+            .min(Comparator.comparing(AssociacaoResponseDTO::getEntregadorAtivoDesde))
+            .map(AssociacaoResponseDTO::getEntregador);
+
+        if (!entregadorDTO.isPresent()) {
+            pedidoProcessamentoService.notificarPedidoNaoPodeSerEntregue(pedidoId);
+            return pedidoProcessamentoService.deixarPedidoPronto(pedidoId);
+        }
+
+        pedidoProcessamentoService.deixarPedidoPronto(pedidoId);
+        
+        return entregadorPedidoService.iniciarEntrega(entregadorDTO.get().getId(), pedidoId);
     }
 
-    @Override
-    public PedidoResponseDTO enviarPedido(Long id, Long pedidoId, Long entregadorId, String codigoAcesso) {
-        estabelecimentoValidacaoService.validarEstabelecimentoAutenticado(id, codigoAcesso);
-
-        if(!entregadorAssociacaoService.existeAssociacao(entregadorId, id))
-            throw new EntregadorNaoRegistradoException();
-
-        return entregadorPedidoService.iniciarEntrega(entregadorId, pedidoId);
-    }    
 }

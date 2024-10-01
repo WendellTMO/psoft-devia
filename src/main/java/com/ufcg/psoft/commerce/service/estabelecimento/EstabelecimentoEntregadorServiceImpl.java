@@ -31,20 +31,6 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
     }
 
     @Override
-    public List<EntregadorResponseDTO> adicionarEntregador(Long id, String codigoAcesso, Entregador entregador) {
-        Estabelecimento estabelecimento = estabelecimentoValidacaoService.recuperarEstabelecimentoValidado(id, codigoAcesso);
-
-        estabelecimento.addEntregador(entregador);
-        
-        estabelecimento = estabelecimentoRepository.save(estabelecimento);
-
-        return estabelecimento.getEntregadores()
-                .stream()
-                .map(EntregadorResponseDTO::new)
-                .toList();
-    }
-
-    @Override
     // TODO: Should return a List?
     public void removerEntregador(Long id, String codigoAcesso, Entregador entregador) {
         Estabelecimento estabelecimento = estabelecimentoValidacaoService.recuperarEstabelecimentoValidado(id, codigoAcesso);

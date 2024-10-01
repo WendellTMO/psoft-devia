@@ -67,7 +67,7 @@ public class EntregadorAssociacaoServiceImpl implements EntregadorAssociacaoServ
             EntregadorPatchRequestDTO entregadorPatchRequestDTO) {
         entregadorValidacaoService.validarEntregadorAutenticado(id, codigoAcesso);
 
-        return associacaoService.alterarDisponibilidadeEntregador(id, estabelecimentoId, entregadorPatchRequestDTO);
+        return associacaoService.alterarDisponibilidadeEntregador(id, estabelecimentoId, entregadorPatchRequestDTO.getEntregadorStatus());
     }
 
     @Override

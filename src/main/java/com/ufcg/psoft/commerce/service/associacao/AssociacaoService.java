@@ -2,10 +2,10 @@ package com.ufcg.psoft.commerce.service.associacao;
 
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.associacao.AssociacaoResponseDTO;
-import com.ufcg.psoft.commerce.dto.entregador.EntregadorPatchRequestDTO;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
 
 import java.util.List;
 
@@ -16,6 +16,8 @@ public interface AssociacaoService {
 
     List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, AssociacaoStatusEnum status);
 
+    List<AssociacaoResponseDTO> listarAssociacoesEstabelecimento(Long estabelecimentoId, EntregadorStatusEnum status);
+
     List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId);
 
     List<AssociacaoResponseDTO> listarAssociacoesEntregador(Long entregadorId, AssociacaoStatusEnum status);
@@ -24,5 +26,5 @@ public interface AssociacaoService {
 
     void removerTodosPorEstabelecimento(Long estabelecimentoId);
 
-    AssociacaoResponseDTO alterarDisponibilidadeEntregador(Long entregadorId, Long estabelecimentoId, EntregadorPatchRequestDTO entregadorPatchRequestDTO);
+    AssociacaoResponseDTO alterarDisponibilidadeEntregador(Long entregadorId, Long estabelecimentoId, EntregadorStatusEnum status);
 }

@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.service.pedido;
 
 import com.ufcg.psoft.commerce.exception.*;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -104,6 +105,13 @@ public class PedidoProcessamentoServiceImpl implements PedidoProcessamentoServic
         pedido.finalizarEtapa();
 
         return modelMapper.map(pedidoRepository.save(pedido), PedidoResponseDTO.class);
+    }
+
+    @Override
+    public void notificarPedidoNaoPodeSerEntregue(Long pedidoId) {
+        Pedido pedido = pedidoRepository.findById(pedidoId)
+                .orElseThrow(PedidoNaoExisteException::new);
+        pedido.notificarPedidoNaoPodeSerEnviado();
     }
 
 }

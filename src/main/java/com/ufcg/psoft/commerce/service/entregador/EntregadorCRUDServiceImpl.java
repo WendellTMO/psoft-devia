@@ -3,6 +3,7 @@ package com.ufcg.psoft.commerce.service.entregador;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
+import com.ufcg.psoft.commerce.exception.EntregadorNaoRegistradoException;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 
@@ -42,7 +43,7 @@ public class EntregadorCRUDServiceImpl implements EntregadorCRUDService {
     @Override
     public EntregadorResponseDTO recuperar(Long id, Long estabelecimentoId) {
         Entregador entregador = entregadorRepository.findByIdAndEstabelecimentosId(id, estabelecimentoId)
-                .orElseThrow(EntregadorNaoExisteException::new);
+                .orElseThrow(EntregadorNaoRegistradoException::new);
 
         return modelMapper.map(entregador, EntregadorResponseDTO.class);
     }

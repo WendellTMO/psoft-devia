@@ -15,4 +15,6 @@ public interface PedidoProcessamentoService {
     PedidoResponseDTO confirmarRecebimento(Long id);
 
     PedidoResponseDTO enviarPedido(Long id, Entregador entregador);
+
+    void notificarPedidoNaoPodeSerEntregue(Long pedidoId);
 }

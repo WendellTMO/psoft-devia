@@ -25,7 +25,7 @@ public class PedidoPronto implements PedidoState {
                 .pedido(this.pedido)
                 .build();
         this.pedido.setState(state);
-        pedido.notificarCliente();
+        pedido.notificarPedidoEmRota();
     }
 
     @Override
