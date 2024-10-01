@@ -43,7 +43,7 @@ public class EstabelecimentoSaborServiceImpl implements EstabelecimentoSaborServ
     public void removerSabor(Long estabelecimentoId, String codigoAcesso, Long saborId) {
         estabelecimentoValidacaoService.validarEstabelecimentoAutenticado(estabelecimentoId, codigoAcesso);
 
-        if(!estabelecimentoRepository.existsBySabores_Id(saborId)){
+        if(!estabelecimentoRepository.existsByIdAndSaboresId(estabelecimentoId, saborId)){
             throw new SaborNaoRegistradoException();
         }
 

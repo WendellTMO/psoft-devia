@@ -38,9 +38,10 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     @Override
     public EstabelecimentoDetailResponseDTO alterar(Long id,
             EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
-        estabelecimentoValidacaoService.validarExistenciaEstabelecimento(id);
-
-        Estabelecimento estabelecimento = modelMapper.map(estabelecimentoPostPutRequestDTO, Estabelecimento.class);
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+                .orElseThrow(EstabelecimentoNaoExisteException::new);
+        
+        modelMapper.map(estabelecimentoPostPutRequestDTO, estabelecimento);
 
         return modelMapper.map(estabelecimentoRepository.save(estabelecimento), EstabelecimentoDetailResponseDTO.class);
     }

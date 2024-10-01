@@ -123,7 +123,7 @@ public class EstabelecimentoControllerTests {
     @BeforeEach
     void setup() {
         // Object Mapper suporte para LocalDateTime
-       objectMapper.registerModule(new JavaTimeModule());
+        objectMapper.registerModule(new JavaTimeModule());
 
         estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
                 .codigoAcesso("123456")
@@ -198,14 +198,9 @@ public class EstabelecimentoControllerTests {
                 .cep("12345-678")
                 .build();
 
-        saborPostRequestDTO = modelMapper.map(sabor, SaborPostRequestDTO.class);
         saborPutRequestDTO = modelMapper.map(sabor, SaborPutRequestDTO.class);
         estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class);
         URI_SABORES_ESTABELECIMENTO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio";
-
-       saborPutRequestDTO = modelMapper.map(sabor, SaborPutRequestDTO.class);
-       estabelecimentoPostPutRequestDTO = modelMapper.map(estabelecimento, EstabelecimentoPostPutRequestDTO.class);
-       URI_SABORES_ESTABELECIMENTO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio";
     }
 
     @AfterEach
@@ -397,6 +392,8 @@ public class EstabelecimentoControllerTests {
         
             // Assert
             assertAll(
+                    () -> assertNotNull(resultado.getId()),
+                    () -> assertNotEquals(sabor.getId(), resultado.getId()),
                     () -> assertEquals(saborPostRequestDTO.getNome(), resultado.getNome()),
                     () -> assertEquals(saborPostRequestDTO.getTipo(), resultado.getTipo()),
                     () -> assertEquals(saborPostRequestDTO.getValorM(), resultado.getValorM()),
@@ -562,6 +559,30 @@ public class EstabelecimentoControllerTests {
 
             // Assert
             assertEquals("Codigo de acesso invalido!", resultado.getMessage());
+        }
+
+        @Test
+        @DisplayName("Quando excluímos um sabor de outro estabelecimento")
+        void quandoExcluimosSaborDeOutroEstabelecimento() throws Exception {
+            // Arrange
+            Estabelecimento estabelecimento2 = modelMapper.map(estabelecimentoPostPutRequestDTO, Estabelecimento.class);
+            Sabor saborEstabelecimento2 = modelMapper.map(saborPostRequestDTO, Sabor.class);
+            
+            estabelecimento2.addSabor(saborEstabelecimento2);
+            estabelecimentoRepository.save(estabelecimento2);
+
+            // Act
+            String responseJsonString = driver.perform(delete(URI_SABORES_ESTABELECIMENTO + "/" + saborEstabelecimento2.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O sabor consultado nao esta registrado nesse estabelecimento!", resultado.getMessage());
         }
     }
     @Nested
