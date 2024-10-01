@@ -41,7 +41,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.ufcg.psoft.commerce.dto.associacao.AssociacaoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteDetailResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClienteListResponseDTO;
 import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
@@ -53,12 +52,9 @@ import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
 import com.ufcg.psoft.commerce.dto.pizza.PizzaPostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.CustomErrorType;
-
-import jakarta.transaction.Transactional;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -67,9 +63,7 @@ public class ClienteControllerTests {
 
     private final String URI_CLIENTES = "/cliente";
 
-    private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
-
-    private final PrintStream originalOut = System.out;
+    private String URI_CLIENTE_CRIADO;
 
     @Autowired
     private MockMvc driver;
@@ -85,14 +79,12 @@ public class ClienteControllerTests {
 
     private ClientePostPutRequestDTO clientePostPutRequestDTO;
 
-    private EnderecoPostPutRequestDTO enderecoPostPutRequestDTO;
-
     @BeforeEach
     void setup() {
         // Object Mapper suporte para LocalDateTime
         objectMapper.registerModule(new JavaTimeModule());
 
-        enderecoPostPutRequestDTO = EnderecoPostPutRequestDTO.builder()
+        EnderecoPostPutRequestDTO enderecoPostPutRequestDTO = EnderecoPostPutRequestDTO.builder()
             .rua("Rua dos Testes")
             .numero("123")
             .complemento("Apt 1")
@@ -107,6 +99,7 @@ public class ClienteControllerTests {
             .build();
 
         cliente = clienteRepository.save(modelMapper.map(clientePostPutRequestDTO, Cliente.class));
+        URI_CLIENTE_CRIADO = URI_CLIENTES + "/" + cliente.getId();
     }
 
     @AfterEach
@@ -125,7 +118,7 @@ public class ClienteControllerTests {
             clientePostPutRequestDTO.setNome("Cliente Um Alterado");
 
             // Act
-            String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(put(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", cliente.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
@@ -133,7 +126,7 @@ public class ClienteControllerTests {
                 .andDo(print())
                 .andReturn().getResponse().getContentAsString();
 
-            Cliente resultado = objectMapper.readValue(responseJsonString, Cliente.ClienteBuilder.class).build();
+            ClienteDetailResponseDTO resultado = objectMapper.readValue(responseJsonString, ClienteDetailResponseDTO.class);
 
             // Assert
             assertEquals("Cliente Um Alterado", resultado.getNome());
@@ -146,7 +139,7 @@ public class ClienteControllerTests {
             clientePostPutRequestDTO.setNome(null);
 
             // Act
-            String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(put(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", cliente.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
@@ -170,7 +163,7 @@ public class ClienteControllerTests {
             clientePostPutRequestDTO.setNome("");
 
             // Act
-            String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(put(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", cliente.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
@@ -207,7 +200,7 @@ public class ClienteControllerTests {
             );
 
             // Act
-            String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(put(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", cliente.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
@@ -232,7 +225,7 @@ public class ClienteControllerTests {
             clientePostPutRequestDTO.setEndereco(null);
 
             // Act
-            String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(put(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", cliente.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
@@ -264,7 +257,7 @@ public class ClienteControllerTests {
             );
 
             // Act
-            String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(put(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", cliente.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
@@ -293,7 +286,7 @@ public class ClienteControllerTests {
             clientePostPutRequestDTO.setCodigoAcesso(null);
 
             // Act
-            String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(put(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", cliente.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
@@ -317,7 +310,7 @@ public class ClienteControllerTests {
             clientePostPutRequestDTO.setCodigoAcesso("1234567");
 
             // Act
-            String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(put(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", cliente.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
@@ -341,7 +334,7 @@ public class ClienteControllerTests {
             clientePostPutRequestDTO.setCodigoAcesso("12345");
 
             // Act
-            String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(put(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", cliente.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
@@ -365,7 +358,7 @@ public class ClienteControllerTests {
             clientePostPutRequestDTO.setCodigoAcesso("a*c4e@");
 
             // Act
-            String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(put(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", cliente.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
@@ -391,34 +384,22 @@ public class ClienteControllerTests {
         @DisplayName("Quando buscamos por todos clientes salvos")
         void quandoBuscamosPorTodosClienteSalvos() throws Exception {
             // Arrange
-            Endereco enderecoCliente1 = Endereco.builder()
-                .rua("Rua dos Lobos")
-                .numero("100")
-                .complemento("Apt 1")
-                .bairro("Bairro das Colinas")
-                .cep("87654-321")
-                .build();
+            Endereco enderecoCliente2 = Endereco.from(cliente.getEndereco());
 
-            Endereco enderecoCliente2 = Endereco.builder()
-                .rua("Rua das Ovelhas")
-                .numero("200")
-                .complemento("Apt 2")
-                .bairro("Bairro da Planice")
-                .cep("45678-123")
-                .build();
-
+            Endereco enderecoCliente3 = Endereco.from(cliente.getEndereco());
 
             // Vamos ter 3 clientes no banco
             Cliente cliente2 = Cliente.builder()
                 .nome("Cliente Dois Almeida")
-                .endereco(enderecoCliente1)
+                .endereco(enderecoCliente2)
                 .codigoAcesso("246810")
                 .build();
             Cliente cliente3 = Cliente.builder()
                 .nome("Cliente Três Lima")
-                .endereco(enderecoCliente2)
+                .endereco(enderecoCliente3)
                 .codigoAcesso("135790")
                 .build();
+            
             clienteRepository.saveAll(List.of(cliente2, cliente3));
 
             // Act
@@ -441,7 +422,7 @@ public class ClienteControllerTests {
             // nenhuma necessidade além do setup()
 
             // Act
-            String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(get(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk()) // Codigo 200
                 .andDo(print())
@@ -477,7 +458,7 @@ public class ClienteControllerTests {
 
         @Test
         @DisplayName("Quando criamos um novo cliente com dados válidos")
-        void quandoCriarClienteValido() throws Exception {
+        void quandoCriamosClienteValido() throws Exception {
             // Arrange
             // nenhuma necessidade além do setup()
 
@@ -506,7 +487,7 @@ public class ClienteControllerTests {
             Long clienteId = cliente.getId();
 
             // Act
-            String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(put(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", cliente.getCodigoAcesso())
                     .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
@@ -548,10 +529,10 @@ public class ClienteControllerTests {
         @DisplayName("Quando alteramos o cliente passando código de acesso inválido")
         void quandoAlteramosClienteCodigoAcessoInvalido() throws Exception {
             // Arrange
-            Long clienteId = cliente.getId();
+            // nenhuma necessidade além do setup()
 
             // Act
-            String responseJsonString = driver.perform(put(URI_CLIENTES + "/" + clienteId)
+            String responseJsonString = driver.perform(put(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", "invalido")
                     .content(objectMapper.writeValueAsString(clientePostPutRequestDTO)))
@@ -572,7 +553,7 @@ public class ClienteControllerTests {
             // nenhuma necessidade além do setup()
 
             // Act
-            String responseJsonString = driver.perform(delete(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(delete(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", cliente.getCodigoAcesso()))
                 .andExpect(status().isNoContent()) // Codigo 204
@@ -610,7 +591,7 @@ public class ClienteControllerTests {
             // nenhuma necessidade além do setup()
 
             // Act
-            String responseJsonString = driver.perform(delete(URI_CLIENTES + "/" + cliente.getId())
+            String responseJsonString = driver.perform(delete(URI_CLIENTE_CRIADO)
                     .contentType(MediaType.APPLICATION_JSON)
                     .param("codigoAcesso", "invalido"))
                 .andExpect(status().isBadRequest()) // Codigo 400
@@ -630,27 +611,28 @@ public class ClienteControllerTests {
 
         private final String URI_ESTABELECIMENTOS = "/estabelecimento";
 
-        private String URI_SABORES_ESTABELECIMENTO;
+        private String URI_CARDAPIO_ESTABELECIMENTO_CRIADO;
+
+        private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+
+        private final PrintStream originalOut = System.out;
 
         private Estabelecimento estabelecimento;
 
         private Sabor sabor;
 
-        private SaborPostRequestDTO saborPostRequestDTO;
-
-        private SaborPutRequestDTO saborPutRequestDTO;
-
-        private SaborPostRequestDTO outroSaborPostRequestDTO;
+        private EnderecoPostPutRequestDTO enderecoPostPutRequestDTO;
 
         @Autowired
-        EstabelecimentoRepository estabelecimentoRepository;
+        private EstabelecimentoRepository estabelecimentoRepository;
 
         @Autowired
-        SaborRepository saborRepository;
+        private SaborRepository saborRepository;
 
         @BeforeEach
         void setupEstabelecimento() {
-            // Object Mapper suporte para LocalDateTime
+            enderecoPostPutRequestDTO = modelMapper.map(cliente.getEndereco(), EnderecoPostPutRequestDTO.class);
+
             estabelecimento = estabelecimentoRepository.save(Estabelecimento.builder()
                 .nome("O melhor estabelecimento")
                 .codigoAcesso("123456")
@@ -661,26 +643,38 @@ public class ClienteControllerTests {
                 .tipo(TipoSaborEnum.SALGADA)
                 .valorM(25.50)
                 .valorG(32.5)
-                .estabelecimento(estabelecimento)
                 .disponivel(false)
+                .estabelecimento(estabelecimento)
                 .build());
-
-            outroSaborPostRequestDTO = SaborPostRequestDTO.builder()
+            
+            saborRepository.save(Sabor.builder()
                 .nome("Nutella")
                 .tipo(TipoSaborEnum.DOCE)
                 .valorM(30.50)
                 .valorG(40.50)
-                .build();
-       
-            saborPostRequestDTO = modelMapper.map(sabor, SaborPostRequestDTO.class);
-            saborPutRequestDTO = modelMapper.map(sabor, SaborPutRequestDTO.class);
-            URI_SABORES_ESTABELECIMENTO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio";
+                .estabelecimento(estabelecimento)
+                .build()
+            );
+
+            saborRepository.save(Sabor.builder()
+                .nome("Catupiry")
+                .tipo(TipoSaborEnum.SALGADA)
+                .valorM(25)
+                .valorG(35)
+                .estabelecimento(estabelecimento)
+                .disponivel(true)
+                .build()
+            );
+
+            URI_CARDAPIO_ESTABELECIMENTO_CRIADO = URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio";
+            System.setOut(new PrintStream(outContent));
         }
 
         @AfterEach
         void tearDownEstabelecimento() {
             saborRepository.deleteAll();
             estabelecimentoRepository.deleteAll();
+            System.setOut(originalOut);
         }
 
 
@@ -688,47 +682,41 @@ public class ClienteControllerTests {
         @DisplayName("Conjunto de casos de verificação dos pedidos feitos por um cliente")
         class ClienteVerificacaoPedidos {
 
-            SaborResponseDTO saborResponseDTO;
+            private String URI_PEDIDOS_CLIENTE_CRIADO;
 
-            SaborResponseDTO saborResponseDTO2;
+            private SaborResponseDTO saborResponseDTO;
 
-            SaborResponseDTO saborResponseDTO3;
+            private SaborResponseDTO saborResponseDTO2;
 
-            Pedido pedido;
+            private SaborResponseDTO saborResponseDTO3;
 
-            Pedido pedidoEntregue;
+            private Pedido pedidoRecebido;
 
-            List<Pizza> pizzasPedido;
+            private Pedido pedidoEmPreparo;
+
+            private Pedido pedidoPronto;
+
+            private Pedido pedidoEmRota;
+
+            private Pedido pedidoEntregue;
 
             @Autowired
-            PedidoRepository pedidoRepository;
+            private PedidoRepository pedidoRepository;
 
             @Autowired
-            PizzaRepository pizzaRepository;
+            private PizzaRepository pizzaRepository;
 
-            PizzaPostPutRequestDTO pizzaPostPutRequestDTO;
+            private PizzaPostPutRequestDTO pizzaPostPutRequestDTO;
 
-            PizzaPostPutRequestDTO pizzaPostPutRequestDTO2;
+            private PizzaPostPutRequestDTO pizzaPostPutRequestDTO2;
 
             private Entregador entregador;
-
-            private Associacao associacao;
 
             @Autowired
             private EntregadorRepository entregadorRepository;
         
             @Autowired
             private AssociacaoRepository associacaoRepository;
-
-            @BeforeEach
-            void setupInteresse(){
-                System.setOut(new PrintStream(outContent));
-            }
-
-            @AfterEach
-            void tearDownInteresse(){
-                System.setOut(originalOut);
-            }
 
             @BeforeEach
             void setupPedido() {
@@ -748,12 +736,18 @@ public class ClienteControllerTests {
                     .codigoAcesso("000000")
                     .build());
     
-                associacao = associacaoRepository.save(
-                    Associacao.builder()
+                Associacao associacao = Associacao.builder()
                         .entregador(entregador)
                         .estabelecimento(estabelecimento)
-                        .build()
-                );
+                        .associacaoStatus(AssociacaoStatusEnum.APROVADO)
+                        .build();
+
+                associacao.setEntregadorAtivoDesde(LocalDateTime.now());
+                associacao.setEntregadorStatus(EntregadorStatusEnum.ATIVO);
+                associacao = associacaoRepository.save(associacao);
+
+                estabelecimento.addEntregador(entregador);
+                estabelecimento = estabelecimentoRepository.save(estabelecimento);
 
                 saborResponseDTO = modelMapper.map(sabor, SaborResponseDTO.class);
 
@@ -777,8 +771,8 @@ public class ClienteControllerTests {
 
                 saborResponseDTO3 = modelMapper.map(sabor3, SaborResponseDTO.class);
 
-                PizzaPostPutRequestDTO pizzaPedidoPostPutRequestDTO = PizzaPostPutRequestDTO.builder()
-                    .tamanho(TamanhoPizzaEnum.GRANDE)
+                pizzaPostPutRequestDTO = PizzaPostPutRequestDTO.builder()
+                    .tamanho(TamanhoPizzaEnum.MEDIA)
                     .saborUm(saborResponseDTO)
                     .build();
                 
@@ -786,15 +780,43 @@ public class ClienteControllerTests {
                     .metodoPagamento(MetodoPagamentoEnum.PIX)
                     .build();
 
-                pedido = pedidoRepository.save(Pedido.builder()
-                    .pizzas(List.of(modelMapper.map(pizzaPedidoPostPutRequestDTO, Pizza.class)))
+                pedidoRecebido = pedidoRepository.save(Pedido.builder()
+                    .pizzas(List.of(modelMapper.map(pizzaPostPutRequestDTO, Pizza.class)))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build());
                 
+                pedidoEmPreparo = pedidoRepository.save(Pedido.builder()
+                    .pizzas(List.of(modelMapper.map(pizzaPostPutRequestDTO, Pizza.class)))
+                    .pagamento(modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .state(new PedidoEmPreparo())
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build());
+                
+                pedidoPronto = pedidoRepository.save(Pedido.builder()
+                    .pizzas(List.of(modelMapper.map(pizzaPostPutRequestDTO, Pizza.class)))
+                    .pagamento(modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .state(new PedidoPronto())
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build());
+                
+                pedidoEmRota = pedidoRepository.save(Pedido.builder()
+                    .pizzas(List.of(modelMapper.map(pizzaPostPutRequestDTO, Pizza.class)))
+                    .pagamento(modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class))
+                    .cliente(cliente)
+                    .estabelecimento(estabelecimento)
+                    .entregador(entregador)
+                    .state(new PedidoEmRota())
+                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
+                    .build());
+                
                 pedidoEntregue = pedidoRepository.save(Pedido.builder()
-                    .pizzas(List.of(modelMapper.map(pizzaPedidoPostPutRequestDTO, Pizza.class)))
+                    .pizzas(List.of(modelMapper.map(pizzaPostPutRequestDTO, Pizza.class)))
                     .pagamento(modelMapper.map(pagamentoPatchRequestDTO, Pagamento.class))
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
@@ -803,17 +825,13 @@ public class ClienteControllerTests {
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build());
 
-                pizzaPostPutRequestDTO = PizzaPostPutRequestDTO.builder()
-                    .tamanho(TamanhoPizzaEnum.MEDIA)
-                    .saborUm(saborResponseDTO)
-                    .build();
-
                 pizzaPostPutRequestDTO2 = PizzaPostPutRequestDTO.builder()
                     .tamanho(TamanhoPizzaEnum.GRANDE)
                     .saborUm(saborResponseDTO)
                     .saborDois(saborResponseDTO2)
                     .build();
                 
+                URI_PEDIDOS_CLIENTE_CRIADO = URI_CLIENTE_CRIADO + "/pedidos";
             }
 
             @AfterEach
@@ -826,8 +844,8 @@ public class ClienteControllerTests {
             }
 
             @Test
-            @DisplayName("Quando criamos um pedido, verificamos o status igual a pedido recebido")
-            void quandoCriamosPedidoStatusInicial() throws Exception {
+            @DisplayName("Quando realizamos um novo pedido com dados válidos")
+            void quandoRealizamosPedidoValido() throws Exception {
                 // Arrange
                 PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                         .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
@@ -835,7 +853,7 @@ public class ClienteControllerTests {
                         .build();
 
                 // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                String responseJsonString = driver.perform(post(URI_PEDIDOS_CLIENTE_CRIADO)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .param("codigoAcesso", cliente.getCodigoAcesso())
                                 .param("estabelecimentoId", estabelecimento.getId().toString())
@@ -845,677 +863,19 @@ public class ClienteControllerTests {
                         .andReturn().getResponse().getContentAsString();
 
                 PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                // Assert
-                assertEquals(PedidoStatusEnum.RECEBIDO, resultado.getStatus());
-            }
-
-            @Test
-            @DisplayName("Quando confirmamos pedido")
-            void quandoConfirmamosPedido() throws Exception {
-                AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                    .associacaoStatus(AssociacaoStatusEnum.APROVADO)
-                    .build();
-
-                String responseJsonString0 = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
-                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-                objectMapper.readValue(responseJsonString0, new TypeReference<>() {
-                });
-
-                LocalDateTime inicio = LocalDateTime.now();
-
-                associacao.setEntregadorAtivoDesde(inicio);
-                associacao.setEntregadorStatus(EntregadorStatusEnum.ATIVO);
-                associacaoRepository.save(associacao);
-
-                PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-                // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .param("estabelecimentoId", estabelecimento.getId().toString())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isCreated()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
-                        .build();
-
-                responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
-                        .andExpect(status().isOk()) // Codigo 200
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                //assertEquals(entregador.getId(), estabelecimento.getEntregadores().get(0));
-
-                responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/receber/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                String expectedMsg =    "[O Pedido-" + resultado2.getId() + " realizado pelo " + cliente.getNome() + "-" + cliente.getId() + 
-                " no Estabelecimento "+ estabelecimento.getNome() +"-"+ estabelecimento.getId() + 
-                ", está em rota e será entregue pelo Entregador " + entregador.getNome() +"-"+ entregador.getId()+
-                " em um(a) " + entregador.getVeiculo().getTipo() + " de cor " + entregador.getVeiculo().getCor() + 
-                " e placa "+ entregador.getVeiculo().getPlaca() +"]";
-
-                assertAll(
-                    () -> assertEquals(PedidoStatusEnum.ENTREGUE, resultado2.getStatus()),
-                    () -> assertTrue(outContent.toString().contains(expectedMsg))
-                );
-            }
-
-            @Test
-            @DisplayName("Quando confirmamos a entrega de um pedido que já foi entregue")
-            void quandoConfirmamosEntregaPedidoEntregue() throws Exception {
-
-                String responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/receber/" + pedidoEntregue.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso()))
-                        .andExpect(status().isBadRequest()) // Codigo 400
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-                // Assert
-                assertEquals("Pedido ja esta entregue!", resultadoError.getMessage());
-            }
-
-            @Test
-            @DisplayName("Quando confirmamos um pagamento de pedido, verificamos o status igual a pedido em preparo")
-            void quandoConfirmamosPagamentoStatusPedidoEmPreparo() throws Exception {
-                // Arrange
-                PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-                // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .param("estabelecimentoId", estabelecimento.getId().toString())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isCreated()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
-                        .build();
-
-                responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
-                        .andExpect(status().isOk()) // Codigo 200
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                // Assert
-                assertEquals(PedidoStatusEnum.EM_PREPARO, resultado.getStatus());
-            }
-
-            @Test
-            @DisplayName("Quando tentamos confirmar um pagamento de pedido mais de uma vez")
-            void quandoTentamosConfirmarPagamentoMaisDeUmaVez() throws Exception {
-                // Arrange
-                PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-                // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .param("estabelecimentoId", estabelecimento.getId().toString())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isCreated()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
-                        .build();
-
-                driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
-                        .andExpect(status().isOk()) // Codigo 200
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
-                        .andExpect(status().isBadRequest()) // Codigo 400
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
-
-                // Assert
-                assertEquals("Pagamento ja confirmado!", resultadoError.getMessage());
-            }
-
-            @Test
-            @DisplayName("Quando cancelamos em preparo")
-            void quandoCancelamosPedidoEmPreparo() throws Exception {
-                PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-                // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .param("estabelecimentoId", estabelecimento.getId().toString())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isCreated()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
-                        .build();
-
-                responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
-                        .andExpect(status().isOk()) // Codigo 200
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                // Act
-                String responseJsonString2 = driver.perform(delete(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isNoContent()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                assertTrue(responseJsonString2.isBlank());
-            }
-
-            @Test
-            @DisplayName("Quando cancelamos recebido")
-            void quandoCancelamosPedidoRecebido() throws Exception {
-                PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-                // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .param("estabelecimentoId", estabelecimento.getId().toString())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isCreated()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                // Act
-                String responseJsonString2 = driver.perform(delete(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isNoContent()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                assertTrue(responseJsonString2.isBlank());
-            }
-
-            @Test
-            @DisplayName("Quando cancelamos pedido pronto")
-            void quandoCancelamosPedidoPronto() throws Exception {
-                PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-                // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .param("estabelecimentoId", estabelecimento.getId().toString())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isCreated()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
-                        .build();
-
-                responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
-                        .andExpect(status().isOk()) // Codigo 200
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                // Act
-                String responseJsonString2 = driver.perform(delete(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isBadRequest()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                CustomErrorType resultadoError = objectMapper.readValue(responseJsonString2, CustomErrorType.class);
-
-                assertEquals("O pedido nao pode ser cancelado!", resultadoError.getMessage());
-            }
-
-            @Test
-            @DisplayName("Quando cancelamos pedido em rota")
-            void quandoCancelamosPedidoEmRota() throws Exception {
-                AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                    .associacaoStatus(AssociacaoStatusEnum.APROVADO)
-                    .build();
-
-                String responseJsonString0 = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
-                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-                objectMapper.readValue(responseJsonString0, new TypeReference<>() {
-                });
-
-                LocalDateTime inicio = LocalDateTime.now();
-
-                associacao.setEntregadorAtivoDesde(inicio);
-                associacao.setEntregadorStatus(EntregadorStatusEnum.ATIVO);
-                associacaoRepository.save(associacao);
-
-                PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-                // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .param("estabelecimentoId", estabelecimento.getId().toString())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isCreated()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
-                        .build();
-
-                responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
-                        .andExpect(status().isOk()) // Codigo 200
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                // Act
-                String responseJsonString2 = driver.perform(delete(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isBadRequest()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                CustomErrorType resultadoError = objectMapper.readValue(responseJsonString2, CustomErrorType.class);
-
-                assertEquals("O pedido nao pode ser cancelado!", resultadoError.getMessage());
-            }
-
-            @Test
-            @DisplayName("Quando cancelamos pedido entregue")
-            void quandoCancelamosPedidoEntregue() throws Exception {
-                AssociacaoPatchRequestDTO associacaoPatchRequestDTO = AssociacaoPatchRequestDTO.builder()
-                    .associacaoStatus(AssociacaoStatusEnum.APROVADO)
-                    .build();
-
-                String responseJsonString0 = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/associacoes/" + associacao.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(associacaoPatchRequestDTO))
-                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-                objectMapper.readValue(responseJsonString0, new TypeReference<>() {
-                });
-
-                LocalDateTime inicio = LocalDateTime.now();
-
-                associacao.setEntregadorAtivoDesde(inicio);
-                associacao.setEntregadorStatus(EntregadorStatusEnum.ATIVO);
-                associacaoRepository.save(associacao);
-
-                PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                        .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                        .enderecoEntrega(enderecoPostPutRequestDTO)
-                        .build();
-
-                // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .param("estabelecimentoId", estabelecimento.getId().toString())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isCreated()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
-                        .metodoPagamento(MetodoPagamentoEnum.PIX)
-                        .build();
-
-                responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
-                        .andExpect(status().isOk()) // Codigo 200
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-
-                driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/receber/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                // Act
-                String responseJsonString2 = driver.perform(delete(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("codigoAcesso", cliente.getCodigoAcesso())
-                                .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                        .andExpect(status().isBadRequest()) // Codigo 201
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-
-                CustomErrorType resultadoError = objectMapper.readValue(responseJsonString2, CustomErrorType.class);
-
-                assertEquals("O pedido nao pode ser cancelado!", resultadoError.getMessage());
-            }
-
-            @Test
-            @DisplayName("Quando fazemos um novo pedido com dados válidos usando PIX como método de pagamento")
-            void quandoRealizamosPedidoValidoNoPix() throws Exception {
-                // Arrange
-                PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                    .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                    .enderecoEntrega(enderecoPostPutRequestDTO)
-                    .build();
-
-                // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .param("codigoAcesso", cliente.getCodigoAcesso())
-                        .param("estabelecimentoId", estabelecimento.getId().toString())
-                        .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                    .andExpect(status().isCreated()) // Codigo 201
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-                ClienteDetailResponseDTO clienteResponse = modelMapper.map(cliente, ClienteDetailResponseDTO.class);
-
-                EnderecoPostPutRequestDTO enderecoResponseSemId = modelMapper.map(resultado.getEnderecoEntrega(), EnderecoPostPutRequestDTO.class);
-
+                ClienteDetailResponseDTO clienteResponseDTO = modelMapper.map(cliente, ClienteDetailResponseDTO.class);
+                EnderecoPostPutRequestDTO enderecoResponseSemId = modelMapper.map(resultado.getEnderecoEntrega(),
+                        EnderecoPostPutRequestDTO.class);
+                
                 // Assert
                 assertAll(
                     () -> assertNotNull(resultado.getId()),
-                    () -> assertEquals(clienteResponse, resultado.getCliente()),
+                    () -> assertEquals(clienteResponseDTO, resultado.getCliente()),
                     () -> assertEquals(enderecoPostPutRequestDTO, enderecoResponseSemId),
                     () -> assertEquals(57.5, resultado.getValorTotal()),
-                    () -> assertEquals(null, resultado.getValorFinal())
+                    () -> assertEquals(null, resultado.getValorFinal()),
+                    () -> assertEquals(PedidoStatusEnum.RECEBIDO, resultado.getStatus())
                 );
-
-                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
-                    .metodoPagamento(MetodoPagamentoEnum.PIX)
-                    .build();
-
-                // Act
-                String confirmarPagamentoResponse = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .param("codigoAcesso", cliente.getCodigoAcesso())
-                        .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
-                    .andExpect(status().isOk()) // Codigo 200
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultadoConfirmacaoPagamento = objectMapper.readValue(confirmarPagamentoResponse, PedidoResponseDTO.class);
-
-                assertAll(
-                    () -> assertEquals(resultado.getId(), resultadoConfirmacaoPagamento.getId()),
-                    () -> assertEquals(57.5, resultadoConfirmacaoPagamento.getValorTotal()),
-                    () -> assertEquals(57.5 * 0.95, resultadoConfirmacaoPagamento.getValorFinal())
-                );
-            }
-
-            @Test
-            @DisplayName("Quando fazemos um novo pedido com dados válidos usando cartão de crédito como método de pagamento")
-            void quandoRealizamosPedidoValidoNoCredito() throws Exception {
-                // Arrange
-                PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                    .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                    .enderecoEntrega(enderecoPostPutRequestDTO)
-                    .build();
-
-                // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .param("codigoAcesso", cliente.getCodigoAcesso())
-                        .param("estabelecimentoId", estabelecimento.getId().toString())
-                        .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                    .andExpect(status().isCreated()) // Codigo 201
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                // Assert
-                assertAll(
-                    () -> assertEquals(57.5, resultado.getValorTotal()),
-                    () -> assertEquals(null, resultado.getValorFinal())
-                );
-
-                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
-                    .metodoPagamento(MetodoPagamentoEnum.CREDITO)
-                    .build();
-
-                // Act
-                String confirmarPagamentoResponse = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .param("codigoAcesso", cliente.getCodigoAcesso())
-                        .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
-                    .andExpect(status().isOk()) // Codigo 200
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultadoConfirmacaoPagamento = objectMapper.readValue(confirmarPagamentoResponse, PedidoResponseDTO.class);
-
-                assertAll(
-                    () -> assertEquals(resultado.getId(), resultadoConfirmacaoPagamento.getId()),
-                    () -> assertEquals(57.5, resultadoConfirmacaoPagamento.getValorTotal()),
-                    () -> assertEquals(resultadoConfirmacaoPagamento.getValorTotal(), resultadoConfirmacaoPagamento.getValorFinal())
-                );
-
-            }
-
-            @Test
-            @DisplayName("Quando fazemos um novo pedido com dados válidos usando cartão de débito como método de pagamento")
-            void quandoRealizamosPedidoValidoNoDebito() throws Exception {
-                // Arrange
-                PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
-                    .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
-                    .enderecoEntrega(enderecoPostPutRequestDTO)
-                    .build();
-
-                // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .param("codigoAcesso", cliente.getCodigoAcesso())
-                        .param("estabelecimentoId", estabelecimento.getId().toString())
-                        .content(objectMapper.writeValueAsString(pedidoPostPutRequestDTO)))
-                    .andExpect(status().isCreated()) // Codigo 201
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                // Assert
-                assertAll(
-                    () -> assertEquals(57.5, resultado.getValorTotal()),
-                    () -> assertEquals(null, resultado.getValorFinal())
-                );
-
-                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
-                    .metodoPagamento(MetodoPagamentoEnum.DEBITO)
-                    .build();
-
-                // Act
-                String confirmarPagamentoResponse = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + resultado.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .param("codigoAcesso", cliente.getCodigoAcesso())
-                        .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
-                    .andExpect(status().isOk()) // Codigo 200
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-                PedidoResponseDTO resultadoConfirmacaoPagamento = objectMapper.readValue(confirmarPagamentoResponse, PedidoResponseDTO.class);
-
-                assertAll(
-                    () -> assertEquals(resultado.getId(), resultadoConfirmacaoPagamento.getId()),
-                    () -> assertEquals(57.5, resultadoConfirmacaoPagamento.getValorTotal()),
-                    () -> assertEquals(57.5 * 0.975, resultadoConfirmacaoPagamento.getValorFinal())
-                );
-
-            }
-
-            @Test
-            @DisplayName("Quando o cliente tenta confirmar pagamento de um pedido de outro cliente")
-            void quandoTentamosConfirmarPagamentoDeOutroCliente() throws Exception {
-                // Arrange
-                Endereco endereco = modelMapper.map(enderecoPostPutRequestDTO, Endereco.class);
-                Cliente cliente2 = clienteRepository.save(Cliente.builder()
-                    .nome("Cliente Dois da Silva")
-                    .endereco(endereco)
-                    .codigoAcesso("123456")
-                    .build()
-                );
-
-                // Act
-                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
-                    .metodoPagamento(MetodoPagamentoEnum.DEBITO)
-                    .build();
-
-                // Act
-                String confirmarPagamentoResponse = driver.perform(patch(URI_CLIENTES + "/" + cliente2.getId() + "/pedidos/" + pedido.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .param("codigoAcesso", cliente.getCodigoAcesso())
-                        .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
-                    .andExpect(status().isBadRequest()) // Codigo 400
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-
-
-                CustomErrorType resultado = objectMapper.readValue(confirmarPagamentoResponse, CustomErrorType.class);
-
-                // Assert
-                assertEquals("Nao foi encontrado registro do pedido consultado para este cliente!", resultado.getMessage());
-
             }
 
             @Test
@@ -1527,7 +887,7 @@ public class ClienteControllerTests {
                     .build();
 
                 // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                String responseJsonString = driver.perform(post(URI_PEDIDOS_CLIENTE_CRIADO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", cliente.getCodigoAcesso())
                         .param("estabelecimentoId", estabelecimento.getId().toString())
@@ -1550,7 +910,6 @@ public class ClienteControllerTests {
                     () -> assertEquals(null, resultado.getValorFinal()),
                     () -> assertEquals(enderecoClienteSemId, enderecoResponseSemId)
                 );
-
             }
 
             @Test
@@ -1563,7 +922,7 @@ public class ClienteControllerTests {
                     .build();
 
                 // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                String responseJsonString = driver.perform(post(URI_PEDIDOS_CLIENTE_CRIADO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", "invalido")
                         .param("estabelecimentoId", estabelecimento.getId().toString())
@@ -1588,7 +947,7 @@ public class ClienteControllerTests {
                     .build();
 
                 // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                String responseJsonString = driver.perform(post(URI_PEDIDOS_CLIENTE_CRIADO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", cliente.getCodigoAcesso())
                         .param("estabelecimentoId", "99999999")
@@ -1621,7 +980,7 @@ public class ClienteControllerTests {
                     .build();
 
                 // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                String responseJsonString = driver.perform(post(URI_PEDIDOS_CLIENTE_CRIADO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", cliente.getCodigoAcesso())
                         .param("estabelecimentoId", estabelecimento.getId().toString())
@@ -1642,13 +1001,14 @@ public class ClienteControllerTests {
             void quandoRealizamosPedidoComSaborDeOutroEstabelecimento() throws Exception {
                 // Arrange
                 pizzaPostPutRequestDTO.setSaborUm(saborResponseDTO3);
+
                 PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
                     .pizzas(List.of(pizzaPostPutRequestDTO, pizzaPostPutRequestDTO2))
                     .enderecoEntrega(enderecoPostPutRequestDTO)
                     .build();
 
                 // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                String responseJsonString = driver.perform(post(URI_PEDIDOS_CLIENTE_CRIADO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", cliente.getCodigoAcesso())
                         .param("estabelecimentoId", estabelecimento.getId().toString())
@@ -1665,7 +1025,7 @@ public class ClienteControllerTests {
             }
 
             @Test
-            @DisplayName("Quando fazemos um novo pedido sem montar nenhuma pizza")
+            @DisplayName("Quando fazemos um novo pedido sem montar nenhuma pizza (lista de pizzas nula)")
             void quandoRealizamosPedidoSemMontarPizzas() throws Exception {
                 // Arrange
                 PedidoPostPutRequestDTO pedidoPostPutRequestDTO = PedidoPostPutRequestDTO.builder()
@@ -1673,7 +1033,7 @@ public class ClienteControllerTests {
                     .build();
 
                 // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                String responseJsonString = driver.perform(post(URI_PEDIDOS_CLIENTE_CRIADO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", cliente.getCodigoAcesso())
                         .param("estabelecimentoId", estabelecimento.getId().toString())
@@ -1700,7 +1060,7 @@ public class ClienteControllerTests {
                     .build();
 
                 // Act
-                String responseJsonString = driver.perform(post(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                String responseJsonString = driver.perform(post(URI_PEDIDOS_CLIENTE_CRIADO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", cliente.getCodigoAcesso())
                         .param("estabelecimentoId", estabelecimento.getId().toString())
@@ -1718,13 +1078,287 @@ public class ClienteControllerTests {
             }
 
             @Test
+            @DisplayName("Quando confirmamos o pagamento de um pedido com dados válidos usando PIX como método de pagamento")
+            void quandoConfirmamosPagamentoPedidoValidoNoPix() throws Exception {
+                // Arrange                
+                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                    .metodoPagamento(MetodoPagamentoEnum.PIX)
+                    .build();
+                
+                Long pedidoRecebidoId = pedidoRecebido.getId();
+
+                // Act
+                String responseJsonString = driver.perform(patch(URI_PEDIDOS_CLIENTE_CRIADO + "/" + pedidoRecebidoId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso())
+                        .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+                
+                assertAll(
+                    () -> assertEquals(pedidoRecebidoId, resultado.getId()),
+                    () -> assertEquals(25.5, resultado.getValorTotal()),
+                    () -> assertEquals(25.5 * 0.95, resultado.getValorFinal()),
+                    () -> assertEquals(PedidoStatusEnum.EM_PREPARO, resultado.getStatus())
+                );
+            }
+
+            @Test
+            @DisplayName("Quando confirmamos o pagamento de um pedido com dados válidos usando cartão de crédito como método de pagamento")
+            void quandoConfirmamosPagamentoPedidoValidoNoCredito() throws Exception {
+                // Arrange
+                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                    .metodoPagamento(MetodoPagamentoEnum.CREDITO)
+                    .build();
+                
+                Long pedidoRecebidoId = pedidoRecebido.getId();
+
+                // Act
+                String responseJsonString = driver.perform(patch(URI_PEDIDOS_CLIENTE_CRIADO + "/" + pedidoRecebidoId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso())
+                        .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString,
+                        PedidoResponseDTO.class);
+
+                assertAll(
+                    () -> assertEquals(pedidoRecebidoId, resultado.getId()),
+                    () -> assertEquals(25.5, resultado.getValorTotal()),
+                    () -> assertEquals(resultado.getValorTotal(), resultado.getValorFinal()),
+                    () -> assertEquals(PedidoStatusEnum.EM_PREPARO, resultado.getStatus())
+                );
+
+            }
+
+            @Test
+            @DisplayName("Quando confirmamos o pagamento de um pedido com dados válidos usando cartão de débito como método de pagamento")
+            void quandoConfirmamosPagamentoPedidoValidoNoDebito() throws Exception {
+                // Arrange
+                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                    .metodoPagamento(MetodoPagamentoEnum.DEBITO)
+                    .build();
+                
+                Long pedidoRecebidoId = pedidoRecebido.getId();
+
+                // Act
+                String responseJsonString = driver.perform(patch(URI_PEDIDOS_CLIENTE_CRIADO + "/" + pedidoRecebidoId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente.getCodigoAcesso())
+                        .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                    .andExpect(status().isOk()) // Codigo 200
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+                assertAll(
+                    () -> assertEquals(pedidoRecebidoId, resultado.getId()),
+                    () -> assertEquals(25.5, resultado.getValorTotal()),
+                    () -> assertEquals(25.5 * 0.975, resultado.getValorFinal()),
+                    () -> assertEquals(PedidoStatusEnum.EM_PREPARO, resultado.getStatus())
+                );
+
+            }
+
+            @Test
+            @DisplayName("Quando tentamos confirmar um pagamento de pedido mais de uma vez")
+            void quandoTentamosConfirmarPagamentoMaisDeUmaVez() throws Exception {
+                // Arrange
+                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                        .metodoPagamento(MetodoPagamentoEnum.PIX)
+                        .build();
+
+                String responseJsonString = driver.perform(patch(URI_PEDIDOS_CLIENTE_CRIADO + "/" + pedidoEmPreparo.getId())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .param("codigoAcesso", cliente.getCodigoAcesso())
+                                .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                        .andExpect(status().isBadRequest()) // Codigo 400
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                // Assert
+                assertEquals("Pagamento ja confirmado!", resultadoError.getMessage());
+            }
+
+            @Test
+            @DisplayName("Quando o cliente tenta confirmar pagamento de um pedido de outro cliente")
+            void quandoTentamosConfirmarPagamentoDeOutroCliente() throws Exception {
+                // Arrange
+                Cliente cliente2 = clienteRepository.save(Cliente.builder()
+                    .nome("Cliente Dois da Silva")
+                    .endereco(Endereco.from(cliente.getEndereco()))
+                    .codigoAcesso("123456")
+                    .build()
+                );
+
+                PagamentoPatchRequestDTO pagamentoPatchRequestDTO = PagamentoPatchRequestDTO.builder()
+                    .metodoPagamento(MetodoPagamentoEnum.DEBITO)
+                    .build();
+
+                // Act
+                String confirmarPagamentoResponse = driver.perform(patch(URI_CLIENTES + "/" + cliente2.getId() + "/pedidos/" + pedidoRecebido.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .param("codigoAcesso", cliente2.getCodigoAcesso())
+                        .content(objectMapper.writeValueAsString(pagamentoPatchRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultado = objectMapper.readValue(confirmarPagamentoResponse, CustomErrorType.class);
+
+                // Assert
+                assertEquals("Nao foi encontrado registro do pedido consultado para este cliente!", resultado.getMessage());
+            }
+
+            @Test
+            @DisplayName("Quando confirmamos que a entrega foi feita com sucesso com dados válidos")
+            void quandoConfirmamosEntregaPedidoValido() throws Exception {
+                // Arrange
+                Long pedidoEmRotaId = pedidoEmRota.getId();
+
+                // Act
+                String responseJsonString = driver.perform(patch(URI_PEDIDOS_CLIENTE_CRIADO + "/receber/" + pedidoEmRotaId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .param("codigoAcesso", cliente.getCodigoAcesso()))
+                        .andExpect(status().isOk())
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+
+                PedidoResponseDTO resultado2 = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
+
+                // Assert
+                assertEquals(PedidoStatusEnum.ENTREGUE, resultado2.getStatus());
+            }
+
+            @Test
+            @DisplayName("Quando confirmamos a entrega de um pedido que já foi entregue")
+            void quandoConfirmamosEntregaPedidoEntregue() throws Exception {
+                // Arrange
+                Long pedidoEntregueId = pedidoEntregue.getId();
+
+                String responseJsonString = driver.perform(patch(URI_PEDIDOS_CLIENTE_CRIADO + "/receber/" + pedidoEntregueId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .param("codigoAcesso", cliente.getCodigoAcesso()))
+                        .andExpect(status().isBadRequest()) // Codigo 400
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                // Assert
+                assertEquals("Pedido ja esta entregue!", resultadoError.getMessage());
+            }
+
+            @Test
+            @DisplayName("Quando cancelamos pedido com status recebido")
+            void quandoCancelamosPedidoRecebido() throws Exception {
+                // Arrange
+                Long pedidoRecebidoId = pedidoRecebido.getId();
+
+                // Act
+                String responseJsonString = driver.perform(delete(URI_PEDIDOS_CLIENTE_CRIADO + "/" + pedidoRecebidoId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .param("codigoAcesso", cliente.getCodigoAcesso()))
+                        .andExpect(status().isNoContent()) // Codigo 201
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+
+                assertTrue(responseJsonString.isBlank());
+            }
+
+            @Test
+            @DisplayName("Quando cancelamos pedido que está em preparo")
+            void quandoCancelamosPedidoEmPreparo() throws Exception {
+                // Arrange
+                Long pedidoEmPreparoId = pedidoEmPreparo.getId();
+
+                // Act
+                String responseJsonString = driver.perform(delete(URI_PEDIDOS_CLIENTE_CRIADO + "/" + pedidoEmPreparoId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .param("codigoAcesso", cliente.getCodigoAcesso()))
+                        .andExpect(status().isNoContent()) // Codigo 201
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+                
+                // Assert
+                assertTrue(responseJsonString.isBlank());
+            }
+
+            @Test
+            @DisplayName("Quando cancelamos pedido pronto")
+            void quandoCancelamosPedidoPronto() throws Exception {
+                // Arrange
+                Long pedidoProntoId = pedidoPronto.getId();
+
+                // Act
+                String responseJsonString = driver.perform(delete(URI_PEDIDOS_CLIENTE_CRIADO + "/" + pedidoProntoId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .param("codigoAcesso", cliente.getCodigoAcesso()))
+                        .andExpect(status().isBadRequest()) // Codigo 201
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                assertEquals("O pedido nao pode ser cancelado!", resultadoError.getMessage());
+            }
+
+            @Test
+            @DisplayName("Quando cancelamos pedido em rota")
+            void quandoCancelamosPedidoEmRota() throws Exception {
+                // Arrange
+                Long pedidoEmRotaId = pedidoEmRota.getId();
+
+                // Act
+                String responseJsonString = driver.perform(delete(URI_PEDIDOS_CLIENTE_CRIADO + "/" + pedidoEmRotaId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .param("codigoAcesso", cliente.getCodigoAcesso()))
+                        .andExpect(status().isBadRequest()) // Codigo 201
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                // Assert
+                assertEquals("O pedido nao pode ser cancelado!", resultadoError.getMessage());
+            }
+
+            @Test
+            @DisplayName("Quando cancelamos pedido entregue")
+            void quandoCancelamosPedidoEntregue() throws Exception {
+                // Arrange
+                Long pedidoEntregueId = pedidoEntregue.getId();
+
+                // Act
+                String responseJsonString = driver.perform(delete(URI_PEDIDOS_CLIENTE_CRIADO + "/" + pedidoEntregueId)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .param("codigoAcesso", cliente.getCodigoAcesso()))
+                        .andExpect(status().isBadRequest()) // Codigo 201
+                        .andDo(print())
+                        .andReturn().getResponse().getContentAsString();
+
+                CustomErrorType resultadoError = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+                assertEquals("O pedido nao pode ser cancelado!", resultadoError.getMessage());
+            }
+
+            @Test
             @DisplayName("Quando visualizamos o pedido de um cliente com dados válidos")
             void quandoVisualizamosPedidoValido() throws Exception {
                 // Arrange
-                // nenhuma necessidade além do setup()
+                Long pedidoRecebidoId = pedidoRecebido.getId();
 
                 // Act
-                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + pedido.getId())
+                String responseJsonString = driver.perform(get(URI_PEDIDOS_CLIENTE_CRIADO + "/" + pedidoRecebidoId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", cliente.getCodigoAcesso()))
                     .andExpect(status().isOk()) // Codigo 200
@@ -1736,7 +1370,7 @@ public class ClienteControllerTests {
                 
                 // Assert
                 assertAll(
-                    () -> assertEquals(pedido.getId(), resultado.getId()),
+                    () -> assertEquals(pedidoRecebido.getId(), resultado.getId()),
                     () -> assertEquals(cliente.getId(), resultado.getCliente().getId())
                 );
             }
@@ -1745,10 +1379,10 @@ public class ClienteControllerTests {
             @DisplayName("Quando tentamos visualizar um pedido de um cliente com código de acesso inválido")
             void quandoVisualizamosPedidoCodigoAcessoInvalido() throws Exception {
                 // Arrange
-                // nenhuma necessidade além do setup()
+                Long pedidoRecebidoId = pedidoRecebido.getId();
 
                 // Act
-                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos/" + pedido.getId())
+                String responseJsonString = driver.perform(get(URI_PEDIDOS_CLIENTE_CRIADO + "/" + pedidoRecebidoId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", "999999"))
                     .andExpect(status().isBadRequest()) // Codigo 400
@@ -1765,10 +1399,10 @@ public class ClienteControllerTests {
             @DisplayName("Quando tentamos visualizar um pedido de um cliente inexistente")
             void quandoVisualizamosPedidoClienteInexistente() throws Exception {
                 // Arrange
-                // nenhuma necessidade além do setup()
+                Long pedidoRecebidoId = pedidoRecebido.getId();
 
                 // Act
-                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + 999999 + "/pedidos/" + pedido.getId())
+                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + 999999 + "/pedidos/" + pedidoRecebidoId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", "999999"))
                     .andExpect(status().isBadRequest()) // Codigo 400
@@ -1805,12 +1439,12 @@ public class ClienteControllerTests {
             @DisplayName("Quando tentamos visualizar um pedido de outro cliente")
             void quandoVisualizamosPedidoCriadoPorOutroCliente() throws Exception {
                 // Arrange
-                // nenhuma necessidade além do setup()
                 Cliente cliente2 = modelMapper.map(clientePostPutRequestDTO, Cliente.class);
                 clienteRepository.save(cliente2);
+                Long pedidoRecebidoId = pedidoRecebido.getId();
 
                 // Act
-                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente2.getId() + "/pedidos/" + pedido.getId())
+                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente2.getId() + "/pedidos/" + pedidoRecebidoId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", cliente2.getCodigoAcesso()))
                     .andExpect(status().isBadRequest()) // Codigo 400
@@ -1827,17 +1461,6 @@ public class ClienteControllerTests {
             @DisplayName("Quando visualizamos histórico de pedidos")
             void quandoVisualizamosHistoricoPedidoValido() throws Exception {
                 // Arrange
-                // nenhuma necessidade além do setup()
-                Pedido pedidoRecebido = Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                            .tamanho(TamanhoPizzaEnum.MEDIA)
-                            .saborUm(sabor)
-                            .build()))
-                    .cliente(cliente)
-                    .estabelecimento(estabelecimento)
-                    .state(new PedidoRecebido())
-                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
-                    .build();
                 
                 Pedido pedidoRecebido2 = Pedido.builder()
                     .pizzas(List.of(Pizza.builder()
@@ -1847,28 +1470,6 @@ public class ClienteControllerTests {
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
                     .state(new PedidoRecebido())
-                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
-                    .build();
-                
-                Pedido pedidoEntregue = Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                        .tamanho(TamanhoPizzaEnum.MEDIA)
-                        .saborUm(sabor)
-                        .build()))
-                    .cliente(cliente)
-                    .estabelecimento(estabelecimento)
-                    .state(new PedidoEntregue())
-                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
-                    .build();
-                
-                Pedido pedidoEmPreparo = Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                        .tamanho(TamanhoPizzaEnum.MEDIA)
-                        .saborUm(sabor)
-                        .build()))
-                    .cliente(cliente)
-                    .estabelecimento(estabelecimento)
-                    .state(new PedidoEmPreparo())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -1883,28 +1484,6 @@ public class ClienteControllerTests {
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
-                Pedido pedidoPronto = pedidoRepository.save(Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                        .tamanho(TamanhoPizzaEnum.MEDIA)
-                        .saborUm(sabor)
-                        .build()))
-                    .cliente(cliente)
-                    .estabelecimento(estabelecimento)
-                    .state(new PedidoPronto())
-                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
-                    .build());
-                
-                Pedido pedidoEmRota = Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                        .tamanho(TamanhoPizzaEnum.MEDIA)
-                        .saborUm(sabor)
-                        .build()))
-                    .cliente(cliente)
-                    .estabelecimento(estabelecimento)
-                    .state(new PedidoEmRota())
-                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
-                    .build();
-                
                 Pedido pedidoEntregue2 = Pedido.builder()
                     .pizzas(List.of(Pizza.builder()
                         .tamanho(TamanhoPizzaEnum.MEDIA)
@@ -1916,11 +1495,10 @@ public class ClienteControllerTests {
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
-                pedidoRepository.saveAll(List.of(pedidoEntregue2, pedidoRecebido, pedidoEmRota, pedidoRecebido3,
-                    pedidoEmPreparo, pedidoPronto, pedidoRecebido2, pedidoEntregue));
+                pedidoRepository.saveAll(List.of(pedidoRecebido2, pedidoEntregue2, pedidoRecebido3));
 
                 // Act
-                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                String responseJsonString = driver.perform(get(URI_PEDIDOS_CLIENTE_CRIADO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", cliente.getCodigoAcesso()))
                     .andExpect(status().isOk()) // Codigo 200
@@ -1931,9 +1509,9 @@ public class ClienteControllerTests {
 
                 // Assert
                 assertAll(
-                    () -> assertEquals(resultado.size(), 10),
-                    () -> assertEquals(resultado.get(0).getStatus(), PedidoStatusEnum.ENTREGUE),
-                    () -> assertEquals(resultado.get(1).getStatus(), PedidoStatusEnum.ENTREGUE),
+                    () -> assertEquals(8, resultado.size()),
+                    () -> assertEquals(PedidoStatusEnum.ENTREGUE, resultado.get(0).getStatus()),
+                    () -> assertEquals(PedidoStatusEnum.ENTREGUE, resultado.get(1).getStatus()),
                     () -> assertTrue(resultado.get(0).getDataPedido().isAfter(resultado.get(1).getDataPedido()))
                 );
             }
@@ -1945,7 +1523,7 @@ public class ClienteControllerTests {
                 // nenhuma necessidade além do setup()
 
                 // Act
-                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                String responseJsonString = driver.perform(get(URI_PEDIDOS_CLIENTE_CRIADO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", "999999"))
                     .andExpect(status().isBadRequest()) // Codigo 400
@@ -1983,16 +1561,6 @@ public class ClienteControllerTests {
             void quandoVisualizamosHistoricoPedidoValidoFiltrandoRecebido() throws Exception {
                 // Arrange
                 // nenhuma necessidade além do setup()
-                Pedido pedidoRecebido = Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                            .tamanho(TamanhoPizzaEnum.MEDIA)
-                            .saborUm(sabor)
-                            .build()))
-                    .cliente(cliente)
-                    .estabelecimento(estabelecimento)
-                    .state(new PedidoRecebido())
-                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
-                    .build();
                 
                 Pedido pedidoRecebido2 = Pedido.builder()
                     .pizzas(List.of(Pizza.builder()
@@ -2002,28 +1570,6 @@ public class ClienteControllerTests {
                     .cliente(cliente)
                     .estabelecimento(estabelecimento)
                     .state(new PedidoRecebido())
-                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
-                    .build();
-                
-                Pedido pedidoEntregue = Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                        .tamanho(TamanhoPizzaEnum.MEDIA)
-                        .saborUm(sabor)
-                        .build()))
-                    .cliente(cliente)
-                    .estabelecimento(estabelecimento)
-                    .state(new PedidoEntregue())
-                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
-                    .build();
-                
-                Pedido pedidoEmPreparo = Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                        .tamanho(TamanhoPizzaEnum.MEDIA)
-                        .saborUm(sabor)
-                        .build()))
-                    .cliente(cliente)
-                    .estabelecimento(estabelecimento)
-                    .state(new PedidoEmPreparo())
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
@@ -2038,28 +1584,6 @@ public class ClienteControllerTests {
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
-                Pedido pedidoPronto = pedidoRepository.save(Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                        .tamanho(TamanhoPizzaEnum.MEDIA)
-                        .saborUm(sabor)
-                        .build()))
-                    .cliente(cliente)
-                    .estabelecimento(estabelecimento)
-                    .state(new PedidoPronto())
-                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
-                    .build());
-                
-                Pedido pedidoEmRota = Pedido.builder()
-                    .pizzas(List.of(Pizza.builder()
-                        .tamanho(TamanhoPizzaEnum.MEDIA)
-                        .saborUm(sabor)
-                        .build()))
-                    .cliente(cliente)
-                    .estabelecimento(estabelecimento)
-                    .state(new PedidoEmRota())
-                    .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
-                    .build();
-                
                 Pedido pedidoEntregue2 = Pedido.builder()
                     .pizzas(List.of(Pizza.builder()
                         .tamanho(TamanhoPizzaEnum.MEDIA)
@@ -2071,11 +1595,10 @@ public class ClienteControllerTests {
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
-                pedidoRepository.saveAll(List.of(pedidoRecebido, pedidoEntregue2, pedidoEmRota, pedidoRecebido3,
-                    pedidoEmPreparo, pedidoPronto, pedidoRecebido2, pedidoEntregue));
+                pedidoRepository.saveAll(List.of(pedidoRecebido2, pedidoEntregue2, pedidoRecebido3));
 
                 // Act
-                String responseJsonString = driver.perform(get(URI_CLIENTES + "/" + cliente.getId() + "/pedidos")
+                String responseJsonString = driver.perform(get(URI_PEDIDOS_CLIENTE_CRIADO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", cliente.getCodigoAcesso())
                         .param("status", PedidoStatusEnum.RECEBIDO.name()))
@@ -2087,27 +1610,16 @@ public class ClienteControllerTests {
                 
                 // Assert
                 assertAll(
-                    () -> assertEquals(resultado.size(), 4),
-                    () -> assertEquals(resultado.get(0).getStatus(), PedidoStatusEnum.RECEBIDO),
-                    () -> assertEquals(resultado.get(1).getStatus(), PedidoStatusEnum.RECEBIDO),
+                    () -> assertEquals(3, resultado.size()),
+                    () -> assertEquals(PedidoStatusEnum.RECEBIDO, resultado.get(0).getStatus()),
+                    () -> assertEquals(PedidoStatusEnum.RECEBIDO, resultado.get(1).getStatus()),
                     () -> assertTrue(resultado.get(0).getDataPedido().isAfter(resultado.get(1).getDataPedido()))
                 );
             }
-
         }
         @Nested
         @DisplayName("Conjunto de casos de verificação de interesse")
         class ClienteVerificacaoInteresse {
-
-            @BeforeEach
-            void setupInteresse(){
-                System.setOut(new PrintStream(outContent));
-            }
-
-            @AfterEach
-            void tearDownInteresse(){
-                System.setOut(originalOut);
-            }
 
             @Test
             @Transactional
@@ -2140,14 +1652,14 @@ public class ClienteControllerTests {
                 // nenhuma necessidade além do setup()
 
                 // Act
-                String responseJsonString = driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
+                driver.perform(patch(URI_CLIENTES + "/" + cliente.getId() + "/interesses/" + sabor.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", cliente.getCodigoAcesso()))
                     .andExpect(status().isOk())
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
 
-                String deleteSaborResponseJsonString = driver.perform(delete("/estabelecimento/" + estabelecimento.getId() + "/cardapio/" + sabor.getId())
+                String deleteSaborResponseJsonString = driver.perform(delete(URI_CARDAPIO_ESTABELECIMENTO_CRIADO + "/" + sabor.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
                     .andExpect(status().isNoContent()) // Codigo 204
@@ -2262,7 +1774,7 @@ public class ClienteControllerTests {
                     .disponivel(true)
                     .build();
 
-                driver.perform(put("/estabelecimento" + "/" + estabelecimento.getId() + "/cardapio" + "/" + sabor.getId())
+                driver.perform(put(URI_CARDAPIO_ESTABELECIMENTO_CRIADO + "/" + sabor.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("codigoAcesso", estabelecimento.getCodigoAcesso())
                         .content(objectMapper.writeValueAsString(novoSaborPutRequestDTO)))
@@ -2282,49 +1794,15 @@ public class ClienteControllerTests {
 
         @Nested
         @DisplayName("Conjunto de casos de verificação da listagem dos sabores por meio do cardapio")
-        class EstabelecimentoVerificacaoCardapio {
-
-            void adicionaSabores() throws Exception {
-                driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                        .content(objectMapper.writeValueAsString(saborPostRequestDTO)))
-                    .andExpect(status().isCreated())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-                driver.perform(post(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/cardapio")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                        .content(objectMapper.writeValueAsString(outroSaborPostRequestDTO)))
-                    .andExpect(status().isCreated())
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-            }
+        class ClienteVerificacaoCardapio {
 
             @Test
             @DisplayName("Quando listamos todos os sabores")
             void quandoListamosTodosSabores() throws Exception {
-                adicionaSabores();
-
-                Long saborId = sabor.getId();
-                SaborPutRequestDTO novoSaborPutRequestDTO = SaborPutRequestDTO.builder()
-                    .nome("Catupiry")
-                    .tipo(TipoSaborEnum.SALGADA)
-                    .valorM(25)
-                    .valorG(35)
-                    .disponivel(false)
-                    .build();
+                // Arrange
+                // nenhuma necessidade além do setup()
 
                 // Act
-                driver.perform(put(URI_SABORES_ESTABELECIMENTO + "/" + saborId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                        .content(objectMapper.writeValueAsString(novoSaborPutRequestDTO)))
-                    .andExpect(status().isOk()) // Codigo 200
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
                 String responseJsonString = driver.perform(get(URI_CLIENTES + "/visualizar-cardapio/" + estabelecimento.getId())
                         .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk())
@@ -2332,24 +1810,26 @@ public class ClienteControllerTests {
                     .andReturn().getResponse().getContentAsString();
 
                 List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
+
                 assertAll(
                     () -> assertEquals(3, resultado.size()),
                     () -> assertTrue(resultado.get(0).isDisponivel()),
                     () -> assertTrue(resultado.get(1).isDisponivel()),
                     () -> assertFalse(resultado.get(2).isDisponivel()),
-                    () -> assertEquals("Catupiry", resultado.get(2).getNome())
+                    () -> assertEquals("Calabresa", resultado.get(2).getNome())
                 );
             }
 
             @Test
             @DisplayName("Quando listamos todos os sabores salgados")
             void quandoListamosSaboresSalgados() throws Exception {
+                // Arrange
+                // nenhuma necessidade além do setup()
 
-                adicionaSabores();
-
+                // Act
                 String responseJsonString = driver.perform(get(URI_CLIENTES + "/visualizar-cardapio/" + estabelecimento.getId())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .param("tipo", saborPostRequestDTO.getTipo().toString()))
+                        .param("tipo", TipoSaborEnum.SALGADA.name()))
                     .andExpect(status().isOk())
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -2358,10 +1838,10 @@ public class ClienteControllerTests {
 
                 assertAll(
                     () -> assertEquals(2, resultado.size()),
-                    () -> assertEquals("Calabresa", resultado.get(0).getNome()),
+                    () -> assertEquals("Catupiry", resultado.get(0).getNome()),
                     () -> assertEquals(TipoSaborEnum.SALGADA, resultado.get(0).getTipo()),
-                    () -> assertEquals(25.50, resultado.get(0).getValorM()),
-                    () -> assertEquals(32.50, resultado.get(0).getValorG()),
+                    () -> assertEquals(25, resultado.get(0).getValorM()),
+                    () -> assertEquals(35, resultado.get(0).getValorG()),
                     () -> assertTrue(resultado.get(0).isDisponivel())
                 );
             }
@@ -2370,11 +1850,9 @@ public class ClienteControllerTests {
             @DisplayName("Quando listamos todos os sabores doces")
             void quandoListamosSaboresDoces() throws Exception {
 
-                adicionaSabores();
-
                 String responseJsonString = driver.perform(get(URI_CLIENTES + "/visualizar-cardapio/" + estabelecimento.getId())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .param("tipo", outroSaborPostRequestDTO.getTipo().name()))
+                        .param("tipo", TipoSaborEnum.DOCE.name()))
                     .andExpect(status().isOk())
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -2394,44 +1872,29 @@ public class ClienteControllerTests {
             @Test
             @DisplayName("Quando buscamos por todos sabores salvos do estabelecimento")
             void quandoBuscamosPorTodosSaboresSalvosEstabelecimento() throws Exception {
-
                 // Arrange
-                // Vamos ter 3 sabores nesse estabelecimento
-                SaborPostRequestDTO saborPostRequestDTO2 = SaborPostRequestDTO.builder()
-                    .nome("Nutella")
+                // Vamos ter 5 sabores nesse estabelecimento
+                Sabor sabor4 = Sabor.builder()
+                    .nome("Abacaxi")
                     .tipo(TipoSaborEnum.DOCE)
                     .valorM(25.0)
                     .valorG(30.0)
+                    .estabelecimento(estabelecimento)
                     .build();
-                SaborPostRequestDTO saborPostRequestDTO3 = SaborPostRequestDTO.builder()
+
+                Sabor sabor5 = Sabor.builder()
                     .nome("Banoffe")
                     .tipo(TipoSaborEnum.DOCE)
                     .valorM(15.0)
                     .valorG(20.0)
+                    .estabelecimento(estabelecimento)
                     .build();
 
-                driver.perform(post(URI_SABORES_ESTABELECIMENTO)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                        .content(objectMapper.writeValueAsString(saborPostRequestDTO2)))
-                    .andExpect(status().isCreated()) // Codigo 201
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-                driver.perform(post(URI_SABORES_ESTABELECIMENTO)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .param("codigoAcesso", estabelecimento.getCodigoAcesso())
-                        .content(objectMapper.writeValueAsString(saborPostRequestDTO3)))
-                    .andExpect(status().isCreated()) // Codigo 201
-                    .andDo(print())
-                    .andReturn().getResponse().getContentAsString();
-
-
+                saborRepository.saveAll(List.of(sabor4, sabor5));
 
                 // Act
                 String responseJsonString = driver.perform(get(URI_CLIENTES + "/visualizar-cardapio/" + estabelecimento.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(saborPostRequestDTO)))
+                        .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk()) // Codigo 200
                     .andDo(print())
                     .andReturn().getResponse().getContentAsString();
@@ -2439,7 +1902,7 @@ public class ClienteControllerTests {
                 List<SaborResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference <> () {});
 
                 // Assert
-                assertEquals(3, resultado.size());
+                assertEquals(5, resultado.size());
             }
 
             @Test
