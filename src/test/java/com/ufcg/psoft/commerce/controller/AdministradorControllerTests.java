@@ -188,7 +188,7 @@ public class AdministradorControllerTests {
 
         @Test
         @DisplayName("Quando alteramos o nome do estabelecimento vazio")
-        void quandoAlteramosNomeDoClienteVazio() throws Exception {
+        void quandoAlteramosNomeDoEstabelecimentoVazio() throws Exception {
             // Arrange
             estabelecimentoPostPutRequestDTO.setNome("");
 
@@ -241,10 +241,11 @@ public class AdministradorControllerTests {
         }
 
         @Test
-        @DisplayName("Quando criamos um novo estabelecimento cujo código de acesso possui menos de 6 digitos")
-        void quandoCriamosEstabelecimentoCodigoAcessoMenosDe6Digitos() throws Exception {
+        @DisplayName("Quando criamos um novo estabelecimento com dados inválidos")
+        void quandoCriamosEstabelecimentoInvalido() throws Exception {
             // Arrange
             estabelecimentoPostPutRequestDTO.setCodigoAcesso("12345");
+            estabelecimentoPostPutRequestDTO.setNome("");
 
             // Act
             String responseJsonString = driver.perform(post(URI_ESTABELECIMENTOS)
@@ -259,8 +260,9 @@ public class AdministradorControllerTests {
             // Assert
             assertAll(
                     () -> assertEquals("Erros de validacao encontrados", resultado.getMessage()),
-                    () -> assertEquals("Codigo de acesso deve ter exatamente 6 digitos numericos",
-                            resultado.getErrors().get(0))
+                    () -> assertEquals(2, resultado.getErrors().size()),
+                    () -> assertTrue(resultado.getErrors().contains("Codigo de acesso deve ter exatamente 6 digitos numericos")),
+                    () -> assertTrue(resultado.getErrors().contains("Nome obrigatorio"))
             );
 
         }
@@ -290,6 +292,28 @@ public class AdministradorControllerTests {
                     () -> assertEquals("974651", 
                     estabelecimentoRepository.findById(resultado.getId()).get().getCodigoAcesso(), "Os códigos de acesso deveriam ser iguais!")
             );
+
+        }
+
+        @Test
+        @DisplayName("Quando alteramos um estabelecimento inexistente")
+        void quandoAlteramosEstabelecimentoInexistente() throws Exception {
+            // Arrange
+            estabelecimentoPostPutRequestDTO.setNome("Estabelecimento alterado");
+
+            // Act
+            String responseJsonString = driver.perform(put(URI_ESTABELECIMENTOS + "/9894949")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(estabelecimentoPostPutRequestDTO)))
+                    .andExpect(status().isBadRequest()) // Codigo 400
+                    .andDo(print())
+                    .andReturn().getResponse().getContentAsString();
+
+            CustomErrorType resultado = objectMapper.readValue(responseJsonString, CustomErrorType.class);
+
+            // Assert
+            assertEquals("O estabelecimento consultado nao existe!", resultado.getMessage(),
+                "O estabelecimento não deveria existir!");
 
         }
 
