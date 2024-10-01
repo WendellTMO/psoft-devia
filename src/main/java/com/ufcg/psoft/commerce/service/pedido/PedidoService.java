@@ -43,4 +43,6 @@ public interface PedidoService {
     PedidoResponseDTO confirmarRecebimento(Long id);
 
     PedidoResponseDTO enviarPedido(Long id);
+
+    void notificarPedidoNaoPodeSerEntregue(Long pedidoId);
 }

@@ -153,7 +153,7 @@ public class Pedido {
         this.dispararPedidoNaoPodeSerEnviado(evento);        
     }
 
-    public void dispararPedidoNaoPodeSerEnviado(PedidoEvent evento) {
+    private void dispararPedidoNaoPodeSerEnviado(PedidoEvent evento) {
         this.cliente.notificarPedidoNaoPodeSerEnviado(evento);
     }
 
