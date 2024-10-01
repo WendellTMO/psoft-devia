@@ -82,7 +82,7 @@ public class Sabor {
 
     private void dispararEvento(SaborDisponivelEvent evento){
         for(Cliente listener : clientesInteressados) {
-            listener.notificar(evento);
+            listener.notificarSaborDisponivel(evento);
         }
     }
 }

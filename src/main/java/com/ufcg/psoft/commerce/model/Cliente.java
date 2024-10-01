@@ -58,11 +58,12 @@ public class Cliente implements SaborDisponivelListener, EnvioPedidoListener {
     }
 
     @Override
-    public void notificar(SaborDisponivelEvent evento) {
-        String mensagem = "[Notificacao enviada para cliente '" + nome + "' (id: " + id + ")]"
-                + ": O sabor '" + evento.getSabor().getNome() + "'' esta disponivel no estabelecimento '"
-                + evento.getSabor().getEstabelecimento().getNome() + "'!";
-
+    public void notificarSaborDisponivel(SaborDisponivelEvent evento) {
+        String mensagem = "[Atenção Cliente "+ nome 
+                +"! O sabor " + evento.getSabor().getNome() + "-" + evento.getSabor().getId() 
+                + " do estabelecimento " + evento.getSabor().getEstabelecimento().getNome() + "-" 
+                + evento.getSabor().getEstabelecimento().getId() +", encontra-se disponível para novos"
+                + " pedidos de pizza]";
         System.out.println(mensagem);
     }
 }
