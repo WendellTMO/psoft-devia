@@ -744,9 +744,10 @@ public class EntregadorControllerTests {
 
                LocalDateTime inicio = LocalDateTime.now();
 
-               String responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId() + "/" + estabelecimento.getId())
+               String responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId())
                                .contentType(MediaType.APPLICATION_JSON)
                                .param("codigoAcesso", entregador.getCodigoAcesso())
+                               .param("estabelecimentoId", estabelecimento.getId().toString())
                                .content(objectMapper.writeValueAsString(entregadorPatchRequestDTOAtivo)))
                        .andExpect(status().isOk())
                        .andDo(print())
@@ -761,9 +762,10 @@ public class EntregadorControllerTests {
                        () -> assertTrue(inicio.isBefore(associacao1.getEntregadorAtivoDesde()) && fim.isAfter(associacao1.getEntregadorAtivoDesde()))
                );
 
-               responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId() + "/" + estabelecimento.getId())
+               responseJsonString = driver.perform(patch(URL_ENTREGADOR + "/" + entregador.getId())
                                .contentType(MediaType.APPLICATION_JSON)
                                .param("codigoAcesso", entregador.getCodigoAcesso())
+                               .param("estabelecimentoId", estabelecimento.getId().toString())
                                .content(objectMapper.writeValueAsString(entregadorPatchRequestDTODescanso)))
                        .andExpect(status().isOk())
                        .andDo(print())

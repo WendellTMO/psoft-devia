@@ -2071,7 +2071,7 @@ public class ClienteControllerTests {
                     .enderecoEntrega(modelMapper.map(enderecoPostPutRequestDTO, Endereco.class))
                     .build();
                 
-                pedidoRepository.saveAll(List.of(pedidoEntregue2, pedidoRecebido, pedidoEmRota, pedidoRecebido3,
+                pedidoRepository.saveAll(List.of(pedidoRecebido, pedidoEntregue2, pedidoEmRota, pedidoRecebido3,
                     pedidoEmPreparo, pedidoPronto, pedidoRecebido2, pedidoEntregue));
 
                 // Act
@@ -2084,7 +2084,6 @@ public class ClienteControllerTests {
                     .andReturn().getResponse().getContentAsString();
 
                 List<PedidoResponseDTO> resultado = objectMapper.readValue(responseJsonString, new TypeReference<>() {});
-                System.out.println(resultado);
                 
                 // Assert
                 assertAll(

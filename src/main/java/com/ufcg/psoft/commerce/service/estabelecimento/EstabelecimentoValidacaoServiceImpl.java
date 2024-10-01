@@ -29,4 +29,16 @@ public class EstabelecimentoValidacaoServiceImpl implements EstabelecimentoValid
             throw new CodigoDeAcessoInvalidoException();
         }
     }
+
+    @Override
+    public Estabelecimento recuperarEstabelecimentoValidado(Long id, String codigoAcesso) {
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+                .orElseThrow(EstabelecimentoNaoExisteException::new);
+
+        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        return estabelecimento;
+    }
 }
