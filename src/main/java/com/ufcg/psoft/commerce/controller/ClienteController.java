@@ -5,7 +5,9 @@ import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
-import com.ufcg.psoft.commerce.service.cliente.ClienteService;
+import com.ufcg.psoft.commerce.service.cliente.ClienteCRUDService;
+import com.ufcg.psoft.commerce.service.cliente.ClientePedidoService;
+import com.ufcg.psoft.commerce.service.cliente.ClienteSaborService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,21 +24,27 @@ import java.util.Optional;
 public class ClienteController {
 
     @Autowired
-    ClienteService clienteService;
+    ClienteCRUDService clienteCRUDService;
+
+    @Autowired
+    ClienteSaborService clienteSaborService;
+
+    @Autowired
+    ClientePedidoService clientePedidoService;
 
     @GetMapping("/{id}")
     public ResponseEntity<?> recuperarCliente(
             @PathVariable Long id) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.recuperar(id));
+                .body(clienteCRUDService.recuperar(id));
     }
 
     @GetMapping("")
     public ResponseEntity<?> listarClientes() {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.listar());
+                .body(clienteCRUDService.listar());
     }
 
     @PostMapping()
@@ -44,7 +52,7 @@ public class ClienteController {
             @RequestBody @Valid ClientePostPutRequestDTO clientePostPutRequestDto) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(clienteService.criar(clientePostPutRequestDto));
+                .body(clienteCRUDService.criar(clientePostPutRequestDto));
     }
 
     @PutMapping("/{id}")
@@ -54,14 +62,14 @@ public class ClienteController {
             @RequestBody @Valid ClientePostPutRequestDTO clientePostPutRequestDto) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.alterar(id, codigoAcesso, clientePostPutRequestDto));
+                .body(clienteCRUDService.alterar(id, codigoAcesso, clientePostPutRequestDto));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> excluirCliente(
             @PathVariable Long id,
             @RequestParam String codigoAcesso) {
-        clienteService.remover(id, codigoAcesso);
+        clienteCRUDService.remover(id, codigoAcesso);
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body("");
@@ -74,7 +82,7 @@ public class ClienteController {
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.demonstrarInteresseSabor(id, saborId, codigoAcesso));
+                .body(clienteSaborService.demonstrarInteresseSabor(id, saborId, codigoAcesso));
     }
 
     @GetMapping("/{id}/interesses/")
@@ -83,7 +91,7 @@ public class ClienteController {
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.visualizarInteressesSabor(id, codigoAcesso));
+                .body(clienteSaborService.visualizarInteressesSabor(id, codigoAcesso));
     }
     
     @GetMapping("/visualizar-cardapio/{idEstabelecimento}")
@@ -92,7 +100,7 @@ public class ClienteController {
             @RequestParam Optional<TipoSaborEnum> tipo) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.visualizarCardapio(idEstabelecimento, tipo));
+                .body(clienteSaborService.visualizarCardapio(idEstabelecimento, tipo));
     }
 
     @PostMapping("/{id}/pedidos")
@@ -103,7 +111,7 @@ public class ClienteController {
             @RequestBody @Valid PedidoPostPutRequestDTO pedidoPostPutRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(clienteService.fazerPedido(id, codigoAcesso, estabelecimentoId, pedidoPostPutRequestDTO));
+                .body(clientePedidoService.fazerPedido(id, codigoAcesso, estabelecimentoId, pedidoPostPutRequestDTO));
     }
 
     @PatchMapping("/{id}/pedidos/{pedidoId}")
@@ -114,7 +122,7 @@ public class ClienteController {
             @RequestBody @Valid PagamentoPatchRequestDTO pagamentoPatchRequestDTO) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.confirmarPagamento(id, pedidoId, codigoAcesso, pagamentoPatchRequestDTO));
+                .body(clientePedidoService.confirmarPagamento(id, pedidoId, codigoAcesso, pagamentoPatchRequestDTO));
     }
 
     @DeleteMapping("/{id}/pedidos/{pedidoId}")
@@ -122,7 +130,7 @@ public class ClienteController {
             @PathVariable Long id,
             @PathVariable Long pedidoId,
             @RequestParam String codigoAcesso) {
-        clienteService.cancelarPedido(id, pedidoId, codigoAcesso);
+        clientePedidoService.cancelarPedido(id, pedidoId, codigoAcesso);
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body("");
@@ -135,7 +143,7 @@ public class ClienteController {
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.confirmarRecebimento(id, pedidoId, codigoAcesso));
+                .body(clientePedidoService.confirmarRecebimento(id, pedidoId, codigoAcesso));
     }
 
     @GetMapping("/{id}/pedidos/{pedidoId}")
@@ -145,7 +153,7 @@ public class ClienteController {
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.visualizarPedido(id, pedidoId, codigoAcesso));
+                .body(clientePedidoService.visualizarPedido(id, pedidoId, codigoAcesso));
     }
 
     @GetMapping("/{id}/pedidos")
@@ -155,6 +163,6 @@ public class ClienteController {
             @RequestParam Optional<PedidoStatusEnum> status) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(clienteService.visualizarHistoricoPedidos(id, codigoAcesso, status));
+                .body(clientePedidoService.visualizarHistoricoPedidos(id, codigoAcesso, status));
     }
 }

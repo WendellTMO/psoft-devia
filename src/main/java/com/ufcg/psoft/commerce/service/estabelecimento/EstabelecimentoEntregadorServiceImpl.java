@@ -6,12 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
-import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
-import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
-import com.ufcg.psoft.commerce.service.entregador.EntregadorService;
+import com.ufcg.psoft.commerce.service.entregador.EntregadorCRUDService;
 
 @Service
 public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntregadorService {
@@ -20,7 +18,7 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
     private EstabelecimentoRepository estabelecimentoRepository;
 
     @Autowired
-    private EntregadorService entregadorService;
+    private EntregadorCRUDService entregadorCRUDService;
 
     @Autowired
     private EstabelecimentoValidacaoService estabelecimentoValidacaoService;
@@ -29,33 +27,13 @@ public class EstabelecimentoEntregadorServiceImpl implements EstabelecimentoEntr
     public List<EntregadorResponseDTO> listarEntregadores(Long id, String codigoAcesso) {
         estabelecimentoValidacaoService.validarExistenciaEstabelecimento(id);
 
-        return entregadorService.recuperarPorEstabelecimentoId(id);
-    }
-
-    @Override
-    public List<EntregadorResponseDTO> adicionarEntregador(Long id, String codigoAcesso, Entregador entregador) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
-
-        estabelecimento.addEntregador(entregador);
-        estabelecimentoRepository.save(estabelecimento);
-
-        return entregadorService.recuperarPorEstabelecimentoId(id);
+        return entregadorCRUDService.listarPorEstabelecimentoId(id);
     }
 
     @Override
     // TODO: Should return a List?
     public void removerEntregador(Long id, String codigoAcesso, Entregador entregador) {
-        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
-                .orElseThrow(EstabelecimentoNaoExisteException::new);
-
-        if (!estabelecimento.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        Estabelecimento estabelecimento = estabelecimentoValidacaoService.recuperarEstabelecimentoValidado(id, codigoAcesso);
 
         estabelecimento.removeEntregador(entregador);
         estabelecimentoRepository.save(estabelecimento);

@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.ufcg.psoft.commerce.model.*;
@@ -47,7 +48,6 @@ import com.ufcg.psoft.commerce.dto.cliente.ClientePostPutRequestDTO;
 import jakarta.transaction.Transactional;
 
 import com.ufcg.psoft.commerce.dto.endereco.EnderecoPostPutRequestDTO;
-import com.ufcg.psoft.commerce.dto.entregador.EntregadorResponseDTO;
 import com.ufcg.psoft.commerce.dto.pagamento.PagamentoPatchRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoPostPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.pedido.PedidoResponseDTO;
@@ -736,13 +736,16 @@ public class ClienteControllerTests {
                     .codigoAcesso("000000")
                     .build());
     
-                associacaoRepository.save(
-                    Associacao.builder()
+                Associacao associacao = Associacao.builder()
                         .entregador(entregador)
                         .estabelecimento(estabelecimento)
                         .associacaoStatus(AssociacaoStatusEnum.APROVADO)
-                        .build()
-                );
+                        .build();
+
+                associacao.setEntregadorAtivoDesde(LocalDateTime.now());
+                associacao.setEntregadorStatus(EntregadorStatusEnum.ATIVO);
+                associacao = associacaoRepository.save(associacao);
+
                 estabelecimento.addEntregador(entregador);
                 estabelecimento = estabelecimentoRepository.save(estabelecimento);
 
@@ -1214,38 +1217,6 @@ public class ClienteControllerTests {
 
                 // Assert
                 assertEquals("Nao foi encontrado registro do pedido consultado para este cliente!", resultado.getMessage());
-            }
-
-            @Test
-            @DisplayName("Quando atribuímos a entrega do pedido do cliente a um entregador com dados válidos")
-            void quandoAtribuimosPedidoAUmEntregadorValido() throws Exception {
-                // Arrange
-                EntregadorResponseDTO entregadorResponseDTO = modelMapper.map(entregador, EntregadorResponseDTO.class);
-
-                // Act
-                String responseJsonString = driver.perform(patch(URI_ESTABELECIMENTOS + "/" + estabelecimento.getId() + "/pedidos/enviar/" + pedidoPronto.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .param("entregadorId", entregador.getId().toString())
-                                .param("codigoAcesso", estabelecimento.getCodigoAcesso()))
-                        .andExpect(status().isOk())
-                        .andDo(print())
-                        .andReturn().getResponse().getContentAsString();
-                
-                PedidoResponseDTO resultado = objectMapper.readValue(responseJsonString, PedidoResponseDTO.class);
-
-                String expectedMsg =    "[O Pedido-" + resultado.getId() + " realizado pelo " + cliente.getNome() + "-" + cliente.getId() + 
-                " no Estabelecimento "+ estabelecimento.getNome() +"-"+ estabelecimento.getId() + 
-                ", está em rota e será entregue pelo Entregador " + entregador.getNome() +"-"+ entregador.getId()+
-                " em um(a) " + entregador.getVeiculo().getTipo() + " de cor " + entregador.getVeiculo().getCor() + 
-                " e placa "+ entregador.getVeiculo().getPlaca() +"]";
-
-                // Assert
-                assertAll(
-                    () -> assertEquals(pedidoPronto.getId(), resultado.getId()),
-                    () -> assertEquals(entregadorResponseDTO, resultado.getEntregador()),
-                    () -> assertEquals(PedidoStatusEnum.EM_ROTA, resultado.getStatus()),
-                    () -> assertTrue(outContent.toString().contains(expectedMsg))
-                );
             }
 
             @Test
@@ -1810,8 +1781,11 @@ public class ClienteControllerTests {
                     .andExpect(status().isOk()) // Codigo 200
                     .andReturn().getResponse().getContentAsString();
 
-                String textoEsperado = "[Notificacao enviada para cliente '" + cliente.getNome() + "' (id: " + cliente.getId() + ")]" 
-                    + ": O sabor '" + sabor.getNome() + "'' esta disponivel no estabelecimento '" + sabor.getEstabelecimento().getNome() + "'!";
+                String textoEsperado = "[Atenção Cliente "+ cliente.getNome() 
+                                        + "! O sabor " + sabor.getNome() + "-" + sabor.getId() 
+                                        + " do estabelecimento " + sabor.getEstabelecimento().getNome() + "-" 
+                                        + sabor.getEstabelecimento().getId() +", encontra-se disponível para novos"
+                                        + " pedidos de pizza]";
 
                 // Assert
                 assertTrue(outContent.toString().contains(textoEsperado));

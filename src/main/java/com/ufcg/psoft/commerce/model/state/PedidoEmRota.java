@@ -25,7 +25,7 @@ public class PedidoEmRota implements PedidoState {
                 .pedido(pedido)
                 .build();
         pedido.setState(state);
-        pedido.notificarEstabelecimento();
+        pedido.notificarPedidoEntregue();
     }
 
     @Override

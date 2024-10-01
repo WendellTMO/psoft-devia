@@ -70,19 +70,32 @@ public class Sabor {
         return disponivel;
     }
 
-    public void setDisponivel(boolean novoDisponivel){
+    public void setDisponivel(boolean novoDisponivel) {
         SaborDisponivelEvent evento = new SaborDisponivelEvent(this);
 
-        if(disponivel == false && novoDisponivel == true){
+        if (disponivel == false && novoDisponivel == true) {
             dispararEvento(evento);
         }
 
-       disponivel = novoDisponivel;
+        disponivel = novoDisponivel;
+    }
+
+    public void setEstabelecimento(Estabelecimento estabelecimento) {
+        estabelecimento.getSabores().add(this);
+        this.estabelecimento = estabelecimento;
+    }
+
+    public void addClienteInteressado(Cliente novoListener) {
+        clientesInteressados.add(novoListener);
+    }
+
+    public void removeClienteInteressado(Cliente listenerASerRemovido) {
+        clientesInteressados.remove(listenerASerRemovido);
     }
 
     private void dispararEvento(SaborDisponivelEvent evento){
         for(Cliente listener : clientesInteressados) {
-            listener.notificar(evento);
+            listener.notificarSaborDisponivel(evento);
         }
     }
 }

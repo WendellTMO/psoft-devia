@@ -10,7 +10,7 @@ import com.ufcg.psoft.commerce.repository.EntregadorRepository;
 
 @Service
 public class EntregadorValidacaoServiceImpl implements EntregadorValidacaoService {
-    
+
     @Autowired
     private EntregadorRepository entregadorRepository;
 
@@ -29,5 +29,17 @@ public class EntregadorValidacaoServiceImpl implements EntregadorValidacaoServic
             throw new CodigoDeAcessoInvalidoException();
         }
     }
-    
+
+    @Override
+    public Entregador recuperarEntregadorValidado(Long id, String codigoAcesso) {
+        Entregador entregador = entregadorRepository.findById(id)
+                .orElseThrow(EntregadorNaoExisteException::new);
+
+        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
+            throw new CodigoDeAcessoInvalidoException();
+        }
+
+        return entregador;
+    }
+
 }

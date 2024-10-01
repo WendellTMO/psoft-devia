@@ -11,4 +11,6 @@ public interface EntregadorRepository extends JpaRepository<Entregador, Long> {
     List<Entregador> findAllByEstabelecimentosId(Long estabelecimentoId);
 
     Optional<Entregador> findByIdAndEstabelecimentosId(Long id, Long estabelecimentoId);
+
+    boolean existsByIdAndEstabelecimentosId(Long id, Long estabelecimentoId);
 }

@@ -2,6 +2,7 @@ package com.ufcg.psoft.commerce.dto.pizza;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
+import com.ufcg.psoft.commerce.model.Pizza;
 import com.ufcg.psoft.commerce.model.enums.TamanhoPizzaEnum;
 
 import lombok.AllArgsConstructor;
@@ -14,7 +15,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PizzaResponseDTO {
-    
+
     @JsonProperty("tamanho")
     private TamanhoPizzaEnum tamanho;
 
@@ -24,4 +25,9 @@ public class PizzaResponseDTO {
     @JsonProperty("saborDois")
     private SaborResponseDTO saborDois;
 
+    public PizzaResponseDTO(Pizza pizza) {
+        tamanho = pizza.getTamanho();
+        saborUm = new SaborResponseDTO(pizza.getSaborUm());
+        saborDois = new SaborResponseDTO(pizza.getSaborDois());
+    }
 }

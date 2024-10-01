@@ -8,8 +8,5 @@ import java.util.List;
 public interface EstabelecimentoEntregadorService {
         List<EntregadorResponseDTO> listarEntregadores(Long id, String codigoAcesso);
 
-        List<EntregadorResponseDTO> adicionarEntregador(Long id, String codigoAcesso,
-                        Entregador entregador);
-
         void removerEntregador(Long id, String codigoAcesso, Entregador entregador);
 }
