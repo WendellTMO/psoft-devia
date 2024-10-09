@@ -13,7 +13,7 @@ import com.ufcg.psoft.commerce.exception.EstabelecimentoNaoExisteException;
 import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.repository.EstabelecimentoRepository;
 import com.ufcg.psoft.commerce.service.associacao.AssociacaoService;
-import com.ufcg.psoft.commerce.service.pedido.PedidoService;
+import com.ufcg.psoft.commerce.service.pedido.PedidoCRUDService;
 
 import jakarta.transaction.Transactional;
 
@@ -33,14 +33,15 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     private AssociacaoService associacaoService;
 
     @Autowired
-    private PedidoService pedidoService;
+    private PedidoCRUDService pedidoCRUDService;
 
     @Override
     public EstabelecimentoDetailResponseDTO alterar(Long id,
             EstabelecimentoPostPutRequestDTO estabelecimentoPostPutRequestDTO) {
-        estabelecimentoValidacaoService.validarExistenciaEstabelecimento(id);
-
-        Estabelecimento estabelecimento = modelMapper.map(estabelecimentoPostPutRequestDTO, Estabelecimento.class);
+        Estabelecimento estabelecimento = estabelecimentoRepository.findById(id)
+                .orElseThrow(EstabelecimentoNaoExisteException::new);
+        
+        modelMapper.map(estabelecimentoPostPutRequestDTO, estabelecimento);
 
         return modelMapper.map(estabelecimentoRepository.save(estabelecimento), EstabelecimentoDetailResponseDTO.class);
     }
@@ -57,9 +58,9 @@ public class EstabelecimentoCRUDServiceImpl implements EstabelecimentoCRUDServic
     public void remover(Long id) {
         estabelecimentoValidacaoService.validarExistenciaEstabelecimento(id);
 
-        associacaoService.remover(id);
+        associacaoService.removerTodosPorEstabelecimento(id);
 
-        pedidoService.removerTodosPorEstabelecimento(id);
+        pedidoCRUDService.removerTodosPorEstabelecimento(id);
 
         estabelecimentoRepository.deleteById(id);
     }

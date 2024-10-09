@@ -2,12 +2,14 @@ package com.ufcg.psoft.commerce.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ufcg.psoft.commerce.model.enums.AssociacaoStatusEnum;
+import com.ufcg.psoft.commerce.model.enums.EntregadorStatusEnum;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Builder.Default;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Data
@@ -39,8 +41,26 @@ public class Associacao {
     @JsonProperty("entregador")
     private Entregador entregador;
 
-    @JsonProperty("status")
+    @JsonProperty("entregadorStatus")
     @Column(nullable = false)
-    @Default
-    private AssociacaoStatusEnum status = AssociacaoStatusEnum.EM_ANALISE;
+    @Builder.Default
+    private EntregadorStatusEnum entregadorStatus = EntregadorStatusEnum.DESCANSO;
+
+    @JsonProperty("entregadorAtivoDesde")
+    @Column(nullable = true)
+    private LocalDateTime entregadorAtivoDesde;
+
+    @JsonProperty("associacaoStatus")
+    @Column(nullable = false)
+    @Builder.Default
+    private AssociacaoStatusEnum associacaoStatus = AssociacaoStatusEnum.EM_ANALISE;
+
+    public void setEntregadorStatus(EntregadorStatusEnum status) {
+        this.entregadorStatus = status;
+        if (status.equals(EntregadorStatusEnum.ATIVO)) {
+            this.entregadorAtivoDesde = LocalDateTime.now();
+        } else {
+            this.entregadorAtivoDesde = null;
+        }
+    }
 }

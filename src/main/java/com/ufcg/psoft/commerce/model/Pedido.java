@@ -5,6 +5,9 @@ import java.util.List;
 
 import com.ufcg.psoft.commerce.dto.pedido.PedidoEvent;
 import com.ufcg.psoft.commerce.model.enums.PedidoStatusEnum;
+import com.ufcg.psoft.commerce.model.state.PedidoRecebido;
+import com.ufcg.psoft.commerce.model.state.PedidoState;
+
 import org.hibernate.annotations.CreationTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -14,6 +17,7 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
@@ -76,13 +80,34 @@ public class Pedido {
     @CreationTimestamp
     private LocalDateTime dataPedido;
 
-    @JsonProperty("status")
+    @JsonProperty("state")
     @Column(nullable = false)
-    @Builder.Default
-    private PedidoStatusEnum status = PedidoStatusEnum.RECEBIDO;
+    @Getter(value = AccessLevel.NONE)
+    private PedidoState state;
+
+    public void finalizarEtapa(){
+        state.finalizarEtapa();
+    }
+
+    public PedidoStatusEnum getStatus(){
+        return state.toEnum();
+    }
+
+    public void setState(PedidoState novoState){
+        state = novoState;
+    }
+    
+    @PostLoad
+    private void onPostLoad(){
+        state.setPedido(this);
+    }
 
     @PrePersist
     private void onPrePersist(){
+        if(state == null)
+            state = PedidoRecebido.builder()
+                    .pedido(this)
+                    .build();
         if(enderecoEntrega == null)
             enderecoEntrega = Endereco.from(cliente.getEndereco());
 
@@ -109,21 +134,30 @@ public class Pedido {
             setValorFinal(calcularValorFinal());
     }
 
-    public void notificarCliente() {
+    public void notificarPedidoEmRota() {
         PedidoEvent evento = PedidoEvent.builder().source(this).build();
-        this.dispararNotificarCliente(evento);
+        this.dispararPedidoEmRota(evento);
     }
 
-    public void notificarEstabelecimento() {
+    public void notificarPedidoEntregue() {
         PedidoEvent evento = PedidoEvent.builder().source(this).build();
-        this.dispararNotificarEstabelecimento(evento);
+        this.dispararPedidoEntregue(evento);
     }
 
-    private void dispararNotificarCliente(PedidoEvent evento) {
+    public void notificarPedidoNaoPodeSerEnviado(){
+        PedidoEvent evento = PedidoEvent.builder().source(this).build();
+        this.dispararPedidoNaoPodeSerEnviado(evento);        
+    }
+
+    private void dispararPedidoNaoPodeSerEnviado(PedidoEvent evento) {
+        this.cliente.notificarPedidoNaoPodeSerEnviado(evento);
+    }
+
+    private void dispararPedidoEmRota(PedidoEvent evento) {
         this.cliente.notificarPedidoEmRota(evento);
     }
 
-    private void dispararNotificarEstabelecimento(PedidoEvent evento) {
+    private void dispararPedidoEntregue(PedidoEvent evento) {
         this.estabelecimento.notificarPedidoEntregue(evento);
     }
 

@@ -3,9 +3,11 @@ package com.ufcg.psoft.commerce.service.sabor;
 import com.ufcg.psoft.commerce.repository.SaborRepository;
 
 import com.ufcg.psoft.commerce.model.Cliente;
+import com.ufcg.psoft.commerce.model.Estabelecimento;
 import com.ufcg.psoft.commerce.model.Pizza;
 import com.ufcg.psoft.commerce.model.Sabor;
 import com.ufcg.psoft.commerce.model.enums.TipoSaborEnum;
+import com.ufcg.psoft.commerce.dto.sabor.SaborPostRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborPutRequestDTO;
 import com.ufcg.psoft.commerce.dto.sabor.SaborResponseDTO;
 import com.ufcg.psoft.commerce.exception.SaborNaoExisteException;
@@ -26,7 +28,15 @@ public class SaborServiceImpl implements SaborService {
     private SaborRepository repository;
 
     @Autowired
-    ModelMapper modelMapper;
+    private ModelMapper modelMapper;
+
+    @Override
+    public SaborResponseDTO criar(Estabelecimento estabelecimento, SaborPostRequestDTO saborPostRequestDTO) {
+        Sabor sabor = modelMapper.map(saborPostRequestDTO, Sabor.class);
+        sabor.setEstabelecimento(estabelecimento);
+
+        return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
+    }
 
     @Override
     public SaborResponseDTO alterar(Long id, SaborPutRequestDTO saborPutRequestDTO) {
@@ -38,7 +48,7 @@ public class SaborServiceImpl implements SaborService {
         return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
     }
 
-    @Override 
+    @Override
     public void remover(Long id) {
         Sabor sabor = repository.findById(id).orElseThrow(SaborNaoExisteException::new);
 
@@ -48,7 +58,7 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public List<SaborResponseDTO> recuperar(Long estabelecimentoId, TipoSaborEnum tipoSabor) {
+    public List<SaborResponseDTO> listar(Long estabelecimentoId, TipoSaborEnum tipoSabor) {
         return repository.findAllByEstabelecimentoIdAndTipoOrderByDisponivelDesc(estabelecimentoId, tipoSabor)
                 .stream()
                 .map(SaborResponseDTO::new)
@@ -56,7 +66,7 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public List<SaborResponseDTO> recuperar(Long estabelecimentoId) {
+    public List<SaborResponseDTO> listar(Long estabelecimentoId) {
         return repository.findAllByEstabelecimentoIdOrderByDisponivelDesc(estabelecimentoId)
                 .stream()
                 .map(SaborResponseDTO::new)
@@ -72,7 +82,7 @@ public class SaborServiceImpl implements SaborService {
     }
 
     @Override
-    public void removerPorEstabelecimento(Long id) {
+    public void removerTodosPorEstabelecimento(Long id) {
         repository.deleteAllByEstabelecimentoId(id);
     }
 
@@ -103,13 +113,13 @@ public class SaborServiceImpl implements SaborService {
             throw new SaborDisponivelException();
         }
         
-        sabor.getClientesInteressados().add(cliente);
+        sabor.addClienteInteressado(cliente);
 
         return modelMapper.map(repository.save(sabor), SaborResponseDTO.class);
     }
 
     @Override
-    public List<SaborResponseDTO> recuperarInteressesCliente(Long clienteId) {
+    public List<SaborResponseDTO> listarInteressesCliente(Long clienteId) {
         return repository.findAllByClientesInteressadosId(clienteId)
                 .stream()
                 .map(SaborResponseDTO::new)

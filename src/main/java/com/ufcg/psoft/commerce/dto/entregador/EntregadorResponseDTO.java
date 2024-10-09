@@ -24,6 +24,9 @@ public class EntregadorResponseDTO {
     private Veiculo veiculo;
 
     public EntregadorResponseDTO(Entregador entregador) {
+        if(entregador == null)
+            return;
+
         this.id = entregador.getId();
         this.nome = entregador.getNome();
         this.veiculo = entregador.getVeiculo();

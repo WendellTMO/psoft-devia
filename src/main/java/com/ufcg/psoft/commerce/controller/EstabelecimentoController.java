@@ -116,23 +116,13 @@ public class EstabelecimentoController {
     }
 
     @PatchMapping("/{id}/pedidos/{pedidoId}")
-    public ResponseEntity<?> deixarPedidoPronto(
+    public ResponseEntity<?> finalizarPreparo(
             @PathVariable Long id,
             @PathVariable Long pedidoId,
             @RequestParam String codigoAcesso) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(estabelecimentoPedidoService.deixarPedidoPronto(id, pedidoId, codigoAcesso));
+                .body(estabelecimentoPedidoService.finalizarPreparo(id, pedidoId, codigoAcesso));
     }
 
-    @PatchMapping("/{id}/pedidos/enviar/{pedidoId}")
-    public ResponseEntity<?> enviarPedido(
-            @PathVariable Long id,
-            @PathVariable Long pedidoId,
-            @RequestParam Long entregadorId,
-            @RequestParam String codigoAcesso) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(estabelecimentoPedidoService.enviarPedido(id, pedidoId, entregadorId, codigoAcesso));
-    }
 }
