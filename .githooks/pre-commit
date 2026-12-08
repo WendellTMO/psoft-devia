@@ -1,0 +1,5 @@
+#!/bin/sh
+# Roda o sensor antes de cada commit feito fora do OpenCode e bloqueia o commit se ele reprovar.
+# Ativar uma vez por clone: git config core.hooksPath .githooks
+
+exec python3 sensor/sensor.py --hook
