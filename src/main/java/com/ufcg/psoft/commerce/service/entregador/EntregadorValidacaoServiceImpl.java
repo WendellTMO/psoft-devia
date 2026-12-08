@@ -3,43 +3,34 @@ package com.ufcg.psoft.commerce.service.entregador;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.ufcg.psoft.commerce.exception.CodigoDeAcessoInvalidoException;
 import com.ufcg.psoft.commerce.exception.EntregadorNaoExisteException;
 import com.ufcg.psoft.commerce.model.Entregador;
 import com.ufcg.psoft.commerce.repository.EntregadorRepository;
+import com.ufcg.psoft.commerce.service.ValidacaoAcessoService;
 
 @Service
-public class EntregadorValidacaoServiceImpl implements EntregadorValidacaoService {
+public class EntregadorValidacaoServiceImpl
+        extends ValidacaoAcessoService<Entregador>
+        implements EntregadorValidacaoService {
 
     @Autowired
-    private EntregadorRepository entregadorRepository;
+    public EntregadorValidacaoServiceImpl(EntregadorRepository entregadorRepository) {
+        super(entregadorRepository, Entregador::getCodigoAcesso, EntregadorNaoExisteException::new);
+    }
 
     @Override
     public void validarExistenciaEntregador(Long id) {
-        if (!entregadorRepository.existsById(id))
-            throw new EntregadorNaoExisteException();
+        validarExistencia(id);
     }
 
     @Override
     public void validarEntregadorAutenticado(Long id, String codigoAcesso) {
-        Entregador entregador = entregadorRepository.findById(id)
-                .orElseThrow(EntregadorNaoExisteException::new);
-
-        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
+        validarAutenticado(id, codigoAcesso);
     }
 
     @Override
     public Entregador recuperarEntregadorValidado(Long id, String codigoAcesso) {
-        Entregador entregador = entregadorRepository.findById(id)
-                .orElseThrow(EntregadorNaoExisteException::new);
-
-        if (!entregador.getCodigoAcesso().equals(codigoAcesso)) {
-            throw new CodigoDeAcessoInvalidoException();
-        }
-
-        return entregador;
+        return recuperarAutenticado(id, codigoAcesso);
     }
 
 }
